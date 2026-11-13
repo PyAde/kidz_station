@@ -6,7 +6,9 @@
 
 Tahap saat ini adalah setup lingkungan dan pembelajaran bertahap. Sesuai klarifikasi terbaru pengguna, file sumber kerangka backend sudah dibuat, tetapi hanya berisi komentar fungsi file. Belum menulis kode berarti belum mengisi implementasi: jangan menambahkan import, class, function, endpoint, konfigurasi koneksi, model ORM, atau implementasi fitur tanpa permintaan yang jelas. Jangan menimpa file sumber yang sudah memiliki isi. Hapus `.gitkeep` hanya pada folder yang sudah memiliki file sumber; pertahankan di folder yang masih kosong. Arahan setup awal disimpan utuh di `docs/permintaan-setup.md` sebagai arsip; klarifikasi terbaru ini mengesampingkan larangan pembuatan file sumber pada arsip tersebut. README menjelaskan hasil setup aktual.
 
-Keputusan stack terbaru: frontend menggunakan React + Vite dengan JavaScript (`.js` dan `.jsx`), bukan TypeScript. Backend menggunakan Python + FastAPI, SQLAlchemy sinkron, dan PyMySQL; database MySQL pada Aiven. Keputusan ini menggantikan usulan TypeScript pada arahan setup awal yang diarsipkan.
+Keputusan stack terbaru: frontend menggunakan React + Vite dengan JavaScript (`.js` dan `.jsx`), bukan TypeScript, serta Tailwind CSS v4 untuk styling melalui plugin `@tailwindcss/vite`. Package manager tetap npm dengan `package-lock.json`. Backend menggunakan Python + FastAPI, SQLAlchemy sinkron, dan PyMySQL; database MySQL pada Aiven. Keputusan ini menggantikan usulan TypeScript pada arahan setup awal yang diarsipkan.
+
+File sumber kerangka frontend sudah tersedia. Pada tahap setup ini, konfigurasi npm/Vite dan directive Tailwind boleh diisi; file aplikasi lainnya tetap kosong atau hanya berisi komentar fungsi file. Belum ada implementasi UI, routing, autentikasi, pemanggilan API, atau aturan bisnis. `RequireAuth` dan `AuthContext` masih kerangka, bukan bukti keamanan sudah diterapkan. Jangan mencampurkan konfigurasi Tailwind v3 dengan v4 atau menambahkan library fitur yang belum diperlukan.
 
 ## 1. Ringkasan wajib
 

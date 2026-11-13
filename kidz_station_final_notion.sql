@@ -1,32 +1,3 @@
--- Kidz Station: revisi 11 tabel untuk MySQL (Aiven).
--- Disusun: 13 November 2026.
--- Sumber: SQL pada Checklist Proyek Basis Data — Kidz Station di Notion.
--- https://app.notion.com/p/3fba4cadaf1d8154b2a4dfdaaee61de7
--- Halaman Proyek Akhir masih memuat rancangan 8 tabel (versi lama).
---
--- PERUNTUKAN: membuat struktur pada schema kidz_station tanpa tabel lama.
--- File ini BUKAN migrasi otomatis atas tabel yang sudah ada.
--- Tidak ada DROP TABLE, DROP DATABASE, atau penghapusan data.
--- CREATE TABLE sengaja tanpa IF NOT EXISTS agar perbedaan skema tidak tersembunyi.
--- Jika nama tabel sudah ada, hentikan dan cocokkan SHOW CREATE TABLE terlebih dahulu.
--- Jalankan seluruh pernyataan utuh; jangan hanya menyeleksi potongan KEY/CONSTRAINT.
---
--- Perbaikan dari catatan:
--- 1. Urutan tabel disesuaikan dengan foreign key; pernyataan diakhiri titik koma.
--- 2. persediaan.diperbarui_oleh -> pengguna_internal.id_pengguna.
--- 3. Nilai status member ' nonaktif' diperbaiki menjadi 'nonaktif'.
--- 4. penjualan_online dan constraint terkait dihapus: penjualan hanya di toko.
--- 5. CHECK lokasi.aktif ditambahkan agar hanya 0 atau 1.
--- 6. ENGINE=InnoDB dituliskan untuk seluruh tabel.
--- 7. Deklarasi charset/collation tidak diulang; mengikuti bawaan database.
---
--- Nama/nilai dari SQL Notion dipertahankan:
--- batas_akhir_umur, batas_stok_minimum, Toko/Gudang, Dijual/Tidak Dijual.
--- Cocokkan ORM dan filter API dengan nama/nilai tersebut.
---
--- Batas implementasi: DDL ini belum mengurangi stok, menghitung poin/diskon,
--- memfinalisasi nota, membatasi login, atau memastikan lokasi transaksi adalah Toko.
--- Aturan lintas tabel tersebut memerlukan proses backend/transaksi database.
 
 CREATE DATABASE IF NOT EXISTS kidz_station;
 USE kidz_station;
