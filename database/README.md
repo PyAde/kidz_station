@@ -18,3 +18,5 @@ Perbedaan dengan acuan lama:
 | Jenis lokasi | toko/gudang | `Toko`, `Gudang` |
 
 Nama dan nilai SQL terbaru menjadi acuan implementasi berikutnya. Generated column tidak diisi sebagai input. `pengguna_internal`, tiga peran, penjualan di toko, dan jumlah 11 tabel tetap sama. Isi SQL tidak diubah. Nama database pada layanan Aiven aktual tetap harus diverifikasi; nama pada DDL bukan bukti bahwa schema itu sudah ada.
+
+/

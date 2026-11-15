@@ -213,12 +213,6 @@ export default function HomePage() {
             </SectionLink>
             <p>Temukan. Mainkan. Ceritakan.</p>
           </div>
-          <p>
-            Proyek akademik · Harga dan stok pada katalog merupakan simulasi.
-            <br />
-            Lokasi cabang dan alamat lengkap masih perlu dikonfirmasi.
-          </p>
-          <SectionLink target="beranda">Kembali ke atas ↑</SectionLink>
         </div>
       </footer>
     </div>
