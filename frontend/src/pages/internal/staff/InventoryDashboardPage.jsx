@@ -1,1 +1,2 @@
-// Kerangka dashboard Staf persediaan (staff) untuk akses persediaan lokasi penempatan sesuai izin backend.
+import DashboardPreview from '../../../components/internal/DashboardPreview.jsx';
+export default function InventoryDashboardPage() { return <DashboardPreview role="staff" />; }

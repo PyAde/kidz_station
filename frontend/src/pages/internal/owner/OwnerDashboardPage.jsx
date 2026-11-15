@@ -1,1 +1,2 @@
-// Kerangka ringkasan usaha Owner yang nantinya memakai data transaksi dan persediaan lintas toko sesuai izin backend.
+import DashboardPreview from '../../../components/internal/DashboardPreview.jsx';
+export default function OwnerDashboardPage() { return <DashboardPreview role="owner" />; }

@@ -1,0 +1,1967 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-11-15",
+  "source_file_key": "C8iHjVcNehTlfPjPugqAW9",
+  "source_file_url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station",
+  "asset_count": 62,
+  "visual_asset_count": 54,
+  "integrated_count": 24,
+  "status_definitions": {
+    "tersimpan": "Byte lokal sudah diperiksa; belum ada callsite runtime langsung.",
+    "diintegrasikan": "Diimpor oleh komponen/data/CSS frontend; pemeriksaan browser dicatat terpisah.",
+    "terblokir": "Sumber yang diperlukan belum diperoleh; tidak dianggap implementasi.",
+    "disertakan_build": "Notice lisensi publik disalin otomatis oleh publicDir Vite.",
+    "diverifikasi": "Source diintegrasikan dan diuji render/interaksi pada browser; batas tercatat pada laporan."
+  },
+  "pages": [
+    {
+      "route": "#/",
+      "source_node": "362:3086",
+      "components": [
+        "HomePage",
+        "Rx78Visual",
+        "BaliMap"
+      ],
+      "status": "beranda interaktif asli: kepala 3D procedural, peta Bali 3D/2D; masuk katalog melalui tombol lokal"
+    },
+    {
+      "route": "#/katalog",
+      "desktop_node": "143:2531",
+      "mobile_node": "143:4347",
+      "components": [
+        "CatalogPage",
+        "ProductCard"
+      ],
+      "status": "diintegrasikan; data contoh"
+    },
+    {
+      "route": "#/produk/:id",
+      "desktop_nodes": [
+        "143:2632",
+        "247:3983",
+        "247:4233",
+        "247:4483",
+        "247:4733",
+        "247:4981"
+      ],
+      "mobile_node": "143:4418",
+      "components": [
+        "ProductDetailPage"
+      ],
+      "status": "diintegrasikan; data contoh"
+    },
+    {
+      "route": "#/lokasi",
+      "desktop_node": "322:4103",
+      "mobile_node": "322:4588",
+      "components": [
+        "StoreLocationsPage",
+        "BaliMap"
+      ],
+      "status": "peta interaktif 3D/2D dengan area contoh; fallback statis jika WebGL/jaringan gagal",
+      "source_node": "362:3086"
+    },
+    {
+      "route": "#/internal/login",
+      "desktop_node": "143:2185",
+      "mobile_node": "143:4299",
+      "components": [
+        "LoginPage"
+      ],
+      "status": "UI; API login belum tersedia"
+    },
+    {
+      "route": "#/pratinjau/owner",
+      "desktop_node": "272:2548",
+      "mobile_node": "272:2555",
+      "components": [
+        "OwnerDashboardPage",
+        "DashboardPreview"
+      ],
+      "status": "pratinjau data contoh"
+    },
+    {
+      "route": "#/pratinjau/karyawan",
+      "desktop_node": "272:2549",
+      "mobile_node": "272:2556",
+      "components": [
+        "EmployeeDashboardPage",
+        "DashboardPreview"
+      ],
+      "status": "pratinjau data contoh"
+    },
+    {
+      "route": "#/pratinjau/staff",
+      "desktop_node": "272:2550",
+      "mobile_node": "272:2557",
+      "components": [
+        "InventoryDashboardPage",
+        "DashboardPreview"
+      ],
+      "status": "pratinjau data contoh"
+    }
+  ],
+  "assets": [
+    {
+      "path": "frontend/src/assets/branding/logo-kidz-station-putih.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 12195,
+      "sha256": "a89f83a8fc331a15ed09f79b6988426ca0cbc8da3e9d228396b8d54e9eca2c75",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/navigation/PublicNavbar.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 221.0,
+      "height": 30.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "258:1057",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=258-1057"
+      },
+      "description": "Logo tulisan putih dari navigasi publik",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/branding/logo-navbar-asli.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 12795,
+      "sha256": "21a9d0feee6c389a619cd467924c36dd0538fe9fb330902d008ea176e25c5e3a",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 212.0,
+      "height": 28.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2035",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2035"
+      },
+      "description": "Logo tulisan putih dari komponen header",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/extras/icons/cart.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 646,
+      "sha256": "789c6e62e3bdab3f8031c13c00ba35e10b0e52a7143872efbf712bc2f7e00b70",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 48.0,
+      "height": 48.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2008",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2008"
+      },
+      "description": "Ikon keranjang yang masih tersimpan di koleksi desain",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/extras/images/latar-foto.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 538077,
+      "sha256": "e8aaca5efc929f2ec22d393df63a1e06ec15cb68d30a20f2ab27f0a5de3437e1",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 1487,
+      "height": 955,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2153",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2153"
+      },
+      "description": "Foto latar kayu, dinding, dan poster",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/extras/images/mobil-terpisah.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 195419,
+      "sha256": "e4e5627343b9821ac0d5a4ffa237616a3d87cb84e1285a6eed3e9c4f8c375509",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/data/designExamples.js"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 550,
+      "height": 344,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2020",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2020"
+      },
+      "description": "Mobil dari koleksi aset terpisah",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/extras/images/rover.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 178459,
+      "sha256": "8ac8b00754c240fbade96ca68bdece3e74129360078790d561c644f1b5e890b0",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 550,
+      "height": 413,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2018",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2018"
+      },
+      "description": "Rover dari koleksi aset terpisah",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/fonts/NUNITO-OFL.txt",
+      "kind": "license",
+      "format": "txt",
+      "size_bytes": 4385,
+      "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "source": {
+        "kind": "repositori resmi Google Fonts",
+        "url": "https://github.com/google/fonts/tree/main/ofl/nunito",
+        "design_reference": "Nunito Black dan Roboto pada frame Figma; bukan unduhan vendor Code Layer"
+      },
+      "description": "Lisensi SIL Open Font License",
+      "license": {
+        "name": "SIL Open Font License 1.1",
+        "path": "frontend/src/assets/fonts/NUNITO-OFL.txt"
+      }
+    },
+    {
+      "path": "frontend/src/assets/fonts/ROBOTO-OFL.txt",
+      "kind": "license",
+      "format": "txt",
+      "size_bytes": 4394,
+      "sha256": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "source": {
+        "kind": "repositori resmi Google Fonts",
+        "url": "https://github.com/google/fonts/tree/main/ofl/roboto",
+        "design_reference": "Nunito Black dan Roboto pada frame Figma; bukan unduhan vendor Code Layer"
+      },
+      "description": "Lisensi SIL Open Font License",
+      "license": {
+        "name": "SIL Open Font License 1.1",
+        "path": "frontend/src/assets/fonts/ROBOTO-OFL.txt"
+      }
+    },
+    {
+      "path": "frontend/src/assets/fonts/nunito-variable.ttf",
+      "kind": "font",
+      "format": "ttf",
+      "size_bytes": 276932,
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/styles/index.css"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "tabel fvar dan rentang bobot"
+      ],
+      "font_axes": [
+        {
+          "tag": "wght",
+          "minimum": 200.0,
+          "default": 200.0,
+          "maximum": 1000.0
+        }
+      ],
+      "source": {
+        "kind": "repositori resmi Google Fonts",
+        "url": "https://github.com/google/fonts/tree/main/ofl/nunito",
+        "design_reference": "Nunito Black dan Roboto pada frame Figma; bukan unduhan vendor Code Layer"
+      },
+      "description": "Nunito variable; file utuh resmi tanpa subset/rekompresi",
+      "license": {
+        "name": "SIL Open Font License 1.1",
+        "path": "frontend/src/assets/fonts/NUNITO-OFL.txt"
+      }
+    },
+    {
+      "path": "frontend/src/assets/fonts/roboto-variable.ttf",
+      "kind": "font",
+      "format": "ttf",
+      "size_bytes": 488584,
+      "sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/styles/index.css"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "tabel fvar dan rentang bobot"
+      ],
+      "font_axes": [
+        {
+          "tag": "wght",
+          "minimum": 100.0,
+          "default": 400.0,
+          "maximum": 900.0
+        },
+        {
+          "tag": "wdth",
+          "minimum": 75.0,
+          "default": 100.0,
+          "maximum": 100.0
+        }
+      ],
+      "source": {
+        "kind": "repositori resmi Google Fonts",
+        "url": "https://github.com/google/fonts/tree/main/ofl/roboto",
+        "design_reference": "Nunito Black dan Roboto pada frame Figma; bukan unduhan vendor Code Layer"
+      },
+      "description": "Roboto variable; file utuh resmi tanpa subset/rekompresi",
+      "license": {
+        "name": "SIL Open Font License 1.1",
+        "path": "frontend/src/assets/fonts/ROBOTO-OFL.txt"
+      }
+    },
+    {
+      "path": "frontend/src/assets/icons/eye.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 847,
+      "sha256": "8890d9d7efe847b059a7600f32206be43bdb9ad4e0a75c2e9e4fc0a872cb57b2",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/common/Icons.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 32.0,
+      "height": 32.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2012",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2012"
+      },
+      "description": "Lihat atau sembunyikan kata sandi",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/icons/menu.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 221,
+      "sha256": "65ac17e9adaa83c04b888de65b9d96815d8e8cc2e23a23e34bbbfa0aa59322be",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 48.0,
+      "height": 48.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2010",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2010"
+      },
+      "description": "Menu",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/icons/pin.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 599,
+      "sha256": "cd6f4d53b50312308e95c838cbd5083d740eff2040e4efc2a0ec39a401f20ccc",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/common/Icons.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 48.0,
+      "height": 48.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2009",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2009"
+      },
+      "description": "Lokasi",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/icons/search.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 326,
+      "sha256": "b134e21fac10a709e12dd07d4f07694299d5ca5c3b53940aa0469fc6dd2198c0",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/common/Icons.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 48.0,
+      "height": 48.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2007",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2007"
+      },
+      "description": "Pencarian",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/icons/user.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 478,
+      "sha256": "9e1f4db273cdd11a10b702e933778749630f164ebdc8b41b533eaf4b74d026b7",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 48.0,
+      "height": 48.0,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2011",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2011"
+      },
+      "description": "Pengguna",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/ilustrasi-komik.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 500573,
+      "sha256": "9fa61a5907f908a6b1edc80b863fadaea6c6ac5aac6b5689c6231d4e252a94ba",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 568,
+      "height": 515,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "258:1077",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=258-1077"
+      },
+      "description": "Komposisi tiga panel yang dipakai di beranda",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/komik-beranda-terbaru.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 500472,
+      "sha256": "9fbd24c086205a74f19de3c41b96b04a0662a92802d48cbe04af028042218c53",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 568,
+      "height": 515,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "258:1077",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=258-1077"
+      },
+      "description": "Ekspor komponen ilustrasi beranda terbaru",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/hero/komik-login-terbaru.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 1384712,
+      "sha256": "55b517c02392e25f675c98c31feec22cce5274e55047f1138968dc475ece4d32",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/pages/internal/LoginPage.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 1027,
+      "height": 930,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3813",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3813"
+      },
+      "description": "Ekspor komponen ilustrasi login terbaru, termasuk Falcon",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/hero/megazord-crop-desain.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 119355,
+      "sha256": "9a3a00fb9bf94c71530e5860c459809392758ad8389f9128953b1ad998e18f21",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 290,
+      "height": 353,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "I258:1077;146:3798",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=I258-1077;146-3798"
+      },
+      "description": "Megazord dengan batas potong pada beranda",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/megazord.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 111118,
+      "sha256": "a65454fd09ef5e9205a32c1556df6e36f7c9ea63b719c1ead5cd8db19b51018a",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 675,
+      "height": 900,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2016",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2016"
+      },
+      "description": "Megazord — gambar asli transparan",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/millennium-falcon.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 21575,
+      "sha256": "b7ffb670fc3444c597c4509c5345916cffd5c1bb8bb2ccfbf56fbf7e373529df",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 480,
+      "height": 320,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "143:2181",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2181"
+      },
+      "description": "Sumber foto Falcon dari design context login",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/nissan-r34.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 173372,
+      "sha256": "b27d99d92d5b79bd1faea6d7fc6a9628d59c367315cf987ef3b53dbe0c322dfe",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 620,
+      "height": 320,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "146:3807",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3807"
+      },
+      "description": "Nissan R34 — ekspor objek Figma",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/panel-hijau.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 103782,
+      "sha256": "a23a0f1203d10049e38e42f10d116ea48ba0e1dbbf6bf43a5bed9982d91e2e2e",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 320,
+      "height": 339,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "I258:1077;146:3790",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=I258-1077;146-3790"
+      },
+      "description": "Panel hijau sesuai instance beranda",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/panel-kuning.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 130756,
+      "sha256": "185b98ac04c2a9e6b2327b92003cc21083a4ba7993bd601d675df13556a9b0b4",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 301,
+      "height": 312,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "I258:1077;146:3785",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=I258-1077;146-3785"
+      },
+      "description": "Panel kuning sesuai instance beranda",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/panel-merah.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 142766,
+      "sha256": "686a96294c318a67cd64f5f25cefc97bfb27e9618c338b83ac521aa8e8106395",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 568,
+      "height": 157,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "I258:1077;146:3802",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=I258-1077;146-3802"
+      },
+      "description": "Panel lintasan merah sesuai instance beranda",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/hero/rx78-crop-desain.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 125101,
+      "sha256": "50d0689a343afe6a5bc06f54740e883c7e314ab4e01b4fbe85842aed8eccb55d",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/visuals/Rx78Visual.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 291,
+      "height": 332,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "I258:1077;146:3795",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=I258-1077;146-3795"
+      },
+      "description": "RX-78 dengan batas potong pada beranda",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/hero/rx78.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 100480,
+      "sha256": "8a25ffb6705d4eadff045ad85529d26f85b87edac40715906bf2ddd39d1eb045",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/data/designExamples.js"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 675,
+      "height": 900,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2014",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2014"
+      },
+      "description": "RX-78 — gambar asli transparan",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/maps/bali-mobile-terbaru.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 124235,
+      "sha256": "92a570bfe6e8efae779f2fa0ed6478af6b790b0c557d14aa9af4da698ab0b6de",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/visuals/BaliMap.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 710,
+      "height": 490,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "422:3128",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=422-3128"
+      },
+      "description": "Raster khusus peta mobile dari design context",
+      "license": {
+        "status": "atribusi terlihat pada desain; ketentuan distribusi screenshot belum diverifikasi",
+        "credits": [
+          "OpenStreetMap",
+          "OpenFreeMap",
+          "Mapterhorn"
+        ]
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/maps/bali-preview.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 149365,
+      "sha256": "7f4c2d0da5f63be99037fa365915acae6f446f652ecbb21368b5d12da854e251",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 868,
+      "height": 460,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "422:3085",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=422-3085"
+      },
+      "description": "Pratinjau geografis Bali yang dipakai dalam desain",
+      "license": {
+        "status": "atribusi terlihat pada desain; ketentuan distribusi screenshot belum diverifikasi",
+        "credits": [
+          "OpenStreetMap",
+          "OpenFreeMap",
+          "Mapterhorn"
+        ]
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/maps/bali-terbaru.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 149288,
+      "sha256": "3952e9f90a8d4f1cb46b3265ef4c2c7d6c7469423fa1ebe0ea0750f8cc010b4a",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/components/visuals/BaliMap.jsx"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 868,
+      "height": 460,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "422:3096",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=422-3096"
+      },
+      "description": "Ekspor raster peta desktop terbaru",
+      "license": {
+        "status": "atribusi terlihat pada desain; ketentuan distribusi screenshot belum diverifikasi",
+        "credits": [
+          "OpenStreetMap",
+          "OpenFreeMap",
+          "Mapterhorn"
+        ]
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/products/gundam-aerial-card.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 114251,
+      "sha256": "954ebd523964d8035c1cb143b05a6f9f0ab222abadcdea0859af8ef762448a6e",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 304,
+      "height": 222,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1953",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1953"
+      },
+      "description": "Foto Gundam Aerial sesuai recrop kartu katalog",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/products/gundam-card.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 48784,
+      "sha256": "fd1fc78f79c0152d2c4ec39f5e2fa3cceecb2d6df7db52cb47b97462b397afd4",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 304,
+      "height": 222,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1913",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1913"
+      },
+      "description": "Foto Gundam sesuai recrop kartu katalog",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/products/lego-card.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 50801,
+      "sha256": "1e5bedc643db3470a9901b49eceafa0c9408c7711844f93534dcb46b3faf724b",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 304,
+      "height": 222,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1923",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1923"
+      },
+      "description": "Foto LEGO sesuai recrop kartu katalog",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/products/mobil-miniatur-card.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 53686,
+      "sha256": "e7a74706fbfa1d09db1a8cc3786b7395d067a55f52351c6cf54c226c63bfc7e6",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 250,
+      "height": 240,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:2090",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2090"
+      },
+      "description": "Mobil miniatur pada komponen katalog",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/products/nerf-card.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 32716,
+      "sha256": "39253c32991e04cc267477d6523ea41fefb81b50e1af3025f4f15f254f12b627",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 304,
+      "height": 222,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1943",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1943"
+      },
+      "description": "Foto NERF sesuai recrop kartu katalog",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/products/originals/gundam-aerial.jpg",
+      "kind": "raster",
+      "format": "jpeg",
+      "size_bytes": 23559,
+      "sha256": "f08bc0904b002b11ba1b41a050befc1138424658e542d29ee4171a3a9a8b14ef",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/data/designExamples.js"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1953",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1953"
+      },
+      "description": "JPEG asli Gundam Aerial sebelum recrop kartu",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/products/originals/lego.jpg",
+      "kind": "raster",
+      "format": "jpeg",
+      "size_bytes": 24075,
+      "sha256": "2e0e477180016d0bdbda5a35267e737532110d31b1a1d957ae761c7c714fd2ca",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/data/designExamples.js"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1923",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1923"
+      },
+      "description": "JPEG asli LEGO sebelum recrop kartu",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/products/originals/nerf.jpg",
+      "kind": "raster",
+      "format": "jpeg",
+      "size_bytes": 14932,
+      "sha256": "bd5f7e786dd3708fe9b44ccd6bb3e73040fbc4f8bafb2281608f76dda6d2ff20",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/data/designExamples.js"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1943",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1943"
+      },
+      "description": "JPEG asli NERF sebelum recrop kartu",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/products/originals/pooh.jpg",
+      "kind": "raster",
+      "format": "jpeg",
+      "size_bytes": 11421,
+      "sha256": "3af71b71fdfb719100db6a108ae42e6a98f418b65dbe75ca470990341340a209",
+      "status": "diintegrasikan",
+      "used_by": [
+        "frontend/src/data/designExamples.js"
+      ],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1933",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1933"
+      },
+      "description": "JPEG asli Pooh sebelum recrop kartu",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      }
+    },
+    {
+      "path": "frontend/src/assets/images/products/pooh-card.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 32957,
+      "sha256": "233d49e09c7f57935a4cb844d73457db1fe4b69b302f238c1a043f57c1259f06",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256",
+        "checksum cocok manifest ZIP asli"
+      ],
+      "width": 304,
+      "height": 222,
+      "source": {
+        "kind": "arsip ZIP pengguna",
+        "archive": "kidz_station_assets_figma.zip",
+        "node_id": "143:1933",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-1933"
+      },
+      "description": "Foto Pooh sesuai recrop kartu katalog",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/sources/green-city.jpg",
+      "kind": "raster",
+      "format": "jpeg",
+      "size_bytes": 24179,
+      "sha256": "01138b62d93b87a87b7bf52955de7710efd693dcff4fb217e82f4b14c2516cc0",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "143:2183",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2183"
+      },
+      "description": "Gambar sumber latar hijau; respons asli JPEG walaupun URL berakhiran png",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/sources/nissan.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 1947250,
+      "sha256": "4858f50babe1fdf446bb3012feb22238a42ee33b627d0cc195f21a8340a2dc43",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 1536,
+      "height": 1024,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "143:2180",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2180"
+      },
+      "description": "Gambar sumber Nissan resolusi unggahan",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/sources/red-track.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 1657611,
+      "sha256": "9919ee001a7e3ebc27d022b3041f6c8e5ba8fcac6516cd7e19743c0a5f7294b7",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 2172,
+      "height": 724,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "143:2184",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2184"
+      },
+      "description": "Gambar sumber lintasan merah",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/images/sources/yellow-city.png",
+      "kind": "raster",
+      "format": "png",
+      "size_bytes": 1796606,
+      "sha256": "210b127a1c26f4edf52cc4edc37b7b377eb5db6b5a1fae2bb8f10b3841664eff",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 1086,
+      "height": 1448,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "143:2182",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=143-2182"
+      },
+      "description": "Gambar sumber latar kuning",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/vectors/comic/green-panel-mask.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 349,
+      "sha256": "05591906d1c9aad383bc9aa7a22316e6f947c5a63a931fe982e43c8eb7dd1d29",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 575.103,
+      "height": 611.058,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3792",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3792"
+      },
+      "description": "SVG mask panel hijau",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/vectors/comic/green-panel-outline.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 325,
+      "sha256": "b75f53cb92e8fe319cd8d12e480f941a2ac867ca1925056c78c81f08537fcf1b",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 577.31,
+      "height": 613.174,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3794",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3794"
+      },
+      "description": "SVG garis panel hijau",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/vectors/comic/red-panel-mask.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 318,
+      "sha256": "5cb1e240216fc38ee0f70c513ba9ee447eff0fc9862cb6d86f0c91ad76004241",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 1025.0,
+      "height": 281.012,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3804",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3804"
+      },
+      "description": "SVG mask panel merah",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/vectors/comic/red-panel-outline.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 299,
+      "sha256": "efb6552d8c12f3e06f67cdbc2f442022a85d60ed34de47157337cefbda9b9b07",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 1027.0,
+      "height": 283.036,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3806",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3806"
+      },
+      "description": "SVG garis panel merah",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/vectors/comic/yellow-panel-mask.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 329,
+      "sha256": "d250008a44abe8bbd67ec1333e6387b7cc54e0dadc47a7ba73113dd95b7d018f",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 541.097,
+      "height": 561.011,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3787",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3787"
+      },
+      "description": "SVG mask panel kuning",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/vectors/comic/yellow-panel-outline.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 308,
+      "sha256": "4bdb01aa12c9cb104c47ce0c84f6cde56138cf05079a160221cbd92541625832",
+      "status": "tersimpan",
+      "used_by": [],
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "signature format",
+        "SHA-256"
+      ],
+      "width": 543.291,
+      "height": 563.034,
+      "source": {
+        "kind": "Figma MCP",
+        "node_id": "146:3789",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=146-3789"
+      },
+      "description": "SVG garis panel kuning",
+      "license": {
+        "status": "lisensi distribusi terpisah belum tersedia; sumber dan merek mengikuti desain Figma"
+      },
+      "note": "Sumber terpisah/arsip; tidak diklaim tampil pada halaman aktif. Komposisi terbaru dapat mencakup visual yang sama."
+    },
+    {
+      "path": "frontend/src/assets/interactive/MAPLIBRE-LICENSE.txt",
+      "kind": "license",
+      "format": "txt",
+      "size_bytes": 5984,
+      "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: MAPLIBRE-LICENSE.txt",
+      "license": {
+        "name": "BSD 3-Clause dan notice dependency",
+        "path": "frontend/src/assets/interactive/MAPLIBRE-LICENSE.txt"
+      },
+      "used_by": [],
+      "status": "tersimpan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/NUNITO-LICENSE.txt",
+      "kind": "license",
+      "format": "txt",
+      "size_bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: NUNITO-LICENSE.txt",
+      "license": {
+        "path": "frontend/src/assets/interactive/NUNITO-LICENSE.txt",
+        "status": "teks asli lisensi tersedia"
+      },
+      "used_by": [],
+      "status": "tersimpan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt",
+      "kind": "license",
+      "format": "txt",
+      "size_bytes": 1092,
+      "sha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: PHOSPHOR-LICENSE.txt",
+      "license": {
+        "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt",
+        "status": "teks asli lisensi tersedia"
+      },
+      "used_by": [],
+      "status": "tersimpan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/map-pin.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 459,
+      "sha256": "523f024fa467fc285d95c1db4ed6c32b640513c79780d14310bebf342b6f94fb",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: map-pin.svg",
+      "license": {
+        "name": "MIT (Phosphor)",
+        "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/components/visuals/BaliMap.jsx"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/maplibre-gl.css",
+      "kind": "stylesheet",
+      "format": "css",
+      "size_bytes": 69422,
+      "sha256": "792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: maplibre-gl.css",
+      "license": {
+        "name": "BSD 3-Clause dan notice dependency",
+        "path": "frontend/src/assets/interactive/MAPLIBRE-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/components/visuals/BaliMap.jsx"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/maplibre-gl.js",
+      "kind": "library",
+      "format": "javascript",
+      "size_bytes": 939308,
+      "sha256": "b5a34e6930ff937dbbb9eec8892cffb80ba473cce88ae5ca8c4654432f5f0ebc",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: maplibre-gl.js",
+      "license": {
+        "name": "BSD 3-Clause dan notice dependency",
+        "path": "frontend/src/assets/interactive/MAPLIBRE-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/visuals/bali/loadMapLibre.js"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/nunito.woff2",
+      "kind": "font",
+      "format": "woff2",
+      "size_bytes": 39128,
+      "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: nunito.woff2",
+      "license": {
+        "name": "SIL OFL 1.1",
+        "path": "frontend/src/assets/interactive/NUNITO-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/styles/interactive-home.css"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/puzzle-piece.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 774,
+      "sha256": "65f4ee4f170f7d9771917c4c271e21525d1af7c478b2700b8d0fcbb91683839c",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: puzzle-piece.svg",
+      "license": {
+        "name": "MIT (Phosphor)",
+        "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/pages/public/HomePage.jsx"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/robot.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 552,
+      "sha256": "defac7635fe4235e3b6c8a1edabca345ac9dc2e8a2ec79ec82088845562a8128",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: robot.svg",
+      "license": {
+        "name": "MIT (Phosphor)",
+        "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/pages/public/HomePage.jsx"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/rocket-launch.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 818,
+      "sha256": "83241f02490c371837069a89c6c1a59966b5cb2d5c20f5847d98b3924465fef6",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: rocket-launch.svg",
+      "license": {
+        "name": "MIT (Phosphor)",
+        "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/pages/public/HomePage.jsx"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/src/assets/interactive/storefront.svg",
+      "kind": "vector",
+      "format": "svg",
+      "size_bytes": 658,
+      "sha256": "b1e1288fc8b38ddf011dfc23a5f1754d30c296a56d143c67b4ed710ff58d8a62",
+      "dependencies": [],
+      "verification": [
+        "berkas nonkosong",
+        "SHA-256 cocok source ZIP Code Layer"
+      ],
+      "source": {
+        "kind": "ZIP source Code Layer pengguna",
+        "archive": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+        "node_id": "362:3086",
+        "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086"
+      },
+      "description": "Berkas vendor asli Code Layer: storefront.svg",
+      "license": {
+        "name": "MIT (Phosphor)",
+        "path": "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt"
+      },
+      "used_by": [
+        "frontend/src/pages/public/HomePage.jsx"
+      ],
+      "status": "diintegrasikan"
+    },
+    {
+      "path": "frontend/public/THIRD_PARTY_NOTICES.txt",
+      "kind": "license",
+      "format": "txt",
+      "size_bytes": 21052,
+      "sha256": "560aaa0ad9127c0b51529ed78cef32215d415005e274793c988c5d8535c88e79",
+      "status": "disertakan_build",
+      "used_by": [],
+      "dependencies": [
+        "frontend/src/assets/interactive/MAPLIBRE-LICENSE.txt",
+        "frontend/src/assets/interactive/NUNITO-LICENSE.txt",
+        "frontend/src/assets/interactive/PHOSPHOR-LICENSE.txt",
+        "frontend/src/assets/fonts/ROBOTO-OFL.txt",
+        "frontend/src/assets/fonts/NUNITO-OFL.txt"
+      ],
+      "source": {
+        "kind": "gabungan notice vendor yang sudah diperoleh",
+        "reference": "docs/figma-code-layer/SOURCE_MANIFEST.json"
+      },
+      "description": "Disalin otomatis oleh Vite publicDir ke dist/THIRD_PARTY_NOTICES.txt; tanpa perubahan antarmuka",
+      "license": {
+        "status": "teks asli lisensi pihak ketiga digabung utuh"
+      },
+      "verification": [
+        "SHA-256",
+        "salinan teks lisensi vendor"
+      ]
+    }
+  ],
+  "interactive_sources": [
+    {
+      "name": "Beranda interaktif RX-78 dan lokasi Bali",
+      "node_id": "362:3086",
+      "url": "https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086",
+      "status": "diverifikasi",
+      "acquisition": "ZIP source disimpan pengguna di Unduhan pada 15 November 2026",
+      "archive_manifest": "docs/figma-code-layer/SOURCE_MANIFEST.json",
+      "original_directory": "docs/figma-code-layer/original",
+      "source_type": "geometry procedural JavaScript, WebGL shaders, rasterizer Canvas 2D, MapLibre GL JS 5.6.1",
+      "rx78": {
+        "adapted_directory": "frontend/src/visuals/rx78",
+        "meshes": 49,
+        "vertices": 10175,
+        "triangles": 19474,
+        "geometry": "Identik dengan geometry.js asli; hanya wrapper menjadi ES module",
+        "materials": "Warna per mesh dan shader pencahayaan asli; tidak ada tekstur/HDR/GLB yang diperlukan",
+        "interaction": "pointer tracking, drag, tombol panah, Home, idle spring, reduced motion perangkat; tanpa tombol jeda",
+        "fallback": "Rasterizer geometry 3D asli melalui Canvas 2D; PNG hanya jika semua renderer gagal"
+      },
+      "bali": {
+        "adapted_directory": "frontend/src/visuals/bali",
+        "library": "MapLibre GL JS 5.6.1 vendored",
+        "style": "https://tiles.openfreemap.org/styles/liberty",
+        "terrain": "https://tiles.mapterhorn.com/tilejson.json",
+        "encoding": "terrarium",
+        "tile_size": 512,
+        "terrain_maxzoom": 12,
+        "terrain_maxzoom_reason": "Metadata TileJSON tidak membatasi zoom; tile Bali z13 mengembalikan HTTP 404 saat tes. DEM z0–12 diperbesar pada zoom jalan.",
+        "exaggeration": 1.35,
+        "modes": "3D terrain/pitch 48, 2D tanpa terrain/pitch 0; overview pitch 46",
+        "coordinates": {
+          "denpasar": [
+            115.2167,
+            -8.6705
+          ],
+          "kuta": [
+            115.172,
+            -8.722
+          ]
+        },
+        "coordinate_status": "Area contoh persis stores.js asli; bukan koordinat cabang resmi",
+        "google_maps": "Tautan search query asli, dilabeli cari toko; bukan arah resmi ke alamat terverifikasi"
+      },
+      "cleanup": "Observer, event listener, RAF, timer, marker, map/worker serta buffer/program/shader GPU dibersihkan",
+      "license": "Lisensi vendor tersedia; source visual procedural mengikuti ekspor pengguna tanpa lisensi publik tambahan",
+      "verification": {
+        "report": "docs/interactive-preview/report.json",
+        "source_geometry": "Seluruh vertex/normal/face/warna identik",
+        "render": "Screenshot canvas Home identik byte dengan source pada desktop1512 dan mobile390",
+        "map": "Tile vector dan DEM hidup dimuat; mode 2D/3D dan elevasi diuji",
+        "fallbacks": "Software renderer, reduced motion, context loss dan jaringan gagal lulus",
+        "cleanup": "Tidak ada RAF aktif setelah unmount; MapLibre.remove tercatat"
+      }
+    }
+  ],
+  "map_provenance": {
+    "credits": [
+      "OpenStreetMap",
+      "OpenMapTiles",
+      "OpenFreeMap",
+      "Mapterhorn",
+      "MapLibre"
+    ],
+    "version": "MapLibre GL JS 5.6.1",
+    "source": "stores.js dan vendor ZIP asli",
+    "coordinates": "Dua area contoh; angka persis source, belum menjadi alamat resmi",
+    "google_maps": "URL pencarian dari source asli; label penelusuran dan area contoh dipertahankan",
+    "network_runtime": "Style, glyph, sprite, vector tile OpenFreeMap dan DEM Mapterhorn tetap diakses melalui HTTPS. Tidak disimpan massal atau memakai token.",
+    "local_runtime": "Library, CSS, font, ikon, geometry/shader/software renderer dan fallback raster disimpan di repo."
+  },
+  "remaining_scope": [
+    "API katalog, stok, lokasi, dan autentikasi belum tersambung",
+    "Halaman turunan transaksi/laporan/CRUD belum diimplementasikan; dashboard masih pratinjau",
+    "Alamat cabang/jam operasional belum dikonfirmasi; koordinat tetap area contoh",
+    "Lisensi gambar/merek di luar vendor berlisensi belum tersedia secara eksplisit",
+    "Performa GPU perangkat fisik, Safari/Firefox dan hosting produksi belum diverifikasi"
+  ],
+  "not_found_in_original_image_zip": [
+    "GLB/glTF",
+    "BIN model",
+    "tekstur/material/HDR khusus model",
+    "source animasi/renderer",
+    "font"
+  ],
+  "not_required_by_procedural_source": [
+    "GLB/glTF",
+    "file .bin",
+    "tekstur model",
+    "HDR/environment eksternal",
+    "decoder model"
+  ]
+}

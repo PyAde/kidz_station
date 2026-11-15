@@ -1,1 +1,15 @@
-/* Tempat token warna, tipografi, dan jarak yang nantinya mengikuti identitas serta desain Kidz Station yang disepakati. */
+/* Nilai comic-* dan operasional dari frame Figma yang diperiksa. */
+:root {
+  --color-blue: #0055cf;
+  --color-yellow: #ffd52e;
+  --color-ink: #0b1034;
+  --color-muted: #526581;
+  --color-canvas: #fffefa;
+  --color-surface: #f6f8fc;
+  --color-pale-blue: #eef4ff;
+  --color-border: #dce3ee;
+  --color-line: #c6ccda;
+  --color-success: #215e45;
+  --font-body: 'Roboto', Arial, sans-serif;
+  --font-brand: 'Nunito', sans-serif;
+}

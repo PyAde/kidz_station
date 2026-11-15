@@ -11,7 +11,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:assets": "node scripts/verify-assets.mjs",
+    "check:landing": "node scripts/verify-landing.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

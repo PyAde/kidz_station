@@ -1,1 +1,3 @@
-// Tempat tampilan status pemuatan yang nantinya mengikuti proses pengambilan data halaman.
+export default function LoadingState() {
+  return <div className="empty-state" role="status">Memuat halaman Kidz Station…</div>;
+}

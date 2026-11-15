@@ -2,13 +2,13 @@
 
 > Instruksi kerja dan konteks bersama untuk asisten AI yang membantu proyek Kidz Station.
 > Letakkan file ini di root repository. Baca sebelum mengubah kode, SQL, diagram, atau dokumentasi.
-> Pembaruan konteks: 13 November 2026. Dokumen ini menetapkan arah proyek, bukan bukti bahwa seluruh fitur sudah diimplementasikan.
+> Pembaruan konteks: 15 November 2026. Dokumen ini menetapkan arah proyek, bukan bukti bahwa seluruh fitur sudah diimplementasikan.
 
 Tahap saat ini adalah setup lingkungan dan pembelajaran bertahap. Sesuai klarifikasi terbaru pengguna, file sumber kerangka backend sudah dibuat, tetapi hanya berisi komentar fungsi file. Belum menulis kode berarti belum mengisi implementasi: jangan menambahkan import, class, function, endpoint, konfigurasi koneksi, model ORM, atau implementasi fitur tanpa permintaan yang jelas. Jangan menimpa file sumber yang sudah memiliki isi. Hapus `.gitkeep` hanya pada folder yang sudah memiliki file sumber; pertahankan di folder yang masih kosong. Arahan setup awal disimpan utuh di `docs/permintaan-setup.md` sebagai arsip; klarifikasi terbaru ini mengesampingkan larangan pembuatan file sumber pada arsip tersebut. README menjelaskan hasil setup aktual.
 
 Keputusan stack terbaru: frontend menggunakan React + Vite dengan JavaScript (`.js` dan `.jsx`), bukan TypeScript, serta Tailwind CSS v4 untuk styling melalui plugin `@tailwindcss/vite`. Package manager tetap npm dengan `package-lock.json`. Backend menggunakan Python + FastAPI, SQLAlchemy sinkron, dan PyMySQL; database MySQL pada Aiven. Keputusan ini menggantikan usulan TypeScript pada arahan setup awal yang diarsipkan.
 
-File sumber kerangka frontend sudah tersedia. Pada tahap setup ini, konfigurasi npm/Vite dan directive Tailwind boleh diisi; file aplikasi lainnya tetap kosong atau hanya berisi komentar fungsi file. Belum ada implementasi UI, routing, autentikasi, pemanggilan API, atau aturan bisnis. `RequireAuth` dan `AuthContext` masih kerangka, bukan bukti keamanan sudah diterapkan. Jangan mencampurkan konfigurasi Tailwind v3 dengan v4 atau menambahkan library fitur yang belum diperlukan.
+Permintaan terbaru 15 November 2026 mengizinkan implementasi frontend dari Figma beserta asetnya. Pengguna memberikan ZIP source Code Layer `362:3086`; 21 file asli diarsipkan dalam `docs/figma-code-layer/original/`. Beranda pertama (`#/`) sekarang mengikuti source interaktif asli: kepala RX-78 procedural melalui WebGL dengan fallback rasterizer Canvas 2D, serta peta Bali MapLibre 5.6.1 dengan mode terrain 3D/2D, sebelum tombol masuk ke katalog lokal. Koordinat Denpasar/Kuta dan query Google Maps berasal dari source, tetap dilabeli area contoh. Data katalog/dashboard masih contoh. Lihat `frontend/README.md`, `docs/ASSETS_MANIFEST.json`, `docs/ASSETS_GUIDE.md`, dan `docs/FRONTEND_VERIFICATION.md` untuk bukti serta batasnya. API dan autentikasi belum tersambung; `RequireAuth` dan `AuthContext` masih kerangka. Rute pratinjau bukan pengganti login atau izin backend. Konfigurasi TypeScript/pnpm dalam arsip source tidak digunakan oleh aplikasi; proyek tetap JavaScript/npm/Tailwind v4.
 
 ## 1. Ringkasan wajib
 

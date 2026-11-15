@@ -1,0 +1,175 @@
+{
+  "browser": "154.0.8037.57",
+  "renderer": "Chrome headless, WebGL melalui SwiftShader",
+  "pages": [
+    {
+      "device": "desktop",
+      "width": 1512,
+      "height": 982,
+      "geometry": {
+        "width": 600,
+        "height": 566,
+        "cssWidth": 600,
+        "cssHeight": 566
+      },
+      "frontHash": "d05bf8011837790bc5bbc8bd4c6818e91738f4e53401c50ff8c3b352bc21cdaf",
+      "originalGeometry": {
+        "width": 600,
+        "height": 566,
+        "cssWidth": 600,
+        "cssHeight": 566
+      },
+      "originalFrontHash": "d05bf8011837790bc5bbc8bd4c6818e91738f4e53401c50ff8c3b352bc21cdaf",
+      "mapState": "ready",
+      "terrain": {
+        "source": "bali-terrain",
+        "exaggeration": 1.35
+      },
+      "loadedMapData": {
+        "terrainTiles": 12,
+        "vectorTiles": 12
+      },
+      "terrainElevationAtSourceBangliAnchor": 1572.3606501266718
+    },
+    {
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 356,
+        "height": 292,
+        "cssWidth": 356,
+        "cssHeight": 292
+      },
+      "frontHash": "dd3047ddd91bd66694ebdb8c85ae8c6e2951d6e39af6278f5a2e03adccc5529d",
+      "originalGeometry": {
+        "width": 356,
+        "height": 292,
+        "cssWidth": 356,
+        "cssHeight": 292
+      },
+      "originalFrontHash": "dd3047ddd91bd66694ebdb8c85ae8c6e2951d6e39af6278f5a2e03adccc5529d",
+      "mapState": "ready",
+      "terrain": {
+        "source": "bali-terrain",
+        "exaggeration": 1.35
+      },
+      "loadedMapData": {
+        "terrainTiles": 4,
+        "vectorTiles": 4
+      },
+      "terrainElevationAtSourceBangliAnchor": 1560.5347874472964
+    }
+  ],
+  "checks": [
+    "desktop: WebGL merender geometry; keyboard mengubah sudut; pause/reset bekerja",
+    "desktop: drag mouse bekerja; Home mengembalikan render depan yang sama",
+    "desktop: screenshot canvas posisi Home identik byte demi byte dengan source asli",
+    "desktop: MapLibre hidup; mode 2D menghapus terrain/pitch; mode 3D memasang terrain asli",
+    "desktop: marker asli dan reset Seluruh Bali mengubah kamera/informasi",
+    "desktop: pilihan area/Google Maps dan katalog lokal bekerja; RAF serta MapLibre dibersihkan setelah pindah halaman",
+    "mobile: WebGL merender geometry; keyboard mengubah sudut; pause/reset bekerja",
+    "mobile: drag touch bekerja; Home mengembalikan render depan yang sama",
+    "mobile: screenshot canvas posisi Home identik byte demi byte dengan source asli",
+    "mobile: MapLibre hidup; mode 2D menghapus terrain/pitch; mode 3D memasang terrain asli",
+    "mobile: marker asli dan reset Seluruh Bali mengubah kamera/informasi",
+    "mobile: pilihan area/Google Maps dan katalog lokal bekerja; RAF serta MapLibre dibersihkan setelah pindah halaman",
+    "WebGL dinonaktifkan + reduced motion: geometry 3D melalui rasterizer Canvas 2D (34716 pixel), animasi berhenti, peta statis/area tetap bekerja",
+    "WebGL context loss RX-78 berpindah ke rasterizer asli; katalog tetap dapat dibuka",
+    "Jaringan style/terrain gagal: fallback raster, panel area, dan pencarian Google Maps tetap tersedia"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "networkFailures": [
+    {
+      "url": "https://tiles.mapterhorn.com/9/418/268.webp",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/12/3357/2146.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/13/6717/4296.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.mapterhorn.com/10/838/536.webp",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.mapterhorn.com/10/840/536.webp",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.mapterhorn.com/10/840/537.webp",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/13/6717/4292.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/13/6718/4292.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/13/6717/4293.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/13/6718/4293.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/13/6716/4293.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/14/13434/8588.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/14/13434/8589.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/14/13435/8588.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/14/13435/8589.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/14/13436/8588.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/10/838/536.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/10/839/537.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/11/1679/1072.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.mapterhorn.com/11/1679/1074.webp",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/11/1678/1072.pbf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tiles.openfreemap.org/planet/20261101_080013_pt/11/1678/1072.pbf",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "httpErrors": [],
+  "result": "passed"
+}

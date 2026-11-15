@@ -1,0 +1,135 @@
+{
+  "archive_name": "Beranda interaktif RX-78 dan lokasi Bali.zip",
+  "archive_sha256": "2675749765dff88b932253357ba1b3e0b522f2c4914507fc86c4caee39193dca",
+  "figma_file_key": "C8iHjVcNehTlfPjPugqAW9",
+  "figma_node": "362:3086",
+  "copied_files": [
+    {
+      "path": "docs/figma-code-layer/original/geometry.js",
+      "archive_path": "geometry.js",
+      "size_bytes": 8365,
+      "sha256": "09ea5435ddde005c3501d7c90f6df79915993ac0eb444e48ae8ca0478180ceb6"
+    },
+    {
+      "path": "docs/figma-code-layer/original/index.html",
+      "archive_path": "index.html",
+      "size_bytes": 8069,
+      "sha256": "92b182e0550dddc3f89e65f8a4caf979ca7d8e5fb6b65eb994769db08a4d347b"
+    },
+    {
+      "path": "docs/figma-code-layer/original/motion.js",
+      "archive_path": "motion.js",
+      "size_bytes": 5233,
+      "sha256": "037263d12e30829ad250e40cad5623d1fc1882371d1fe336559115170e826f40"
+    },
+    {
+      "path": "docs/figma-code-layer/original/package.json",
+      "archive_path": "package.json",
+      "size_bytes": 586,
+      "sha256": "8b86a6edc6f5ca98f48f39a2031a828768dab22cc21086c66a23dae5835ee6fc"
+    },
+    {
+      "path": "docs/figma-code-layer/original/pnpm-lock.yaml",
+      "archive_path": "pnpm-lock.yaml",
+      "size_bytes": 34656,
+      "sha256": "6110b313fa711c1e65268282ad4a8d06ceedee99611b616e0783dafb3cefd1d1"
+    },
+    {
+      "path": "docs/figma-code-layer/original/renderer.js",
+      "archive_path": "renderer.js",
+      "size_bytes": 3107,
+      "sha256": "f45c7c23fdad969baf4552b85fca880139a7e0c8816ddefb433717ac0f7b854a"
+    },
+    {
+      "path": "docs/figma-code-layer/original/stores.js",
+      "archive_path": "stores.js",
+      "size_bytes": 5403,
+      "sha256": "281544e5c0ec29541e0971879142f8e630aaddf75e0e171c4dba27b7251fed27"
+    },
+    {
+      "path": "docs/figma-code-layer/original/style.css",
+      "archive_path": "style.css",
+      "size_bytes": 14470,
+      "sha256": "8efac2fdbeba1354aa8a1a3b186bb04f16d803be08475f58f6260476c214118e"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/MAPLIBRE-LICENSE.txt",
+      "archive_path": "vendor/MAPLIBRE-LICENSE.txt",
+      "size_bytes": 5984,
+      "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/NUNITO-LICENSE.txt",
+      "archive_path": "vendor/NUNITO-LICENSE.txt",
+      "size_bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/PHOSPHOR-LICENSE.txt",
+      "archive_path": "vendor/PHOSPHOR-LICENSE.txt",
+      "size_bytes": 1092,
+      "sha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/map-pin.svg",
+      "archive_path": "vendor/map-pin.svg",
+      "size_bytes": 459,
+      "sha256": "523f024fa467fc285d95c1db4ed6c32b640513c79780d14310bebf342b6f94fb"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/maplibre-gl.css",
+      "archive_path": "vendor/maplibre-gl.css",
+      "size_bytes": 69422,
+      "sha256": "792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/maplibre-gl.js",
+      "archive_path": "vendor/maplibre-gl.js",
+      "size_bytes": 939308,
+      "sha256": "b5a34e6930ff937dbbb9eec8892cffb80ba473cce88ae5ca8c4654432f5f0ebc"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/nunito.woff2",
+      "archive_path": "vendor/nunito.woff2",
+      "size_bytes": 39128,
+      "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/puzzle-piece.svg",
+      "archive_path": "vendor/puzzle-piece.svg",
+      "size_bytes": 774,
+      "sha256": "65f4ee4f170f7d9771917c4c271e21525d1af7c478b2700b8d0fcbb91683839c"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/robot.svg",
+      "archive_path": "vendor/robot.svg",
+      "size_bytes": 552,
+      "sha256": "defac7635fe4235e3b6c8a1edabca345ac9dc2e8a2ec79ec82088845562a8128"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/rocket-launch.svg",
+      "archive_path": "vendor/rocket-launch.svg",
+      "size_bytes": 818,
+      "sha256": "83241f02490c371837069a89c6c1a59966b5cb2d5c20f5847d98b3924465fef6"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vendor/storefront.svg",
+      "archive_path": "vendor/storefront.svg",
+      "size_bytes": 658,
+      "sha256": "b1e1288fc8b38ddf011dfc23a5f1754d30c296a56d143c67b4ed710ff58d8a62"
+    },
+    {
+      "path": "docs/figma-code-layer/original/vite.config.ts",
+      "archive_path": "vite.config.ts",
+      "size_bytes": 15632,
+      "sha256": "e04db9241eb7bf640978c1f6928f92d0bf9d17a9eb6ee60c30dc56c37c81364d"
+    },
+    {
+      "path": "docs/figma-code-layer/original/webgl.js",
+      "archive_path": "webgl.js",
+      "size_bytes": 3129,
+      "sha256": "6742a26261308e2d1bac37f21340bc6929c8474006c66b1e8efa6ba46cd0bf4a"
+    }
+  ],
+  "excluded": "Metadata lingkungan .figma/, .gitignore, .gitattributes dan .mise.toml tidak diimpor ke aplikasi. vite.config.ts dan pnpm-lock.yaml hanya arsip; proyek tetap npm dan JavaScript."
+}
