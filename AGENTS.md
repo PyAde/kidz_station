@@ -679,3 +679,15 @@ Ketentuan yang perlu diingat dari lembar tugas yang pernah ditinjau:
 - Demo yang menunjukkan koneksi database dan fitur utama diperlukan. Lembar tugas yang ditinjau tidak mewajibkan hosting cloud; database dan demo lokal tetap dapat dipakai sesuai arahan dosen.
 
 Jika pengguna memberikan revisi tugas atau jawaban dosen yang lebih baru, gunakan ketentuan itu dan perbarui catatan ini. Jangan menyimpulkan setiap fitur harus sudah selesai hanya dari keberadaan template laporan, mockup, atau jumlah tabel.
+
+Kemajuan ORM per 17 November 2026 (diverifikasi dengan `python -m app.core.check_models`):
+
+- `Base`, `RentangUsia`, `MetodePembayaran`, dan `Lokasi` sudah ditulis dan COCOK dengan database lokal.
+- Skrip cek yang tersedia di `app/core/`: `check_database`, `check_rentang_usia`,
+  `check_metode_pembayaran`, `check_lokasi`, `check_models`.
+- Tabel `lokasi` di database lokal sempat memakai struktur lama (`penjualan_online`,
+  `ck_gudang_online`, `ck_lokasi_online`) dan sudah disesuaikan dengan SQL acuan lewat ALTER TABLE.
+  Sebelas tabel lain sudah dicek jumlah kolom, CHECK, FK, dan UNIQUE-nya, dan semuanya sesuai acuan.
+- `get_db` di `app/core/session.py` sudah ditulis, tetapi belum ditinjau.
+- Versi server lokal belum diperiksa. Tampilan `int(11)` dan `tinyint(4)` mengindikasikan MariaDB.
+- Berikutnya: model `Produk` beserta foreign key dan relationship ke `RentangUsia`.

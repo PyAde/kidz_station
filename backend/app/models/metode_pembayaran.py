@@ -14,7 +14,7 @@ class MetodePembayaran(Base):
     )
 
     id_metode_pembayaran: Mapped[int] = mapped_column(
-        Integer, primary_key=True, auto_increment=True
+        Integer, primary_key=True, autoincrement=True
     )
     nama_metode: Mapped[str] = mapped_column(
         String(30), nullable=False

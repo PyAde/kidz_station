@@ -1,3 +1,4 @@
+from typing import TYPE_CHECKING
 from sqlalchemy import (
     CheckConstraint, 
     Computed, 
@@ -6,8 +7,11 @@ from sqlalchemy import (
     UniqueConstraint, 
 )
 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base 
+
+if TYPE_CHECKING:
+    from app.models.produk import Produk
 
 class RentangUsia(Base): 
     __tablename__ = "rentang_usia"
@@ -26,8 +30,8 @@ class RentangUsia(Base):
         Integer, primary_key=True, autoincrement=True
     )
     
-    usia_awal : Mapped[int | None] = mapped_column(
-        Integer, nullable=True,
+    usia_awal : Mapped[int] = mapped_column(
+        Integer, nullable=False,
     )
     usia_akhir: Mapped[int | None] = mapped_column(
         Integer, nullable=True,
@@ -35,8 +39,11 @@ class RentangUsia(Base):
     batas_akhir_umur : Mapped[str | None] = mapped_column(
         String(20), 
         Computed(
-            "COALESCE(CAST(usia_akhir AS char(10)), 'tidak_ada' )",
+            "COALESCE(CAST(usia_akhir AS char(10)), 'tidak ada' )",
             persisted=True,
         ),
         nullable=True, 
+    )
+    daftar_produk : Mapped[list["Produk"]] = relationship(
+        back_populates="rentang_usia"
     )
