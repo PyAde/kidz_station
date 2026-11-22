@@ -16,7 +16,9 @@ Proyek akhir mata kuliah Basis Data: sistem informasi toko mainan **Kidz Station
 
 ## Struktur database
 
-Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (revisi 22 November 2026). Revisi ini menjadikan `pelanggan.no_telepon` wajib dan unik, supaya kasir dapat mencari member lewat nomor telepon.
+Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (revisi 15 November 2026).
+
+Revisi 22 November 2026 menjadikan `pelanggan.no_telepon` wajib (NOT NULL) dan unik (`uq_pelanggan_telepon`), supaya kasir dapat mencari member lewat nomor telepon. Revisi ini **sudah diterapkan di database lokal**, tetapi **belum dimasukkan ke file SQL acuan di repo**. File tersebut masih menulis `no_telepon VARCHAR(20) DEFAULT NULL` tanpa UNIQUE telepon. Tabel di README ini mengikuti struktur database lokal setelah revisi.
 
 | Ringkasan | Jumlah |
 | --- | --- |
@@ -24,7 +26,7 @@ Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (
 | Kolom | 87 |
 | Foreign key | 15 |
 | CHECK constraint | 34 |
-| UNIQUE (di luar PK) | 9 |
+| UNIQUE (di luar PK) | 9 (8 di file SQL acuan + `uq_pelanggan_telepon`) |
 
 ### Daftar tabel
 
@@ -56,7 +58,7 @@ Tiga gambar berikut berasal dari Laporan I. Masing-masing menunjukkan tingkat ra
 
 > Diagram logis ini belum mengikuti revisi terbaru: kolom persediaan masih tertulis `batas_stok_rendah` (yang berlaku `batas_stok_minimum`), dan `pelanggan.no_telepon` belum ditandai UQ. Acuan yang berlaku adalah tabel di bawah dan SQL acuan.
 
-**Diagram struktur fisik.** Tipe data, NOT NULL, dan 15 relasi foreign key, sesuai SQL acuan revisi 22 November 2026. Sumbernya adalah `kidz_station_dbdiagram.dbml` di dbdiagram.io.
+**Diagram struktur fisik.** Tipe data, NOT NULL, dan 15 relasi foreign key, termasuk revisi telepon member 22 November 2026. Gambar dibuat di dbdiagram.io dari kode `kidz_station_dbdiagram.dbml`. File `.dbml` itu belum disimpan di repo.
 
 ![Diagram struktur fisik basis data Kidz Station](docs/gambar/diagram_fisik.png)
 
@@ -254,7 +256,7 @@ Data member toko. Pelanggan tidak memiliki akun login di website. Pembeli nonmem
 | `status_member` | VARCHAR(15) | Tidak | `'aktif'` | `'aktif'` atau `'nonaktif'` |
 | `saldo_poin` | INT | Tidak | `0` | `>= 0` |
 
-- Format `no_telepon` diperiksa aplikasi lewat `backend/app/core/telepon.py` (`normalisasi_telepon`), bukan lewat CHECK database. Masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` dirapikan menjadi `081234567890` sebelum disimpan atau dicari.
+- Format `no_telepon` dijaga di aplikasi, bukan lewat CHECK database. Fungsi `normalisasi_telepon` di `backend/app/core/telepon.py` merapikan masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` menjadi `081234567890`. Fungsi ini disiapkan untuk dipakai sebelum nomor disimpan atau dicari. Karena belum ada endpoint, saat ini fungsi tersebut baru dipakai oleh `check_pelanggan` untuk memeriksa data yang sudah ada.
 
 ### 5. `pengguna_internal`
 
@@ -412,26 +414,27 @@ SHOW CREATE TABLE rentang_usia;
 Pemeriksaan dari backend (jalankan dari folder `backend` dengan virtual environment aktif):
 
 ```bash
-python -m app.core.check_database    # koneksi dan jumlah tabel
-python -m app.core.check_models      # struktur model ORM dibandingkan dengan database
-python -m app.core.check_pelanggan   # format nomor telepon member
+python -m app.core.check_database            # koneksi dan jumlah tabel
+python -m app.core.check_models              # struktur model ORM dibandingkan dengan database
+python -m app.core.check_rentang_usia        # isi rentang_usia lewat ORM
+python -m app.core.check_metode_pembayaran   # isi metode_pembayaran lewat ORM
+python -m app.core.check_produk              # produk beserta rentang usianya
+python -m app.core.check_promo               # isi promo lewat ORM
+python -m app.core.check_pelanggan           # format nomor telepon member
+python -m app.core.check_pengguna_internal   # akun internal dan lokasinya, tanpa password_hash
 ```
 
 Semua skrip di atas hanya membaca data.
+
+Model ORM yang sudah ada di `backend/app/models/`: `RentangUsia`, `Lokasi`, `Produk`, `Pelanggan`, `PenggunaInternal`, `Promo`, dan `MetodePembayaran`. Model `persediaan`, `transaksi`, `detail_transaksi`, dan `transaksi_promo` belum dibuat.
 
 > `kidz_station_final_notion.sql` adalah skrip pembuatan struktur untuk database yang **belum** memiliki tabel. Jangan menjalankannya ulang pada database yang sudah berisi tabel dan data.
 
 ### Skrip SQL pendukung
 
-| File | Kegunaan |
-| --- | --- |
-| `kidz_station_migrasi_telepon_member.sql` | Mengubah database lama ke revisi 22 November 2026 (`no_telepon` wajib dan unik). Jalankan per bagian; cek data sebelum `ALTER TABLE`. |
-| `kidz_station_data_dummy.sql` | Mengisi 5 baris data fiktif per tabel untuk latihan. Jalankan pada tabel yang masih kosong. |
-| `kidz_station_hapus_data_dummy.sql` | Menghapus hanya baris data dummy di atas. |
-| `kidz_station_kosongkan_semua_data.sql` | Menghapus semua baris di 11 tabel tanpa mengubah struktur. Data yang bukan dummy ikut terhapus. |
-| `kidz_station_dbdiagram.dbml` | Kode diagram untuk dbdiagram.io, sumber diagram struktur fisik. |
+Saat ini satu-satunya file SQL di repo adalah `kidz_station_final_notion.sql`. Skrip migrasi telepon member, data dummy, penghapusan dummy, dan kode `.dbml` belum disimpan di repo. Sebelum memakai skrip-skrip itu, tambahkan dulu ke repo dan periksa isinya.
 
-Semua data di file dummy adalah fiktif, dan `password_hash` di dalamnya hanya penanda, bukan hash sungguhan.
+Data contoh di database lokal (misalnya akun internal) adalah data fiktif untuk latihan. `password_hash` pada data contoh hanya penanda, bukan hash sungguhan.
 
 ---
 
