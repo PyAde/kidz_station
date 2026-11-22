@@ -19,4 +19,7 @@ Perbedaan dengan acuan lama:
 
 Nama dan nilai SQL terbaru menjadi acuan implementasi berikutnya. Generated column tidak diisi sebagai input. `pengguna_internal`, tiga peran, penjualan di toko, dan jumlah 11 tabel tetap sama. Isi SQL tidak diubah. Nama database pada layanan Aiven aktual tetap harus diverifikasi; nama pada DDL bukan bukti bahwa schema itu sudah ada.
 
-6
+
+
+
+'pelanggan', 'CREATE TABLE `pelanggan` (\n  `id_pelanggan` int(11) NOT NULL AUTO_INCREMENT,\n  `nomor_member` varchar(30) NOT NULL,\n  `nama_pelanggan` varchar(100) NOT NULL,\n  `no_telepon` varchar(20) NOT NULL,\n  `tanggal_lahir` date DEFAULT NULL,\n  `tanggal_daftar` date NOT NULL,\n  `status_member` varchar(15) NOT NULL DEFAULT \'aktif\',\n  `saldo_poin` int(11) NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id_pelanggan`),\n  UNIQUE KEY `uq_pelanggan_member` (`nomor_member`),\n  UNIQUE KEY `uq_pelanggan_telepon` (`no_telepon`),\n  CONSTRAINT `ck_pelanggan_status` CHECK (`status_member` in (\'aktif\',\'nonaktif\')),\n  CONSTRAINT `ck_pelanggan_saldo` CHECK (`saldo_poin` >= 0)\n) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'

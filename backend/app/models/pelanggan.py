@@ -21,6 +21,18 @@ class Pelanggan(Base):
             name="ck_pelanggan_status"
         ),
         CheckConstraint(
-            "saldo_poin >=0 " 
-        )
+            "saldo_poin >=0 ", name="ck_pelanggan_saldo"
+        ), 
+        {
+            "mysql_engine" : "InnoDB"
+        }
     )
+    id_pelanggan : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    nomor_member : Mapped[str] = mapped_column(String(30), nullable=False)
+    nama_pelanggan : Mapped[str] = mapped_column(String(100), nullable=False)
+    no_telepon : Mapped[str] = mapped_column(String(20), nullable=True)
+    tanggal_daftar : Mapped[date] = mapped_column(Date, nullable=False)
+    status_member : Mapped[str] = mapped_column(String(15), nullable=False, server_default='aktif')
+    saldo_poin : Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0')) 
+    
+    

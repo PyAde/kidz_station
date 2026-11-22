@@ -3,5 +3,7 @@ from app.models.rentang_usia import RentangUsia
 from app.models.metode_pembayaran import MetodePembayaran
 from app.models.lokasi import Lokasi
 from app.models.produk import Produk
+from app.models.pelanggan import Pelanggan
+from app.models.promo import Promo
 
-__all__ = ["Base", "RentangUsia", "MetodePembayaran", "Lokasi", "Produk"]
+__all__ = ["Base", "RentangUsia", "MetodePembayaran", "Lokasi", "Produk", "Pelanggan", "Promo"]
