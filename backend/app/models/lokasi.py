@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import (
     Boolean, 
     CheckConstraint, 
@@ -7,9 +9,12 @@ from sqlalchemy import (
     text ,
 )
 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+
+if TYPE_CHECKING:
+    from app.models.pengguna_internal import PenggunaInternal
 
 class Lokasi(Base): 
     __tablename__ = "lokasi"
@@ -43,4 +48,8 @@ class Lokasi(Base):
     )
     aktif: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("1")
+    )
+
+    daftar_pengguna: Mapped[list["PenggunaInternal"]] = relationship(
+        back_populates="lokasi"
     )

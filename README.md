@@ -16,7 +16,7 @@ Proyek akhir mata kuliah Basis Data: sistem informasi toko mainan **Kidz Station
 
 ## Struktur database
 
-Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (revisi 15 November 2026).
+Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (revisi 22 November 2026). Revisi ini menjadikan `pelanggan.no_telepon` wajib dan unik, supaya kasir dapat mencari member lewat nomor telepon.
 
 | Ringkasan | Jumlah |
 | --- | --- |
@@ -24,6 +24,7 @@ Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (
 | Kolom | 87 |
 | Foreign key | 15 |
 | CHECK constraint | 34 |
+| UNIQUE (di luar PK) | 9 |
 
 ### Daftar tabel
 
@@ -41,7 +42,25 @@ Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (
 | 10 | `detail_transaksi` | `(id_transaksi, no_baris)` | Baris barang dalam satu nota |
 | 11 | `transaksi_promo` | `(id_transaksi, id_promo)` | Penghubung transaksi dan promo, beserta nominal potongannya |
 
-### Diagram relasi
+### Gambar rancangan
+
+Tiga gambar berikut berasal dari Laporan I. Masing-masing menunjukkan tingkat rancangan yang berbeda.
+
+**ERD Chen (konseptual).** Entitas, relasi, dan kardinalitas, tanpa detail tabel.
+
+![ERD Chen Kidz Station](docs/gambar/erd_chen.png)
+
+**Diagram logis.** Tabel hasil normalisasi beserta PK, FK, UQ, dan kardinalitas antartabel.
+
+![Diagram logis basis data Kidz Station](docs/gambar/diagram_logis.png)
+
+> Diagram logis ini belum mengikuti revisi terbaru: kolom persediaan masih tertulis `batas_stok_rendah` (yang berlaku `batas_stok_minimum`), dan `pelanggan.no_telepon` belum ditandai UQ. Acuan yang berlaku adalah tabel di bawah dan SQL acuan.
+
+**Diagram struktur fisik.** Tipe data, NOT NULL, dan 15 relasi foreign key, sesuai SQL acuan revisi 22 November 2026. Sumbernya adalah `kidz_station_dbdiagram.dbml` di dbdiagram.io.
+
+![Diagram struktur fisik basis data Kidz Station](docs/gambar/diagram_fisik.png)
+
+### Diagram relasi (Mermaid)
 
 ```mermaid
 erDiagram
@@ -90,7 +109,7 @@ erDiagram
         int id_pelanggan PK
         varchar nomor_member UK
         varchar nama_pelanggan
-        varchar no_telepon
+        varchar no_telepon UK
         date tanggal_lahir
         date tanggal_daftar
         varchar status_member
@@ -222,18 +241,20 @@ Data master produk mainan. Kategori disimpan sebagai atribut, bukan tabel terpis
 
 ### 4. `pelanggan`
 
-Data member toko. Pelanggan tidak memiliki akun login di website. Pembeli nonmember tidak perlu dicatat di tabel ini.
+Data member toko. Pelanggan tidak memiliki akun login di website. Pembeli nonmember tidak perlu dicatat di tabel ini. Kasir dapat mencari member lewat nomor telepon atau nomor member, karena member bisa lupa nomor membernya.
 
 | Kolom | Tipe | Null | Default | Keterangan |
 | --- | --- | --- | --- | --- |
 | `id_pelanggan` | INT | Tidak | AUTO_INCREMENT | PK |
 | `nomor_member` | VARCHAR(30) | Tidak | – | UNIQUE |
 | `nama_pelanggan` | VARCHAR(100) | Tidak | – | |
-| `no_telepon` | VARCHAR(20) | Ya | NULL | |
+| `no_telepon` | VARCHAR(20) | Tidak | – | UNIQUE; angka saja diawali `08`, misalnya `081234567890` |
 | `tanggal_lahir` | DATE | Ya | NULL | |
 | `tanggal_daftar` | DATE | Tidak | – | |
 | `status_member` | VARCHAR(15) | Tidak | `'aktif'` | `'aktif'` atau `'nonaktif'` |
 | `saldo_poin` | INT | Tidak | `0` | `>= 0` |
+
+- Format `no_telepon` diperiksa aplikasi lewat `backend/app/core/telepon.py` (`normalisasi_telepon`), bukan lewat CHECK database. Masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` dirapikan menjadi `081234567890` sebelum disimpan atau dicari.
 
 ### 5. `pengguna_internal`
 
@@ -388,13 +409,29 @@ WHERE TABLE_SCHEMA = 'kidz_station'
 SHOW CREATE TABLE rentang_usia;
 ```
 
-Pemeriksaan koneksi dari backend (jalankan dari folder `backend` dengan virtual environment aktif):
+Pemeriksaan dari backend (jalankan dari folder `backend` dengan virtual environment aktif):
 
 ```bash
-python -m app.core.check_database
+python -m app.core.check_database    # koneksi dan jumlah tabel
+python -m app.core.check_models      # struktur model ORM dibandingkan dengan database
+python -m app.core.check_pelanggan   # format nomor telepon member
 ```
 
+Semua skrip di atas hanya membaca data.
+
 > `kidz_station_final_notion.sql` adalah skrip pembuatan struktur untuk database yang **belum** memiliki tabel. Jangan menjalankannya ulang pada database yang sudah berisi tabel dan data.
+
+### Skrip SQL pendukung
+
+| File | Kegunaan |
+| --- | --- |
+| `kidz_station_migrasi_telepon_member.sql` | Mengubah database lama ke revisi 22 November 2026 (`no_telepon` wajib dan unik). Jalankan per bagian; cek data sebelum `ALTER TABLE`. |
+| `kidz_station_data_dummy.sql` | Mengisi 5 baris data fiktif per tabel untuk latihan. Jalankan pada tabel yang masih kosong. |
+| `kidz_station_hapus_data_dummy.sql` | Menghapus hanya baris data dummy di atas. |
+| `kidz_station_kosongkan_semua_data.sql` | Menghapus semua baris di 11 tabel tanpa mengubah struktur. Data yang bukan dummy ikut terhapus. |
+| `kidz_station_dbdiagram.dbml` | Kode diagram untuk dbdiagram.io, sumber diagram struktur fisik. |
+
+Semua data di file dummy adalah fiktif, dan `password_hash` di dalamnya hanya penanda, bukan hash sungguhan.
 
 ---
 
@@ -406,6 +443,7 @@ kdz_station/
 ├── frontend/                       # React + Vite
 ├── database/                       # Dokumentasi database
 ├── docs/                           # Aset Figma dan dokumentasi pendukung
+│   └── gambar/                     # ERD Chen, diagram logis, diagram fisik
 ├── kidz_station_final_notion.sql   # SQL acuan 11 tabel
 └── AGENTS.md                       # Konteks proyek untuk asisten AI
 ```

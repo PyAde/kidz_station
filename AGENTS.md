@@ -2,7 +2,7 @@
 
 > Instruksi kerja dan konteks bersama untuk asisten AI yang membantu proyek Kidz Station.
 > Letakkan file ini di root repository. Baca sebelum mengubah kode, SQL, diagram, atau dokumentasi.
-> Pembaruan konteks: 17 November 2026. Dokumen ini membedakan keputusan proyek, hasil yang sudah diperiksa, dan pekerjaan yang masih direncanakan.
+> Pembaruan konteks: 22 November 2026 (revisi nomor telepon member, Opsi B). Dokumen ini membedakan keputusan proyek, hasil yang sudah diperiksa, dan pekerjaan yang masih direncanakan.
 
 ## 0. Status terbaru dan titik melanjutkan pekerjaan
 
@@ -37,6 +37,8 @@ Tidak perlu menambah kolom ID atau audit umum ke `Base`. Tabel proyek mempunyai 
 
 Langkah berikut yang dituju: periksa `Base`, siapkan pengelolaan `Session`, lalu ajarkan pemetaan `RentangUsia` terlebih dahulu. Lanjutkan ke `Produk` dan model lain secara bertahap. Rancangan session maupun model yang baru disarankan belum boleh dianggap sudah ditulis sebelum memeriksa repo.
 
+Per 22 November 2026, pengerjaan ORM sudah melewati tahap awal di atas. Kemajuan terbaru dan titik lanjut dicatat di akhir bagian 19. Model berikutnya adalah `persediaan`.
+
 Riwayat layanan database:
 
 - Aiven pernah dipakai dan koneksinya pernah berhasil dengan TLS. Itu bukan konfigurasi lokal yang sedang dikerjakan.
@@ -60,7 +62,7 @@ Keputusan yang harus dipertahankan:
 - Frontend yang dituju menggunakan React dengan JavaScript (`.js`/`.jsx`) dan Vite. Periksa manifest serta implementasi aktual; jangan mengalihkannya ke TypeScript atau Next.js tanpa kebutuhan yang disepakati.
 - Backend menggunakan Python, SQLAlchemy 2 sinkron, PyMySQL, serta Pydantic dan Pydantic Settings. Cocokkan versi terpasang dan framework HTTP dengan manifest; jangan menganggap saran sebagai dependency yang sudah terpasang.
 - Database target adalah MySQL lokal, bernama `kidz_station`. Koneksi backend sudah berhasil; versi server tetap perlu diperiksa jika memengaruhi implementasi.
-- Skema acuan berisi 11 tabel dalam `kidz_station_final_notion.sql`, revisi 15 November 2026. Nama tabel pengguna operasional adalah `pengguna_internal`.
+- Skema acuan berisi 11 tabel dalam `kidz_station_final_notion.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Nama tabel pengguna operasional adalah `pengguna_internal`.
 - Data member tetap diperlukan untuk transaksi di toko meskipun pelanggan tidak memiliki akun web.
 - Pertahankan identitas visual Kidz Station dan jadikan frame Figma yang disepakati sebagai referensi frontend.
 - Periksa kondisi repo sebelum bekerja. Jangan menganggap prototipe, saran, atau kode dalam percakapan sudah menjadi implementasi.
@@ -181,16 +183,16 @@ Gunakan satu alur login internal. Peran diambil dari akun yang terautentikasi, b
 
 ## 7. Skema acuan dan penamaan
 
-File acuan terbaru yang telah ditinjau: `kidz_station_final_notion.sql`, revisi 15 November 2026. Nama database pada file tersebut adalah `kidz_station`. Jangan kembali memakai `kidz_station_revisi_11_tabel.sql` atau skema 8 tabel sebagai acuan utama tanpa memeriksa isinya.
+File acuan terbaru yang telah ditinjau: `kidz_station_final_notion.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Revisi 22 November hanya mengubah `pelanggan.no_telepon` menjadi wajib dan unik (lihat bagian 7.1 dan 10). Nama database pada file tersebut adalah `kidz_station`. Jangan kembali memakai `kidz_station_revisi_11_tabel.sql` atau skema 8 tabel sebagai acuan utama tanpa memeriksa isinya.
 
-File revisi berisi 11 tabel, 87 kolom, 15 foreign key, dan 34 CHECK. Seluruh tabel memakai InnoDB; charset/collation mengikuti bawaan database. Ini skrip pembuatan struktur pada database yang belum memiliki tabel tersebut, bukan migrasi atau backup data. Jangan menjalankannya ulang pada database terisi. Jumlah 11 tabel saja belum membuktikan seluruh kolom dan constraint sudah sama.
+File revisi berisi 11 tabel, 87 kolom, 15 foreign key, 34 CHECK, dan 9 UNIQUE (di luar PK). Seluruh tabel memakai InnoDB; charset/collation mengikuti bawaan database. Ini skrip pembuatan struktur pada database yang belum memiliki tabel tersebut, bukan migrasi atau backup data. Jangan menjalankannya ulang pada database terisi. Jumlah 11 tabel saja belum membuktikan seluruh kolom dan constraint sudah sama.
 
 | Tabel | PK | Hubungan/keterangan utama |
 | --- | --- | --- |
 | `rentang_usia` | `id_rentang_usia` | `usia_awal`, `usia_akhir`; dipakai produk. |
 | `produk` | `id_produk` | FK rentang usia; SKU unik; kategori berupa atribut. |
 | `lokasi` | `id_lokasi` | Kode unik; jenis toko/gudang; identitas dan alamat. |
-| `pelanggan` | `id_pelanggan` | Data member; nomor member unik. |
+| `pelanggan` | `id_pelanggan` | Data member; nomor member dan nomor telepon unik. |
 | `pengguna_internal` | `id_pengguna` | Akun, peran, dan FK lokasi penempatan. |
 | `persediaan` | `id_persediaan` | FK lokasi, produk, dan pengguna pengubah. |
 | `promo` | `id_promo` | Nama, jenis diskon, nilai diskon. |
@@ -246,6 +248,7 @@ Pemetaan penting:
 - `persediaan.diperbarui_oleh` wajib dan merujuk `pengguna_internal.id_pengguna`. `diperbarui_pada` adalah TIMESTAMP dengan default serta `ON UPDATE CURRENT_TIMESTAMP` di server.
 - Pada `transaksi`, `tanggal_transaksi` dan `created_at` mempunyai default waktu server. `updated_*` serta `deleted_*` awalnya NULL dan diisi berpasangan; jangan memberikan waktu pembaruan saat pembuatan tanpa pelaku yang sesuai.
 - Tabel pelanggan menyimpan member; `transaksi.id_pelanggan` boleh NULL untuk pembeli nonmember.
+- `pelanggan.no_telepon` adalah `VARCHAR(20) NOT NULL` dengan `UNIQUE KEY uq_pelanggan_telepon`. Format simpan adalah angka saja yang diawali 08, misalnya `081234567890`. Format ini dirapikan dan diperiksa aplikasi lewat `app/core/telepon.py` (`normalisasi_telepon`), bukan lewat CHECK database, sehingga jumlah CHECK tetap 34. Normalisasikan masukan sebelum INSERT, UPDATE, dan pencarian member. `lokasi.no_telepon` tidak ikut berubah dan tetap boleh NULL.
 - Belum ada kolom foto produk, koordinat peta, atau jam buka pada SQL acuan. Tentukan sumber data dengan jelas, jangan mengaku kolom tersebut sudah ada.
 - Data aktual mungkin berasal dari skrip lama. Jika inspeksi menemukan perbedaan, laporkan nama/tabel yang berbeda lalu lakukan perubahan yang memang diminta; jangan diam-diam mengganti sumber acuan atau menghapus data.
 
@@ -323,7 +326,8 @@ Kolom audit hanya menyimpan perubahan terakhir, bukan seluruh sejarah. Jangan me
 
 ### Member
 
-- Tabel `pelanggan` pada skema acuan adalah data member; nomor member dan tanggal daftar wajib.
+- Tabel `pelanggan` pada skema acuan adalah data member; nomor member, nomor telepon, dan tanggal daftar wajib. Nomor member dan nomor telepon masing-masing unik.
+- Kasir dapat mencari member berdasarkan nomor telepon atau nomor member, karena member bisa lupa nomor membernya (keputusan 22 November 2026, Opsi B). Keduanya hanya mengidentifikasi member, bukan bukti kepemilikan; jangan menyebutnya sebagai verifikasi identitas.
 - Pembeli nonmember tetap memiliki transaksi dan detail transaksi, tanpa dipaksa membuat baris member.
 - Status member `aktif` atau `nonaktif`; saldo poin tidak negatif.
 - Pendaftaran member, jika diperlukan, ditangani lewat alur operasional yang disepakati, bukan akun login pelanggan publik.
@@ -618,8 +622,9 @@ Nama database `kidz_station`, kolom `batas_akhir_umur`, dan kolom `batas_stok_mi
 - [Beranda interaktif RX-78 dan lokasi Bali](https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086).
 - [Laporan I — perancangan basis data](https://docs.google.com/document/d/1UfKu-___f-DUgFv_8upYmPTu3zaeyuwfB55fiYlerlE/edit).
 - [Template Laporan II — implementasi](https://docs.google.com/document/d/1wsGaATQp4gdj__oAnqIHBPh89ZpERhgDVvsh_c29AqE/edit). Template dan placeholder bukan bukti hasil implementasi.
-- [Checklist proyek di Notion](https://app.notion.com/p/Checklist-Proyek-Basis-Data-Kidz-Station-3fba4cadaf1d8154b2a4dfdaaee61de7). Utamakan bagian SQL revisi; daftar lama pada checklist dapat berbeda.
-- SQL acuan: `kidz_station_final_notion.sql`, revisi 15 November 2026.
+- [Checklist proyek di Notion](https://app.notion.com/p/Checklist-Proyek-Basis-Data-Kidz-Station-3fba4cadaf1d8154b2a4dfdaaee61de7). Bagian "Sintaks Sql" sudah disamakan dengan SQL acuan revisi 22 November 2026; daftar checklist lama di atasnya dapat berbeda.
+- SQL acuan: `kidz_station_final_notion.sql`, revisi 22 November 2026.
+- Diagram fisik untuk dbdiagram.io: `kidz_station_dbdiagram.dbml`, mengikuti SQL acuan revisi 22 November 2026 dan menjadi sumber Gambar 3.2 Laporan I.
 - Riwayat penjelasan: README rangkuman percakapan, jika disertakan di repo.
 
 Tautan menunjukkan lokasi referensi, bukan jaminan asisten dapat mengaksesnya. Jangan mengubah dokumen/desain eksternal jika tugas hanya meminta penjelasan atau perubahan kode lokal. Jangan mengklaim seluruh laporan dan diagram sudah sinkron tanpa pemeriksaan langsung.
@@ -688,6 +693,30 @@ Kemajuan ORM per 17 November 2026 (diverifikasi dengan `python -m app.core.check
 - Tabel `lokasi` di database lokal sempat memakai struktur lama (`penjualan_online`,
   `ck_gudang_online`, `ck_lokasi_online`) dan sudah disesuaikan dengan SQL acuan lewat ALTER TABLE.
   Sebelas tabel lain sudah dicek jumlah kolom, CHECK, FK, dan UNIQUE-nya, dan semuanya sesuai acuan.
-- `get_db` di `app/core/session.py` sudah ditulis, tetapi belum ditinjau.
+- `get_db` saat ini berada di `app/models/session.py` (bukan `app/core/`), sudah ditulis, tetapi belum ditinjau.
 - Versi server lokal belum diperiksa. Tampilan `int(11)` dan `tinyint(4)` mengindikasikan MariaDB.
-- Berikutnya: model `Produk` beserta foreign key dan relationship ke `RentangUsia`.
+
+Pembaruan 22 November 2026:
+
+Keputusan skema (Opsi B, disepakati pengguna):
+
+- `pelanggan.no_telepon` menjadi `NOT NULL` dan unik (`uq_pelanggan_telepon`), dengan format angka diawali 08 yang dijaga aplikasi. Alasannya: kasir perlu dapat mencari member lewat nomor telepon karena member bisa lupa nomor membernya.
+- SQL acuan, data dummy, file DBML, halaman Notion (bagian Sintaks SQL), dan Laporan I sudah diperbarui mengikuti keputusan ini. Laporan I juga diselaraskan untuk `batas_stok_minimum` dan nilai `'Toko'`/`'Gudang'`, dan Gambar 3.2 sudah diganti dengan diagram fisik baru.
+- Database lokal yang sudah berisi tabel diubah lewat `kidz_station_migrasi_telepon_member.sql`, bukan dengan menjalankan ulang SQL acuan. Hasil `check_models` sudah menunjukkan database lokal memiliki `no_telepon NOT NULL` dan `uq_pelanggan_telepon`, sesuai acuan revisi 22 November.
+
+Kemajuan ORM (hasil `python -m app.core.check_models` yang dilaporkan pengguna):
+
+- COCOK: `lokasi`, `metode_pembayaran`, `pengguna_internal`, `produk`, `promo`, `rentang_usia`.
+- `pelanggan` terakhir dilaporkan BEDA karena **file model** yang tertinggal: belum ada `tanggal_lahir`, `no_telepon` masih `nullable=True`, dan `UniqueConstraint("no_telepon", name="uq_pelanggan_telepon")` belum ada. Isi model yang benar sudah diberikan; jalankan ulang `check_models` untuk memastikan statusnya sebelum menganggapnya COCOK. Database lokalnya sendiri sudah sesuai acuan.
+- `PenggunaInternal` memakai relasi `lokasi` ↔ `Lokasi.daftar_pengguna`. Skrip cek baca: `python -m app.core.check_pengguna_internal`, yang tidak menampilkan `password_hash`.
+- Belum ada model: `persediaan`, `transaksi`, `detail_transaksi`, `transaksi_promo`.
+- Berikutnya `persediaan`. Model ini dan `transaksi` mempunyai beberapa FK ke `pengguna_internal`, sehingga relasinya memerlukan `foreign_keys=` eksplisit (lihat bagian 11.3).
+
+File dan skrip yang ditambahkan atau diperbarui:
+
+- `app/core/telepon.py`: `normalisasi_telepon()` merapikan masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` menjadi `081234567890` dan menolak format lain dengan `ValueError`. Jalankan `python -m app.core.telepon` untuk melihat contohnya.
+- `app/core/check_pelanggan.py`: membaca member lewat ORM dan menandai nomor telepon yang `OK`, `PERLU DIRAPIKAN`, atau `FORMAT SALAH`. Hanya membaca.
+- `app/core/check_promo.py` (opsional): menampilkan isi tabel promo. Aturan promo sudah dijaga CHECK database, sehingga `check_models` sudah cukup untuk struktur.
+- `kidz_station_data_dummy.sql`: 5 baris per tabel dengan nama orang fiktif (member Agus Santoso sampai Eko Prasetyo; pegawai Fajar Nugroho sampai Joko Susilo, login `fajar.owner`, `gita.tk01`, `hadi.tk01`, `indah.tk02`, `joko.gd01`). Nomor telepon member `081200000001` sampai `081200000005`. Semua data fiktif dan `password_hash` hanya penanda.
+- `kidz_station_hapus_data_dummy.sql`: menghapus hanya baris data dummy di atas.
+- `kidz_station_kosongkan_semua_data.sql`: menghapus semua baris di 11 tabel tanpa mengubah struktur, dalam satu transaksi, lalu opsional mengembalikan `AUTO_INCREMENT` ke 1. Hanya dijalankan atas permintaan eksplisit pengguna. Di MySQL Workbench, safe update mode (Error 1175) dimatikan sementara untuk sesi itu dengan `SET SQL_SAFE_UPDATES = 0;`, lalu dinyalakan lagi.
