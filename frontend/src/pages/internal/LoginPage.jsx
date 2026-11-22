@@ -38,7 +38,7 @@ export default function LoginPage() {
                 required
                 autoComplete="username"
                 name="nama_login"
-                defaultValue="owner.demo"
+                defaultValue="Adelio Ganteng"
                 placeholder="Contoh: owner.demo"
                 onChange={() => setErrorMsg("")}
               />
@@ -97,16 +97,7 @@ export default function LoginPage() {
 
           <hr />
           <a href="#/">Kembali ke beranda →</a>
-          <details className="preview-links" open>
-            <summary>Pratinjau desain internal · data contoh</summary>
-            <p>
-              Pratinjau tidak membuka sesi atau memberikan hak akses. Data hanya
-              berasal dari Figma.
-            </p>
-            <a href="#/pratinjau/owner">Dashboard Owner</a>
-            <a href="#/pratinjau/karyawan">Dashboard Pegawai toko</a>
-            <a href="#/pratinjau/staff">Dashboard Staf persediaan</a>
-          </details>
+          <hr />
         </section>
       </main>
     </>
