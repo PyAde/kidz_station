@@ -6,5 +6,6 @@ from app.models.produk import Produk
 from app.models.pelanggan import Pelanggan
 from app.models.promo import Promo
 from app.models.pengguna_internal import PenggunaInternal
+from app.models.persediaan import Persediaan
 
-__all__ = ["Base", "RentangUsia", "MetodePembayaran", "Lokasi", "Produk", "Pelanggan", "Promo", "PenggunaInternal"]
+__all__ = ["Base", "RentangUsia", "MetodePembayaran", "Lokasi", "Produk", "Pelanggan", "Promo", "PenggunaInternal", "Persediaan"]

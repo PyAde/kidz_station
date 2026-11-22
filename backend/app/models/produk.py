@@ -17,7 +17,7 @@ from app.models.base import Base
 
 if TYPE_CHECKING: 
     from app.models.rentang_usia import RentangUsia
-    
+    from app.models.persediaan import Persediaan
 
 class Produk(Base):
     __tablename__ = "produk"
@@ -56,3 +56,4 @@ class Produk(Base):
     rentang_usia : Mapped["RentangUsia"] = relationship(
         back_populates="daftar_produk"
     )
+    daftar_persediaan: Mapped[list["Persediaan"]] = relationship(back_populates="produk")

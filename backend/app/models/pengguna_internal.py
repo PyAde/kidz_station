@@ -16,7 +16,7 @@ from app.models.base import Base
 
 if TYPE_CHECKING:
     from app.models.lokasi import Lokasi
-
+    from app.models.persediaan import Persediaan
 
 class PenggunaInternal(Base):
     __tablename__ = "pengguna_internal"
@@ -61,6 +61,8 @@ class PenggunaInternal(Base):
     )
 
     lokasi: Mapped["Lokasi | None"] = relationship(back_populates="daftar_pengguna")
+    
+    persediaan_diperbarui : Mapped[list["Persediaan"]] = relationship(back_populates="pengubah")
 
     def __repr__(self) -> str:
 
