@@ -6,7 +6,9 @@ import illustration from "../../assets/images/hero/komik-login-terbaru.png";
 
 export default function LoginPage() {
   const [visible, setVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [message, setMessage] = useState("");
+
   return (
     <>
       <PublicNavbar compact auth />
@@ -18,27 +20,27 @@ export default function LoginPage() {
           eager
         />
         <section className="login-form">
-          <h1>
-            Temukan mainan,
-            <br />
-            mulai keseruannya.
-          </h1>
-          <p>Akses kasir, persediaan, dan laporan toko.</p>
+          <p className="eyebrow">AKSES INTERNAL</p>
+          <h1>Masuk sebagai Owner</h1>
+          <p>Semua lokasi toko dan gudang.</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              setErrorMsg("");
               setMessage(
                 "Layanan login belum terhubung. Kredensial tidak dikirim atau disimpan.",
               );
             }}
           >
             <label>
-              Nama login
+              Nama pengguna
               <input
                 required
                 autoComplete="username"
                 name="nama_login"
-                placeholder="Contoh: rani.denpasar"
+                defaultValue="owner.demo"
+                placeholder="Contoh: owner.demo"
+                onChange={() => setErrorMsg("")}
               />
             </label>
             <label>
@@ -50,6 +52,7 @@ export default function LoginPage() {
                   name="password"
                   type={visible ? "text" : "password"}
                   placeholder="Masukkan kata sandi"
+                  onChange={() => setErrorMsg("")}
                 />
                 <button
                   type="button"
@@ -63,17 +66,38 @@ export default function LoginPage() {
                 </button>
               </span>
             </label>
+
+            {errorMsg && (
+              <div className="login-error-box" role="alert">
+                {errorMsg}
+              </div>
+            )}
+
             <button className="button" type="submit">
-              Masuk
+              {errorMsg ? "Coba lagi" : "Masuk ke dashboard"}
             </button>
-            <p className="form-message" role="status">
-              {message}
-            </p>
+
+            {message && (
+              <p className="form-message" role="status">
+                {message}
+              </p>
+            )}
           </form>
-          <p>Katalog bisa dibuka tanpa akun.</p>
+
+          <button
+            type="button"
+            className="login-demo-trigger"
+            onClick={() => {
+              setMessage("");
+              setErrorMsg("Nama pengguna atau kata sandi tidak sesuai.");
+            }}
+          >
+            Coba kondisi gagal masuk
+          </button>
+
           <hr />
-          <a href="#/katalog">Lihat katalog →</a>
-          <details className="preview-links">
+          <a href="#/">Kembali ke beranda →</a>
+          <details className="preview-links" open>
             <summary>Pratinjau desain internal · data contoh</summary>
             <p>
               Pratinjau tidak membuka sesi atau memberikan hak akses. Data hanya

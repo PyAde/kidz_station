@@ -1,10 +1,22 @@
 import InternalSidebar from "../components/navigation/InternalSidebar.jsx";
+import "../styles/internal.css";
 
 // Layout ini hanya dipakai rute pratinjau Figma, bukan bukti autentikasi.
-export default function InternalLayout({ design, onAction, children }) {
+export default function InternalLayout({
+  design,
+  onAction,
+  activeNav,
+  children,
+}) {
+  const current = activeNav || design.nav[0];
+
   return (
     <div className="internal-layout">
-      <InternalSidebar design={design} onAction={onAction} />
+      <InternalSidebar
+        design={design}
+        onAction={onAction}
+        activeNav={current}
+      />
       <div className="internal-body">
         <header className="internal-header">
           <strong className="desktop-label">
@@ -16,9 +28,12 @@ export default function InternalLayout({ design, onAction, children }) {
           <span>Data simulasi</span>
         </header>
         <nav className="internal-mobile-nav" aria-label="Navigasi pratinjau">
-          {design.nav.slice(0, 3).map((name) => (
+          {design.nav.map((name) => (
             <button
-              className="button button-outline"
+              type="button"
+              className={`button button-outline ${
+                current === name ? "is-active" : ""
+              }`}
               key={name}
               onClick={() => onAction(name)}
             >
