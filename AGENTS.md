@@ -720,3 +720,15 @@ File dan skrip yang ditambahkan atau diperbarui:
 - `kidz_station_data_dummy.sql`: 5 baris per tabel dengan nama orang fiktif (member Agus Santoso sampai Eko Prasetyo; pegawai Fajar Nugroho sampai Joko Susilo, login `fajar.owner`, `gita.tk01`, `hadi.tk01`, `indah.tk02`, `joko.gd01`). Nomor telepon member `081200000001` sampai `081200000005`. Semua data fiktif dan `password_hash` hanya penanda.
 - `kidz_station_hapus_data_dummy.sql`: menghapus hanya baris data dummy di atas.
 - `kidz_station_kosongkan_semua_data.sql`: menghapus semua baris di 11 tabel tanpa mengubah struktur, dalam satu transaksi, lalu opsional mengembalikan `AUTO_INCREMENT` ke 1. Hanya dijalankan atas permintaan eksplisit pengguna. Di MySQL Workbench, safe update mode (Error 1175) dimatikan sementara untuk sesi itu dengan `SET SQL_SAFE_UPDATES = 0;`, lalu dinyalakan lagi.
+
+Pembaruan 23 November 2026 (diverifikasi dengan `python -m app.core.check_models`):
+
+- Server lokal: `SELECT VERSION(), @@version_comment` menghasilkan `13.0.2-MariaDB`, `Arch Linux`.
+- `Transaksi` sudah ditulis di `app/models/transaksi.py` dan COCOK dengan database. Relasi: `lokasi`, `pelanggan`, `metode_pembayaran`, serta `pembuat`/`pengubah`/`penghapus` dengan `foreign_keys=` eksplisit. Sisi baliknya: `Lokasi.daftar_transaksi`, `Pelanggan.daftar_transaksi`, `MetodePembayaran.daftar_transaksi`, `PenggunaInternal.transaksi_dibuat`/`transaksi_diubah`/`transaksi_dihapus`.
+- Model `Pelanggan` sudah diperbaiki (`no_telepon` NOT NULL, `tanggal_lahir`, `uq_pelanggan_telepon`) dan kini COCOK. Sembilan tabel COCOK; `persediaan` juga sudah ada modelnya.
+- Skrip baca `python -m app.core.check_transaksi`: menampilkan nota beserta lokasi, member, poin, pembayaran, dan audit, lalu memberi peringatan untuk aturan yang tidak dijaga CHECK (lokasi bukan Toko aktif, nonmember dengan angka poin).
+- `DetailTransaksi` sudah ditulis di `app/models/detail_transaksi.py` (PK gabungan `id_transaksi, no_baris`, relasi `transaksi` ↔ `Transaksi.daftar_detail` dan `persediaan` ↔ `Persediaan.daftar_detail`) dan COCOK. Sepuluh tabel COCOK.
+- Skrip baca `python -m app.core.check_detail_transaksi`: menampilkan baris detail beserta nota, status, produk, dan subtotal barang per nota sebelum promo dan poin.
+- `TransaksiPromo` sudah ditulis di `app/models/transaksi_promo.py` sebagai association object (PK gabungan `id_transaksi, id_promo`, atribut `nominal_potongan`), dengan relasi `transaksi` ↔ `Transaksi.daftar_promo` dan `promo` ↔ `Promo.daftar_transaksi`. Kesebelas tabel COCOK dan tidak ada tabel tanpa model.
+- Skrip baca `python -m app.core.check_transaksi_promo`: menampilkan promo per nota dan ringkasan subtotal barang, total potongan promo, dan sisanya. Subtotal dihitung dengan query terpisah agar tidak tergandakan oleh join. Potongan tidak dihitung ulang dari definisi promo karena aturan basis/kombinasi promo belum disepakati; yang diperingatkan hanya total potongan yang melebihi subtotal atau nota berpromo tanpa detail.
+- Tahap pemetaan ORM 11 tabel selesai. Langkah berikutnya mengikuti bagian 18 nomor 10: schema dan CRUD sesuai fitur yang diminta.
