@@ -4,10 +4,36 @@ import AssetImage from "../../components/common/AssetImage.jsx";
 import Icon from "../../components/common/Icons.jsx";
 import illustration from "../../assets/images/hero/komik-login-terbaru.png";
 
+// Pemetaan akun simulasi lokal -> rute dashboard sesuai peran.
+// Saat backend login siap, verifikasi dan peran diambil dari respons API.
+const ROLE_ROUTES = {
+  "adelio.pusat": "#/pratinjau/owner",
+  "owner.demo": "#/pratinjau/owner",
+  "gun.denpasar": "#/pratinjau/karyawan",
+  "rani.denpasar": "#/pratinjau/karyawan",
+  "dewa.denpasar": "#/pratinjau/staff",
+};
+
 export default function LoginPage() {
+  const [namaLogin, setNamaLogin] = useState("");
+  const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [message, setMessage] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setErrorMsg("");
+
+    const key = namaLogin.trim().toLowerCase();
+    const target = ROLE_ROUTES[key];
+
+    if (!target || !password.trim()) {
+      setErrorMsg("Nama pengguna atau kata sandi tidak sesuai.");
+      return;
+    }
+
+    window.location.hash = target;
+  }
 
   return (
     <>
@@ -21,26 +47,22 @@ export default function LoginPage() {
         />
         <section className="login-form">
           <p className="eyebrow">AKSES INTERNAL</p>
-          <h1>Masuk sebagai Owner</h1>
-          <p>Semua lokasi toko dan gudang.</p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setErrorMsg("");
-              setMessage(
-                "Layanan login belum terhubung. Kredensial tidak dikirim atau disimpan.",
-              );
-            }}
-          >
+          <h1>Masuk portal internal</h1>
+          <p>Akses kasir, persediaan, dan laporan toko.</p>
+
+          <form onSubmit={handleSubmit}>
             <label>
               Nama pengguna
               <input
                 required
                 autoComplete="username"
                 name="nama_login"
-                defaultValue="Adelio Ganteng"
-                placeholder="Contoh: owner.demo"
-                onChange={() => setErrorMsg("")}
+                value={namaLogin}
+                placeholder="Contoh: Gun.denpasar"
+                onChange={(e) => {
+                  setNamaLogin(e.target.value);
+                  setErrorMsg("");
+                }}
               />
             </label>
             <label>
@@ -51,8 +73,12 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   name="password"
                   type={visible ? "text" : "password"}
+                  value={password}
                   placeholder="Masukkan kata sandi"
-                  onChange={() => setErrorMsg("")}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setErrorMsg("");
+                  }}
                 />
                 <button
                   type="button"
@@ -76,24 +102,7 @@ export default function LoginPage() {
             <button className="button" type="submit">
               {errorMsg ? "Coba lagi" : "Masuk ke dashboard"}
             </button>
-
-            {message && (
-              <p className="form-message" role="status">
-                {message}
-              </p>
-            )}
           </form>
-
-          <button
-            type="button"
-            className="login-demo-trigger"
-            onClick={() => {
-              setMessage("");
-              setErrorMsg("Nama pengguna atau kata sandi tidak sesuai.");
-            }}
-          >
-            Coba kondisi gagal masuk
-          </button>
 
           <hr />
           <a href="#/">Kembali ke beranda →</a>

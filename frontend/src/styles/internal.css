@@ -290,3 +290,179 @@
     width: 100%;
   }
 }
+
+/*  KOMPONEN KHUSUS LAYAR PEGAWAI TOKO (KASIR)  */
+.login-role-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.login-role-switch .button {
+  flex: 1;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+}
+
+.login-role-switch .button.is-active {
+  background: #0052cc;
+  color: #ffffff;
+  border-color: #0052cc;
+}
+
+.login-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.emp-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.emp-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emp-chip-btn {
+  font-size: 0.84rem;
+  padding: 6px 12px;
+}
+
+.emp-add-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.emp-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #dbe7ff;
+  background: #f8fbff;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.emp-search-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.emp-search-row:last-child {
+  border-bottom: none;
+}
+
+.emp-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.emp-item-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #f4f7ff;
+  border: 1px solid #dbe7ff;
+  border-radius: 8px;
+}
+
+.emp-price-blue {
+  color: #0052cc;
+  font-size: 0.96rem;
+}
+
+.emp-remove-btn {
+  font-size: 0.82rem;
+  padding: 6px 10px;
+}
+
+.emp-promo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.emp-promo-box > strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.emp-promo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.emp-promo-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.emp-total-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid #e5e7eb;
+  margin-top: 4px;
+}
+
+.emp-total-value {
+  color: #0052cc;
+  font-size: 1.2rem;
+}
+
+.emp-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emp-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.emp-summary-total {
+  border-bottom: none;
+  padding-top: 10px;
+}
+
+@media (max-width: 768px) {
+  .emp-item-card,
+  .emp-search-row,
+  .emp-total-bar,
+  .emp-summary-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .emp-add-grid .owner-field {
+    max-width: 100% !important;
+  }
+}
