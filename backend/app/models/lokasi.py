@@ -16,6 +16,7 @@ from app.models.base import Base
 if TYPE_CHECKING:
     from app.models.pengguna_internal import PenggunaInternal
     from app.models.persediaan import Persediaan
+    from app.models.transaksi import Transaksi
 
 class Lokasi(Base): 
     __tablename__ = "lokasi"
@@ -56,5 +57,9 @@ class Lokasi(Base):
     )
 
     daftar_persediaan: Mapped[list["Persediaan"]] = relationship(   
+        back_populates="lokasi"
+    )
+
+    daftar_transaksi: Mapped[list["Transaksi"]] = relationship(
         back_populates="lokasi"
     )
