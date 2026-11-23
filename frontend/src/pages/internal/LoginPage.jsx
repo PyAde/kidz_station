@@ -11,7 +11,7 @@ const ROLE_ROUTES = {
   "owner.demo": "#/pratinjau/owner",
   "gun.denpasar": "#/pratinjau/karyawan",
   "rani.denpasar": "#/pratinjau/karyawan",
-  "dewa.denpasar": "#/pratinjau/staff",
+  "bayu.denpasar": "#/pratinjau/staff",
 };
 
 export default function LoginPage() {
