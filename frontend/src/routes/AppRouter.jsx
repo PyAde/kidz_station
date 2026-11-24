@@ -58,10 +58,15 @@ export default function AppRouter() {
   else if (path === "/lokasi") page = <Locations params={params} />;
   else if (path === "/pratinjau/owner" || path.startsWith("/pratinjau/owner/"))
     page = <Owner path={path} />;
-  else if (path === "/pratinjau/karyawan") page = <Employee />;
-  else if (path === "/pratinjau/staff") page = <Inventory />;
+  else if (
+    path === "/pratinjau/karyawan" ||
+    path.startsWith("/pratinjau/karyawan/")
+  )
+    page = <Employee path={path} />;
+  else if (path === "/pratinjau/staff" || path.startsWith("/pratinjau/staff/"))
+    page = <Inventory path={path} />;
   else if (path === "/internal" || path.startsWith("/internal/"))
-    page = <Login />;
+    page = <Login path={path} />;
   else
     page = (
       <main className="empty-state">
