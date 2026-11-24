@@ -22,10 +22,6 @@ export default function PublicLayout({ compact = false, children }) {
           <a className="footer-brand" href="#/">
             Kidz Station
           </a>
-          <p>
-            Proyek akademik · Harga, stok, dan lokasi merupakan simulasi dari
-            desain.
-          </p>
           <a className="internal-link" href="#/internal/login">
             Portal internal
           </a>

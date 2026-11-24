@@ -25,3 +25,25 @@
 .interactive-home .button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 800px) { .interactive-home .map-viewport { min-height: 440px; } }
 @media (max-width: 560px) { .interactive-home .map-viewport { min-height: 355px; } .interactive-home.standalone-locations h1 { font-size: 30px; } }
+/* Daftar toko dari API: tombol pilih + tautan Google Maps terpisah per toko. */
+.interactive-home ul.store-options { list-style: none; margin: 0; padding: 0; }
+.interactive-home .store-option-item { position: relative; flex: 1 1 0; min-width: 0; }
+.interactive-home .store-option-item > button { height: 100%; padding-right: 60px; }
+.interactive-home .store-option-item > button > span:last-child { margin-left: 0; color: inherit; min-width: 0; }
+.interactive-home .store-options small { display: block; overflow-wrap: anywhere; }
+.interactive-home .store-option-maps { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: var(--blue); font-size: 18px; font-weight: 700; text-decoration: none; }
+.interactive-home .store-option-maps:hover { background: #0055cf14; text-decoration: none; }
+.interactive-home .store-option-maps:focus-visible, .interactive-home .store-options button:focus-visible, .interactive-home .back-to-product:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.interactive-home .store-panel-state { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.interactive-home .back-to-product { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--blue); font-weight: 700; }
+/* Penanda toko terpilih lebih menonjol: lebih besar, cincin putih, bayangan tebal. */
+.interactive-home .map-marker { cursor: pointer; transition: padding .15s ease, box-shadow .15s ease; }
+.interactive-home .map-marker[aria-pressed=true] { padding: 11px 17px; font-size: 15px; border-width: 3px; box-shadow: 0 0 0 4px #ffffffe6, 0 8px 20px #16386066; }
+.interactive-home .map-marker[aria-pressed=true] img { width: 24px; height: 24px; }
+.interactive-home .map-marker:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 560px) { .interactive-home .map-marker[aria-pressed=true] { padding: 9px 12px; font-size: 12px; } .interactive-home .map-marker[aria-pressed=true] img { width: 20px; height: 20px; } }
+@media (prefers-reduced-motion: reduce) { .interactive-home .map-marker { transition: none; } }
+/* Tautan tambahan Google Maps (satelit, Street View) di detail toko terpilih. */
+.interactive-home .maps-extra { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; }
+.interactive-home .maps-extra a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); font-weight: 600; }
+.interactive-home .maps-extra a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
