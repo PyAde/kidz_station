@@ -1,7 +1,7 @@
 """Uji schema katalog publik terhadap data asli. Hanya membaca database.
 
 Jalankan dari folder backend:
-    python -m app.core.check_schema_katalog
+    python -m app.checks.schemas.check_schema_katalog
 """
 
 from pydantic import ValidationError

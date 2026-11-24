@@ -1,7 +1,7 @@
 """Cek fungsi di app/dao/transaksi.py terhadap database lokal.
 
 Jalankan dari folder backend:
-    python -m app.core.check_transaksi_dao
+    python -m app.checks.dao.check_transaksi_dao
 
 Skrip ini hanya membaca. Bagian kunci_transaksi memakai SELECT ... FOR UPDATE,
 lalu transaksi di-rollback sehingga kunci baris langsung dilepas tanpa perubahan data.

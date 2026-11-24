@@ -1,7 +1,7 @@
 """Cek fungsi baca di app/dao/persediaan.py terhadap database lokal.
 
 Jalankan dari folder backend:
-    python -m app.core.check_persediaan_dao
+    python -m app.checks.dao.check_persediaan_dao
 
 Skrip ini hanya membaca. Bagian kunci_persediaan memakai SELECT ... FOR UPDATE,
 lalu transaksi di-rollback sehingga kunci baris langsung dilepas tanpa perubahan data.
