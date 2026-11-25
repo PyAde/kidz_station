@@ -9,19 +9,19 @@ Tidak ada create_all/drop_all di sini: tabel sudah ada di database.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.katalog import router as katalog_router
+from app.api import auth, katalog
 from app.core.config import get_settings
 
 settings = get_settings()
 
 app = FastAPI(title="Kidz Station API")
 
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_methods=["GET"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],  # POST untuk /api/auth/login
+    allow_headers=["*"],  # termasuk Authorization: Bearer <token>
 )
 
-app.include_router(katalog_router)
+app.include_router(katalog.router)
+app.include_router(auth.router)

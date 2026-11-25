@@ -132,7 +132,7 @@ Itu adalah konteks historis, bukan perintah memindahkan repo agar sama persis.
 
 Repository yang pernah digunakan: `https://github.com/PyAde/kidz_station`. Direktori Linux pengguna yang pernah ditampilkan: `/home/pyade/Dokumen/Kidz_Station/kdz_station`. Temukan root aktual dengan `git rev-parse --show-toplevel`; jangan mengasumsikan direktori tersebut ada di lingkungan asisten.
 
-Sejak 24 November 2026, semua skrip pengecekan berada di `app/checks/<lapisan>/`, bukan lagi di `app/core/`. `app/core/` hanya berisi kode inti: `config.py`, `database.py`, `telepon.py`, dan nanti `keamanan.py`. Subfolder `app/checks/` mencerminkan lapisan yang diuji: `core/` untuk koneksi atau fungsi inti, `models/` untuk model ORM, `dao/` untuk fungsi DAO, dan `schemas/` untuk schema Pydantic. Tentukan subfolder dari lapisan yang benar-benar diuji, bukan hanya dari nama file. **Skrip pengecekan baru diletakkan di `app/checks/<lapisan>/`, bukan di `app/core/`.** Setiap subfolder memiliki `__init__.py`. Jalankan dari `backend`, misalnya `python -m app.checks.core.check_database`. Jangan memakai `python -m scripts.check_database` jika modulnya tidak berada di sana. File `.gitkeep` hanya mempertahankan folder kosong di Git, bukan pengganti implementasi modul.
+Sejak 24 November 2026, semua skrip pengecekan berada di `app/checks/<lapisan>/`, bukan lagi di `app/core/`. `app/core/` hanya berisi kode inti: `config.py`, `database.py`, `telepon.py`, dan nanti `keamanan.py`. Subfolder `app/checks/` mencerminkan lapisan yang diuji: `core/` untuk koneksi atau fungsi inti, `models/` untuk model ORM, `dao/` untuk fungsi DAO, `schemas/` untuk schema Pydantic, dan `services/` untuk fungsi service. Tentukan subfolder dari lapisan yang benar-benar diuji, bukan hanya dari nama file. **Skrip pengecekan baru diletakkan di `app/checks/<lapisan>/`, bukan di `app/core/`.** Setiap subfolder memiliki `__init__.py`. Jalankan dari `backend`, misalnya `python -m app.checks.core.check_database`. Jangan memakai `python -m scripts.check_database` jika modulnya tidak berada di sana. File `.gitkeep` hanya mempertahankan folder kosong di Git, bukan pengganti implementasi modul.
 
 ## 5. Website publik
 
@@ -369,7 +369,7 @@ Pertahankan struktur yang sudah berfungsi; jangan mengganti framework atau menam
 | `app/core/config.py` | Membaca dan memvalidasi konfigurasi lingkungan. |
 | `app/core/database.py` | Membuat Engine dan mengatur koneksi/pool/TLS. |
 | `app/core/session.py` | Usulan lokasi pengelolaan Session/dependency; periksa apakah repo sudah mempunyai padanannya. |
-| `app/checks/` | Skrip pengecekan manual (`python -m app.checks.<lapisan>.check_...`), dikelompokkan per lapisan yang diuji: `core/`, `models/`, `dao/`, `schemas/`. Bukan bagian aplikasi; `app/main.py` tidak mengimpornya. Contoh: `app/checks/core/check_database.py` memeriksa koneksi, database aktif, jumlah tabel, dan status TLS. |
+| `app/checks/` | Skrip pengecekan manual (`python -m app.checks.<lapisan>.check_...`), dikelompokkan per lapisan yang diuji: `core/`, `models/`, `dao/`, `schemas/`, `services/`. Bukan bagian aplikasi; `app/main.py` tidak mengimpornya. Contoh: `app/checks/core/check_database.py` memeriksa koneksi, database aktif, jumlah tabel, dan status TLS. |
 | `app/models/base.py` | Satu `DeclarativeBase` yang dipakai seluruh model. |
 | `app/models/` | Pemetaan tabel, kolom, kunci, constraint, dan relasi ORM. |
 | `app/schemas/` | Validasi input/output; memilih field yang boleh ditulis dan dikirim. |
