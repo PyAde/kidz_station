@@ -6,6 +6,8 @@ export default function InternalLayout({
   design,
   onAction,
   activeNav,
+  onLogout,
+  status = "Data simulasi",
   children,
 }) {
   const current = activeNav || design.nav[0];
@@ -16,7 +18,9 @@ export default function InternalLayout({
         design={design}
         onAction={onAction}
         activeNav={current}
+        onLogout={onLogout}
       />
+
       <div className="internal-body">
         <header className="internal-header">
           <strong className="desktop-label">
@@ -25,9 +29,13 @@ export default function InternalLayout({
           <a className="mobile-label" href="#/">
             Kidz Station
           </a>
-          <span>Data simulasi</span>
+          {status && <span>{status}</span>}
         </header>
-        <nav className="internal-mobile-nav" aria-label="Navigasi pratinjau">
+
+        <nav
+          className="internal-mobile-nav"
+          aria-label={onLogout ? "Navigasi portal" : "Navigasi pratinjau"}
+        >
           {design.nav.map((name) => (
             <button
               type="button"
@@ -40,7 +48,18 @@ export default function InternalLayout({
               {name}
             </button>
           ))}
+
+          {onLogout && (
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={onLogout}
+            >
+              Keluar
+            </button>
+          )}
         </nav>
+
         <main className="workspace">{children}</main>
       </div>
     </div>
