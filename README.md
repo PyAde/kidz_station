@@ -231,7 +231,7 @@ Baris barang dalam satu nota. Harga dan biaya disimpan sebagai snapshot saat tra
 
 ### 11. `transaksi_promo`
 
-Tabel penghubung many-to-many antara `transaksi` dan `promo`. Kolom `nominal_potongan` menyimpan potongan aktual setiap promo pada transaksi tersebut.
+Tabel penghubung many-to-many antara `transaksi` dan `promo`. Kolom `nominal_potongan` menyimpan potongan aktual setiap promo pada transaksi tersebut. Nilainya adalah snapshot, sehingga tidak dihitung ulang dari definisi promo yang mungkin sudah berubah. Di ORM, tabel ini dipetakan sebagai association object `TransaksiPromo` agar `nominal_potongan` tetap dapat dibaca.
 
 | Kolom | Tipe | Null | Default | Keterangan |
 | --- | --- | --- | --- | --- |
@@ -281,22 +281,52 @@ WHERE TABLE_SCHEMA = 'kidz_station'
 SHOW CREATE TABLE rentang_usia;
 ```
 
-Pemeriksaan dari backend (jalankan dari folder `backend` dengan virtual environment aktif):
+Pemeriksaan dari backend dijalankan dari folder `backend` dengan virtual environment `.venv` aktif. Dependency seperti SQLAlchemy hanya terpasang di `.venv`. Jika skrip dijalankan dengan Python sistem, hasilnya `ModuleNotFoundError: No module named 'sqlalchemy'`.
 
 ```bash
-python -m app.core.check_database            # koneksi dan jumlah tabel
-python -m app.core.check_models              # struktur model ORM dibandingkan dengan database
-python -m app.core.check_rentang_usia        # isi rentang_usia lewat ORM
-python -m app.core.check_metode_pembayaran   # isi metode_pembayaran lewat ORM
-python -m app.core.check_produk              # produk beserta rentang usianya
-python -m app.core.check_promo               # isi promo lewat ORM
-python -m app.core.check_pelanggan           # format nomor telepon member
-python -m app.core.check_pengguna_internal   # akun internal dan lokasinya, tanpa password_hash
+cd backend
+source .venv/bin/activate.fish   # fish
+# source .venv/bin/activate      # bash/zsh
+which python                     # harus mengarah ke backend/.venv/bin/python
+```
+
+Skrip pengecekan berada di `backend/app/checks/`, dikelompokkan menurut lapisan yang diuji: `core/`, `models/`, `dao/`, dan `schemas/`. Skrip baru juga diletakkan di sana, bukan di `app/core/`. Tanpa mengaktifkan venv, panggil interpreter-nya langsung, misalnya `.venv/bin/python -m app.checks.models.check_models`.
+
+```bash
+python -m app.checks.core.check_database             # koneksi dan jumlah tabel
+python -m app.checks.models.check_models             # struktur model ORM dibandingkan dengan database
+python -m app.checks.models.check_rentang_usia       # isi rentang_usia lewat ORM
+python -m app.checks.models.check_metode_pembayaran  # isi metode_pembayaran lewat ORM
+python -m app.checks.models.check_produk             # produk beserta rentang usianya
+python -m app.checks.models.check_promo              # isi promo lewat ORM
+python -m app.checks.models.check_pelanggan          # format nomor telepon member
+python -m app.checks.models.check_pengguna_internal  # akun internal dan lokasinya, tanpa password_hash
+python -m app.checks.models.check_transaksi          # nota, member, poin, pembayaran, audit, dan peringatan aturan bisnis
+python -m app.checks.models.check_detail_transaksi   # baris barang per nota dan subtotal sebelum promo/poin
+python -m app.checks.models.check_transaksi_promo    # promo per nota, total potongan, dan sisa subtotal
 ```
 
 Semua skrip di atas hanya membaca data.
 
-Model ORM yang sudah ada di `backend/app/models/`: `RentangUsia`, `Lokasi`, `Produk`, `Pelanggan`, `PenggunaInternal`, `Promo`, dan `MetodePembayaran`. Model `persediaan`, `transaksi`, `detail_transaksi`, dan `transaksi_promo` belum dibuat.
+### Model ORM
+
+Kesebelas tabel sudah memiliki model di `backend/app/models/`. Per 23 November 2026, `check_models` melaporkan semuanya **COCOK** dengan database lokal (MariaDB 13.0.2).
+
+| Model | Tabel | Relasi dan catatan |
+| --- | --- | --- |
+| `RentangUsia` | `rentang_usia` | `daftar_produk`; `batas_akhir_umur` dipetakan sebagai `Computed` (STORED) |
+| `Lokasi` | `lokasi` | `daftar_pengguna`, `daftar_persediaan`, `daftar_transaksi` |
+| `Produk` | `produk` | `rentang_usia`, `daftar_persediaan` |
+| `Pelanggan` | `pelanggan` | `daftar_transaksi` |
+| `PenggunaInternal` | `pengguna_internal` | `lokasi`, `persediaan_diperbarui`, `transaksi_dibuat`, `transaksi_diubah`, `transaksi_dihapus` |
+| `Promo` | `promo` | `daftar_transaksi` (berisi objek `TransaksiPromo`) |
+| `MetodePembayaran` | `metode_pembayaran` | `daftar_transaksi` |
+| `Persediaan` | `persediaan` | `lokasi`, `produk`, `pengubah`, `daftar_detail` |
+| `Transaksi` | `transaksi` | `lokasi`, `pelanggan`, `metode_pembayaran`, `pembuat`/`pengubah`/`penghapus` (dengan `foreign_keys=` eksplisit), `daftar_detail`, `daftar_promo` |
+| `DetailTransaksi` | `detail_transaksi` | PK gabungan `(id_transaksi, no_baris)`; `transaksi`, `persediaan` |
+| `TransaksiPromo` | `transaksi_promo` | Association object dengan `nominal_potongan`; `transaksi`, `promo` |
+
+Model ORM hanya memetakan tabel yang sudah ada. Model tidak dipakai untuk membuat atau mengubah tabel, dan `create_all()` tidak dijalankan. Schema API, endpoint, autentikasi, dan alur finalisasi transaksi belum dibuat.
 
 > `kidz_station_final_notion.sql` adalah skrip pembuatan struktur untuk database yang **belum** memiliki tabel. Jangan menjalankannya ulang pada database yang sudah berisi tabel dan data.
 
@@ -312,7 +342,7 @@ Data contoh di database lokal (misalnya akun internal) adalah data fiktif untuk 
 
 ```text
 kdz_station/
-├── backend/                        # Python: config, koneksi database, model ORM
+├── backend/                        # Python: config, koneksi database, 11 model ORM, skrip cek
 ├── frontend/                       # React + Vite
 ├── database/                       # Dokumentasi database
 ├── docs/                           # Aset Figma dan dokumentasi pendukung

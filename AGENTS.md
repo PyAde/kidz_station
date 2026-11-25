@@ -2,14 +2,14 @@
 
 > Instruksi kerja dan konteks bersama untuk asisten AI yang membantu proyek Kidz Station.
 > Letakkan file ini di root repository. Baca sebelum mengubah kode, SQL, diagram, atau dokumentasi.
-> Pembaruan konteks: 22 November 2026 (revisi nomor telepon member, Opsi B). Dokumen ini membedakan keputusan proyek, hasil yang sudah diperiksa, dan pekerjaan yang masih direncanakan.
+> Pembaruan konteks: 23 November 2026 (pemetaan ORM 11 tabel selesai; sebelumnya 22 November 2026, revisi nomor telepon member, Opsi B). Dokumen ini membedakan keputusan proyek, hasil yang sudah diperiksa, dan pekerjaan yang masih direncanakan.
 
 ## 0. Status terbaru dan titik melanjutkan pekerjaan
 
 Database sekarang digunakan **secara lokal**, dengan nama `kidz_station`. Pengguna telah menjalankan perintah berikut dari direktori `backend` dengan virtual environment aktif:
 
 ```bash
-python -m app.core.check_database
+python -m app.checks.core.check_database
 ```
 
 Hasil yang dilaporkan:
@@ -21,9 +21,11 @@ Jumlah tabel: 11
 TLS: tidak aktif
 ```
 
-Makna hasil ini: koneksi backend ke database lokal berhasil dan terdapat 11 tabel. Hasil ini belum membuktikan bahwa seluruh struktur, ORM, endpoint, autentikasi, atau proses bisnis sudah selesai. Versi dan distribusi server lokal belum dilaporkan; periksa dengan `SELECT VERSION(), @@version_comment;` bila diperlukan.
+Makna hasil ini: koneksi backend ke database lokal berhasil dan terdapat 11 tabel. Hasil ini belum membuktikan bahwa endpoint, autentikasi, atau proses bisnis sudah selesai. Server lokal yang dilaporkan pengguna pada 23 November 2026: `13.0.2-MariaDB` (`Arch Linux`), hasil `SELECT VERSION(), @@version_comment;`.
 
-Tahap belajar saat ini adalah mulai membuat ORM. Pengguna sudah memperlihatkan dasar berikut, yang valid untuk SQLAlchemy 2:
+Status per 23 November 2026: **pemetaan ORM 11 tabel sudah selesai**. `python -m app.checks.models.check_models` melaporkan kesebelas model COCOK dan tidak ada tabel tanpa model. Relasi ORM, termasuk tiga relasi audit transaksi dengan `foreign_keys=`, sudah ditulis; rinciannya ada di akhir bagian 19.
+
+Dasar `Base` yang dipakai tetap sederhana dan valid untuk SQLAlchemy 2:
 
 ```python
 from sqlalchemy.orm import DeclarativeBase
@@ -35,9 +37,7 @@ class Base(DeclarativeBase):
 
 Tidak perlu menambah kolom ID atau audit umum ke `Base`. Tabel proyek mempunyai nama kunci dan kebutuhan audit berbeda, termasuk primary key gabungan.
 
-Langkah berikut yang dituju: periksa `Base`, siapkan pengelolaan `Session`, lalu ajarkan pemetaan `RentangUsia` terlebih dahulu. Lanjutkan ke `Produk` dan model lain secara bertahap. Rancangan session maupun model yang baru disarankan belum boleh dianggap sudah ditulis sebelum memeriksa repo.
-
-Per 22 November 2026, pengerjaan ORM sudah melewati tahap awal di atas. Kemajuan terbaru dan titik lanjut dicatat di akhir bagian 19. Model berikutnya adalah `persediaan`.
+Titik lanjut: bagian 18 nomor 10, yaitu schema (Pydantic) dan query/CRUD sesuai fitur yang diminta. Usulan fitur pertama adalah katalog publik yang hanya membaca data (produk berstatus `Dijual` beserta stok tersedia per toko aktif), karena tidak memerlukan login dan melewati semua lapisan: model, DAO, schema, API, lalu frontend. Sebelum menulis endpoint, periksa framework HTTP yang benar-benar terpasang di `requirements.in`/`requirements.txt` dan `app/main.py`; framework itu belum tercatat di dokumen ini. Fitur transaksi penjualan menunggu keputusan aturan poin, kombinasi promo, dan stok disisihkan (bagian 16).
 
 Riwayat layanan database:
 
@@ -61,7 +61,7 @@ Keputusan yang harus dipertahankan:
 - Kedua bagian dapat memakai satu frontend dengan rute berbeda, satu backend, dan satu database. Jangan membuat dua aplikasi terpisah jika struktur repo tidak membutuhkannya.
 - Frontend yang dituju menggunakan React dengan JavaScript (`.js`/`.jsx`) dan Vite. Periksa manifest serta implementasi aktual; jangan mengalihkannya ke TypeScript atau Next.js tanpa kebutuhan yang disepakati.
 - Backend menggunakan Python, SQLAlchemy 2 sinkron, PyMySQL, serta Pydantic dan Pydantic Settings. Cocokkan versi terpasang dan framework HTTP dengan manifest; jangan menganggap saran sebagai dependency yang sudah terpasang.
-- Database target adalah MySQL lokal, bernama `kidz_station`. Koneksi backend sudah berhasil; versi server tetap perlu diperiksa jika memengaruhi implementasi.
+- Database target adalah MySQL lokal, bernama `kidz_station`. Koneksi backend sudah berhasil. Server lokal pengguna saat ini adalah MariaDB `13.0.2` (Arch Linux), yang kompatibel dengan MySQL; perhatikan perbedaan kecil seperti pesan error dan tampilan tipe `int(11)`.
 - Skema acuan berisi 11 tabel dalam `kidz_station_final_notion.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Nama tabel pengguna operasional adalah `pengguna_internal`.
 - Data member tetap diperlukan untuk transaksi di toko meskipun pelanggan tidak memiliki akun web.
 - Pertahankan identitas visual Kidz Station dan jadikan frame Figma yang disepakati sebagai referensi frontend.
@@ -116,10 +116,10 @@ Struktur backend yang pernah diperlihatkan:
 - `backend/app/core/`
 - `backend/app/core/config.py`
 - `backend/app/core/database.py`
-- `backend/app/core/check_database.py`
+- `backend/app/core/check_database.py` (dipindah ke `backend/app/checks/core/` pada 24 November 2026)
 - `backend/app/models/`
 - `backend/app/models/base.py`
-- `backend/app/repositories/`
+- `backend/app/repositories/` (diganti `backend/app/dao/` pada 24 November 2026)
 - `backend/app/schemas/`
 - `backend/app/services/`
 - `backend/app/main.py`
@@ -132,7 +132,7 @@ Itu adalah konteks historis, bukan perintah memindahkan repo agar sama persis.
 
 Repository yang pernah digunakan: `https://github.com/PyAde/kidz_station`. Direktori Linux pengguna yang pernah ditampilkan: `/home/pyade/Dokumen/Kidz_Station/kdz_station`. Temukan root aktual dengan `git rev-parse --show-toplevel`; jangan mengasumsikan direktori tersebut ada di lingkungan asisten.
 
-`check_database.py` terakhir berada di `app/core`, sehingga perintah yang terbukti berjalan adalah `python -m app.core.check_database` dari `backend`. Jangan memakai `python -m scripts.check_database` jika modulnya tidak berada di sana. File `.gitkeep` hanya mempertahankan folder kosong di Git, bukan pengganti implementasi modul.
+Sejak 24 November 2026, semua skrip pengecekan berada di `app/checks/<lapisan>/`, bukan lagi di `app/core/`. `app/core/` hanya berisi kode inti: `config.py`, `database.py`, `telepon.py`, dan nanti `keamanan.py`. Subfolder `app/checks/` mencerminkan lapisan yang diuji: `core/` untuk koneksi atau fungsi inti, `models/` untuk model ORM, `dao/` untuk fungsi DAO, `schemas/` untuk schema Pydantic, dan `services/` untuk fungsi service. Tentukan subfolder dari lapisan yang benar-benar diuji, bukan hanya dari nama file. **Skrip pengecekan baru diletakkan di `app/checks/<lapisan>/`, bukan di `app/core/`.** Setiap subfolder memiliki `__init__.py`. Jalankan dari `backend`, misalnya `python -m app.checks.core.check_database`. Jangan memakai `python -m scripts.check_database` jika modulnya tidak berada di sana. File `.gitkeep` hanya mempertahankan folder kosong di Git, bukan pengganti implementasi modul.
 
 ## 5. Website publik
 
@@ -369,23 +369,23 @@ Pertahankan struktur yang sudah berfungsi; jangan mengganti framework atau menam
 | `app/core/config.py` | Membaca dan memvalidasi konfigurasi lingkungan. |
 | `app/core/database.py` | Membuat Engine dan mengatur koneksi/pool/TLS. |
 | `app/core/session.py` | Usulan lokasi pengelolaan Session/dependency; periksa apakah repo sudah mempunyai padanannya. |
-| `app/core/check_database.py` | Pemeriksaan koneksi, database aktif, jumlah tabel, dan status TLS. |
+| `app/checks/` | Skrip pengecekan manual (`python -m app.checks.<lapisan>.check_...`), dikelompokkan per lapisan yang diuji: `core/`, `models/`, `dao/`, `schemas/`, `services/`. Bukan bagian aplikasi; `app/main.py` tidak mengimpornya. Contoh: `app/checks/core/check_database.py` memeriksa koneksi, database aktif, jumlah tabel, dan status TLS. |
 | `app/models/base.py` | Satu `DeclarativeBase` yang dipakai seluruh model. |
 | `app/models/` | Pemetaan tabel, kolom, kunci, constraint, dan relasi ORM. |
 | `app/schemas/` | Validasi input/output; memilih field yang boleh ditulis dan dikirim. |
-| `app/repositories/` | Query dan akses data, tanpa mengambil alih transaksi bisnis service. |
+| `app/dao/` | Query dan akses data (Data Access Object), tanpa mengambil alih transaksi bisnis service. Menggantikan `app/repositories/` sejak 24 November 2026; perannya sama. |
 | `app/services/` | Aturan bisnis, validasi lintas tabel, dan batas transaksi database. |
 | `app/api/` | Endpoint, dependency login/izin, dan penerjemahan hasil/error ke HTTP. |
 | `app/main.py` | Entry point aplikasi sesuai framework yang benar-benar digunakan. |
 
-Contoh alur tanggung jawab: endpoint menerima permintaan, schema memvalidasi bentuk input, service memeriksa aturan bisnis, repository mengakses data melalui Session dan model, lalu hasil disaring dengan schema respons. Jangan membuat lapisan kosong yang tidak diperlukan hanya agar semua nama folder terpakai.
+Contoh alur tanggung jawab: endpoint menerima permintaan, schema memvalidasi bentuk input, service memeriksa aturan bisnis, DAO mengakses data melalui Session dan model, lalu hasil disaring dengan schema respons. Jangan membuat lapisan kosong yang tidak diperlukan hanya agar semua nama folder terpakai.
 
 ### 11.2. Engine dan Session
 
 - Pertahankan SQLAlchemy sinkron dengan PyMySQL. Jangan mengganti ke driver/sesi asinkron tanpa alasan yang disepakati.
 - Engine mengelola koneksi dan pool; Session menjadi unit kerja ORM. Engine dapat digunakan ulang, tetapi jangan membagikan satu Session global untuk semua request.
 - Session dibuka untuk satu lingkup pekerjaan/request dan selalu ditutup. Service mengatur commit/rollback untuk operasi bisnis yang utuh.
-- Repository tidak boleh commit sendiri jika service perlu menggabungkan transaksi, detail, stok, promo, dan poin secara atomik.
+- DAO tidak boleh commit sendiri jika service perlu menggabungkan transaksi, detail, stok, promo, dan poin secara atomik.
 - Penutupan Session tidak berarti perubahan otomatis tersimpan. Jelaskan perbedaan `flush`, `commit`, `rollback`, dan `close` saat pengguna sampai pada tahap itu.
 - Jika memakai HTTP async dengan akses database sinkron, ikuti pola eksekusi framework yang sesuai; jangan menaruh operasi sinkron yang memblokir secara sembarang di event loop.
 
@@ -596,8 +596,8 @@ Jangan mengisi kekosongan berikut seolah-olah sudah diputuskan:
 
 | Topik | Yang perlu dipastikan |
 | --- | --- |
-| Server lokal | Versi/distribusi server, port, dan konfigurasi yang benar-benar digunakan; jangan menyimpan rahasianya di dokumen ini. |
-| Kemajuan kode | File Session dan model mana yang sudah ditulis serta diuji, bukan hanya disarankan. |
+| Server lokal | Versi sudah dilaporkan: `13.0.2-MariaDB` (Arch Linux). Port dan konfigurasi lain tetap mengikuti `.env` lokal; jangan menyimpan rahasianya di dokumen ini. |
+| Kemajuan kode | Kesebelas model sudah ditulis dan COCOK (23 November 2026). Lokasi `get_db` (`app/models/session.py` atau `app/core/session.py`) dan isinya belum ditinjau. DAO baca untuk `lokasi`, `produk`, dan `rentang_usia` sudah dimulai di `app/dao/` (24 November 2026). Schema, service, dan endpoint belum dimulai. |
 | Poin | Rumus, nilai tukar, pembulatan, kelayakan member, dan batas pemakaian. |
 | Promo gabungan | Basis, urutan, kombinasi yang boleh, dan batas total potongan. |
 | Stok disisihkan | Alasan, siapa yang mengubah, dan hubungan dengan draft. |
@@ -610,6 +610,8 @@ Jangan mengisi kekosongan berikut seolah-olah sudah diputuskan:
 | Waktu | Konvensi penyimpanan waktu dan konversi tampilan; jangan menafsirkan data lama secara diam-diam. |
 | Akses produksi | Target deployment dan cara backend mengakses database, jika pengguna kembali meminta website publik yang berjalan terus. |
 | Ketentuan akademik | Kesesuaian 11 tabel dengan batas jumlah tabel pada lembar tugas; persetujuan pengecualian belum terkonfirmasi. |
+| Framework HTTP | Framework API yang terpasang (misalnya FastAPI) belum diperiksa dari manifest dan `app/main.py`. |
+| Diagram logis | Gambar 3.1 Laporan I (dan `docs/gambar/diagram_logis.png`) masih menulis `batas_stok_rendah` dan belum menandai `pelanggan.no_telepon` sebagai UQ. File sumber diagram perlu diperbaiki lalu gambarnya diganti. |
 
 Cari jawaban di keputusan terbaru, kode, tes, atau dokumentasi proyek terlebih dahulu. Jika belum ada, ajukan pertanyaan yang spesifik hanya untuk fitur terkait. Jangan menahan pekerjaan independen.
 
@@ -621,7 +623,7 @@ Nama database `kidz_station`, kolom `batas_akhir_umur`, dan kolom `batas_stok_mi
 - [Desain utama Figma](https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=152-3929).
 - [Beranda interaktif RX-78 dan lokasi Bali](https://www.figma.com/design/C8iHjVcNehTlfPjPugqAW9/Kids_Station?node-id=362-3086).
 - [Laporan I — perancangan basis data](https://docs.google.com/document/d/1UfKu-___f-DUgFv_8upYmPTu3zaeyuwfB55fiYlerlE/edit).
-- [Template Laporan II — implementasi](https://docs.google.com/document/d/1wsGaATQp4gdj__oAnqIHBPh89ZpERhgDVvsh_c29AqE/edit). Template dan placeholder bukan bukti hasil implementasi.
+- [Laporan II — implementasi](https://docs.google.com/document/d/18XBrsM4GVx_4sIOpWpOaEndj5WR1e3piL7yGGP3Empo/edit), dibuat 23 November 2026 di Drive pengguna: cover, kata pengantar, dan kerangka Bab I–V dengan placeholder bertanda kurung siku. Kerangka disusun dari checklist Notion, bukan dari lembar tugas dosen. Placeholder bukan bukti hasil implementasi. Tautan template lama (`1wsGaATQ…`) tidak ditemukan saat diperiksa 23 November 2026.
 - [Checklist proyek di Notion](https://app.notion.com/p/Checklist-Proyek-Basis-Data-Kidz-Station-3fba4cadaf1d8154b2a4dfdaaee61de7). Bagian "Sintaks Sql" sudah disamakan dengan SQL acuan revisi 22 November 2026; daftar checklist lama di atasnya dapat berbeda.
 - SQL acuan: `kidz_station_final_notion.sql`, revisi 22 November 2026.
 - Diagram fisik untuk dbdiagram.io: `kidz_station_dbdiagram.dbml`, mengikuti SQL acuan revisi 22 November 2026 dan menjadi sumber Gambar 3.2 Laporan I.
@@ -639,7 +641,7 @@ Gunakan urutan ini sebagai panduan, bukan perintah mengerjakan semua tahap dalam
 
 1. **Periksa repo.** Baca instruksi, lihat status Git, manifest, SQL revisi, dan file backend terkait. Temukan apa yang sudah ada tanpa menimpa pekerjaan pengguna.
 2. **Pastikan konfigurasi konsisten.** `config.py` membaca pengaturan lokal; `database.py` membuat Engine sesuai flag TLS. Jangan mencetak kredensial atau mengganti konfigurasi yang sudah bekerja tanpa alasan.
-3. **Periksa koneksi bila relevan.** Jalankan `python -m app.core.check_database` dari `backend` dengan interpreter virtual environment yang benar. Catat hasil aktual; jangan mengarang output.
+3. **Periksa koneksi bila relevan.** Jalankan `python -m app.checks.core.check_database` dari `backend` dengan interpreter virtual environment yang benar. Catat hasil aktual; jangan mengarang output.
 4. **Periksa struktur yang akan dipetakan.** Gunakan SQL revisi dan `SHOW CREATE TABLE` untuk tabel yang sedang dikerjakan. Pemeriksaan baca tidak perlu membuat ulang database.
 5. **Pertahankan satu Base.** Kelas `Base(DeclarativeBase)` sederhana sudah valid. Jangan menambahkan metadata atau mixin tanpa kebutuhan yang dijelaskan.
 6. **Siapkan Session.** Pakai pola repo yang ada atau tambahkan pengelolaan Session minimal. Jelaskan bagaimana koneksi, Session, dan model saling berhubungan.
@@ -685,16 +687,16 @@ Ketentuan yang perlu diingat dari lembar tugas yang pernah ditinjau:
 
 Jika pengguna memberikan revisi tugas atau jawaban dosen yang lebih baru, gunakan ketentuan itu dan perbarui catatan ini. Jangan menyimpulkan setiap fitur harus sudah selesai hanya dari keberadaan template laporan, mockup, atau jumlah tabel.
 
-Kemajuan ORM per 17 November 2026 (diverifikasi dengan `python -m app.core.check_models`):
+Kemajuan ORM per 17 November 2026 (diverifikasi dengan `python -m app.checks.models.check_models`):
 
 - `Base`, `RentangUsia`, `MetodePembayaran`, dan `Lokasi` sudah ditulis dan COCOK dengan database lokal.
 - Skrip cek yang tersedia di `app/core/`: `check_database`, `check_rentang_usia`,
-  `check_metode_pembayaran`, `check_lokasi`, `check_models`.
+  `check_metode_pembayaran`, `check_lokasi`, `check_models`. (Catatan 24 November 2026: nama `check_lokasi` sekarang tidak ada lagi; pengecekan lokasi lewat DAO berada di `check_lokasi_dao`. Semua skrip cek sudah dipindah ke `app/checks/<lapisan>/`.)
 - Tabel `lokasi` di database lokal sempat memakai struktur lama (`penjualan_online`,
   `ck_gudang_online`, `ck_lokasi_online`) dan sudah disesuaikan dengan SQL acuan lewat ALTER TABLE.
   Sebelas tabel lain sudah dicek jumlah kolom, CHECK, FK, dan UNIQUE-nya, dan semuanya sesuai acuan.
 - `get_db` saat ini berada di `app/models/session.py` (bukan `app/core/`), sudah ditulis, tetapi belum ditinjau.
-- Versi server lokal belum diperiksa. Tampilan `int(11)` dan `tinyint(4)` mengindikasikan MariaDB.
+- Versi server lokal belum diperiksa. Tampilan `int(11)` dan `tinyint(4)` mengindikasikan MariaDB. (Diperbarui 23 November 2026: terkonfirmasi `13.0.2-MariaDB`.)
 
 Pembaruan 22 November 2026:
 
@@ -704,19 +706,51 @@ Keputusan skema (Opsi B, disepakati pengguna):
 - SQL acuan, data dummy, file DBML, halaman Notion (bagian Sintaks SQL), dan Laporan I sudah diperbarui mengikuti keputusan ini. Laporan I juga diselaraskan untuk `batas_stok_minimum` dan nilai `'Toko'`/`'Gudang'`, dan Gambar 3.2 sudah diganti dengan diagram fisik baru.
 - Database lokal yang sudah berisi tabel diubah lewat `kidz_station_migrasi_telepon_member.sql`, bukan dengan menjalankan ulang SQL acuan. Hasil `check_models` sudah menunjukkan database lokal memiliki `no_telepon NOT NULL` dan `uq_pelanggan_telepon`, sesuai acuan revisi 22 November.
 
-Kemajuan ORM (hasil `python -m app.core.check_models` yang dilaporkan pengguna):
+Kemajuan ORM (hasil `python -m app.checks.models.check_models` yang dilaporkan pengguna):
 
 - COCOK: `lokasi`, `metode_pembayaran`, `pengguna_internal`, `produk`, `promo`, `rentang_usia`.
-- `pelanggan` terakhir dilaporkan BEDA karena **file model** yang tertinggal: belum ada `tanggal_lahir`, `no_telepon` masih `nullable=True`, dan `UniqueConstraint("no_telepon", name="uq_pelanggan_telepon")` belum ada. Isi model yang benar sudah diberikan; jalankan ulang `check_models` untuk memastikan statusnya sebelum menganggapnya COCOK. Database lokalnya sendiri sudah sesuai acuan.
-- `PenggunaInternal` memakai relasi `lokasi` ↔ `Lokasi.daftar_pengguna`. Skrip cek baca: `python -m app.core.check_pengguna_internal`, yang tidak menampilkan `password_hash`.
-- Belum ada model: `persediaan`, `transaksi`, `detail_transaksi`, `transaksi_promo`.
-- Berikutnya `persediaan`. Model ini dan `transaksi` mempunyai beberapa FK ke `pengguna_internal`, sehingga relasinya memerlukan `foreign_keys=` eksplisit (lihat bagian 11.3).
+- `pelanggan` sempat dilaporkan BEDA karena file model tertinggal (belum ada `tanggal_lahir`, `no_telepon` masih nullable, dan `uq_pelanggan_telepon` belum ada). Sudah diperbaiki dan COCOK pada 23 November 2026.
+- `PenggunaInternal` memakai relasi `lokasi` ↔ `Lokasi.daftar_pengguna`. Skrip cek baca: `python -m app.checks.models.check_pengguna_internal`, yang tidak menampilkan `password_hash`.
+- Saat itu belum ada model `persediaan`, `transaksi`, `detail_transaksi`, dan `transaksi_promo`; keempatnya selesai pada 23 November 2026.
+- Koreksi: `persediaan` hanya mempunyai satu FK ke `pengguna_internal` (`diperbarui_oleh`), sehingga relasinya tidak memerlukan `foreign_keys=`. Yang memerlukannya adalah `transaksi`, karena `created_by`, `updated_by`, dan `deleted_by` merujuk tabel yang sama.
 
 File dan skrip yang ditambahkan atau diperbarui:
 
 - `app/core/telepon.py`: `normalisasi_telepon()` merapikan masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` menjadi `081234567890` dan menolak format lain dengan `ValueError`. Jalankan `python -m app.core.telepon` untuk melihat contohnya.
-- `app/core/check_pelanggan.py`: membaca member lewat ORM dan menandai nomor telepon yang `OK`, `PERLU DIRAPIKAN`, atau `FORMAT SALAH`. Hanya membaca.
-- `app/core/check_promo.py` (opsional): menampilkan isi tabel promo. Aturan promo sudah dijaga CHECK database, sehingga `check_models` sudah cukup untuk struktur.
+- `app/checks/models/check_pelanggan.py` (dahulu `app/core/check_pelanggan.py`): membaca member lewat ORM dan menandai nomor telepon yang `OK`, `PERLU DIRAPIKAN`, atau `FORMAT SALAH`. Hanya membaca.
+- `app/checks/models/check_promo.py` (opsional; dahulu `app/core/check_promo.py`): menampilkan isi tabel promo. Aturan promo sudah dijaga CHECK database, sehingga `check_models` sudah cukup untuk struktur.
 - `kidz_station_data_dummy.sql`: 5 baris per tabel dengan nama orang fiktif (member Agus Santoso sampai Eko Prasetyo; pegawai Fajar Nugroho sampai Joko Susilo, login `fajar.owner`, `gita.tk01`, `hadi.tk01`, `indah.tk02`, `joko.gd01`). Nomor telepon member `081200000001` sampai `081200000005`. Semua data fiktif dan `password_hash` hanya penanda.
 - `kidz_station_hapus_data_dummy.sql`: menghapus hanya baris data dummy di atas.
 - `kidz_station_kosongkan_semua_data.sql`: menghapus semua baris di 11 tabel tanpa mengubah struktur, dalam satu transaksi, lalu opsional mengembalikan `AUTO_INCREMENT` ke 1. Hanya dijalankan atas permintaan eksplisit pengguna. Di MySQL Workbench, safe update mode (Error 1175) dimatikan sementara untuk sesi itu dengan `SET SQL_SAFE_UPDATES = 0;`, lalu dinyalakan lagi.
+
+Pembaruan 23 November 2026 (diverifikasi dengan `python -m app.checks.models.check_models`):
+
+- Server lokal: `SELECT VERSION(), @@version_comment` menghasilkan `13.0.2-MariaDB`, `Arch Linux`.
+- `Transaksi` sudah ditulis di `app/models/transaksi.py` dan COCOK dengan database. Relasi: `lokasi`, `pelanggan`, `metode_pembayaran`, serta `pembuat`/`pengubah`/`penghapus` dengan `foreign_keys=` eksplisit. Sisi baliknya: `Lokasi.daftar_transaksi`, `Pelanggan.daftar_transaksi`, `MetodePembayaran.daftar_transaksi`, `PenggunaInternal.transaksi_dibuat`/`transaksi_diubah`/`transaksi_dihapus`.
+- Model `Pelanggan` sudah diperbaiki (`no_telepon` NOT NULL, `tanggal_lahir`, `uq_pelanggan_telepon`) dan kini COCOK. Sembilan tabel COCOK; `persediaan` juga sudah ada modelnya.
+- `Persediaan` memakai relasi `lokasi` ↔ `Lokasi.daftar_persediaan`, `produk` ↔ `Produk.daftar_persediaan`, dan `pengubah` ↔ `PenggunaInternal.persediaan_diperbarui`. `diperbarui_pada` dipetakan sebagai `TIMESTAMP` dengan `server_default=text("CURRENT_TIMESTAMP")` dan `server_onupdate=FetchedValue()`, sehingga waktunya tetap diisi server. Properti Python `stok_tersedia` menghitung `stok_total - stok_disisihkan` tanpa kolom baru.
+- Pemeriksaan semua pasangan `back_populates`: `python -c "from sqlalchemy.orm import configure_mappers; import app.models; configure_mappers(); print('Semua relasi OK')"`.
+- Skrip baca `python -m app.checks.models.check_transaksi`: menampilkan nota beserta lokasi, member, poin, pembayaran, dan audit, lalu memberi peringatan untuk aturan yang tidak dijaga CHECK (lokasi bukan Toko aktif, nonmember dengan angka poin).
+- `DetailTransaksi` sudah ditulis di `app/models/detail_transaksi.py` (PK gabungan `id_transaksi, no_baris`, relasi `transaksi` ↔ `Transaksi.daftar_detail` dan `persediaan` ↔ `Persediaan.daftar_detail`) dan COCOK. Sepuluh tabel COCOK.
+- Skrip baca `python -m app.checks.models.check_detail_transaksi`: menampilkan baris detail beserta nota, status, produk, dan subtotal barang per nota sebelum promo dan poin.
+- `TransaksiPromo` sudah ditulis di `app/models/transaksi_promo.py` sebagai association object (PK gabungan `id_transaksi, id_promo`, atribut `nominal_potongan`), dengan relasi `transaksi` ↔ `Transaksi.daftar_promo` dan `promo` ↔ `Promo.daftar_transaksi`. Kesebelas tabel COCOK dan tidak ada tabel tanpa model.
+- Skrip baca `python -m app.checks.models.check_transaksi_promo`: menampilkan promo per nota dan ringkasan subtotal barang, total potongan promo, dan sisanya. Subtotal dihitung dengan query terpisah agar tidak tergandakan oleh join. Potongan tidak dihitung ulang dari definisi promo karena aturan basis/kombinasi promo belum disepakati; yang diperingatkan hanya total potongan yang melebihi subtotal atau nota berpromo tanpa detail.
+- Tahap pemetaan ORM 11 tabel selesai. Langkah berikutnya mengikuti bagian 18 nomor 10: schema dan CRUD sesuai fitur yang diminta (lihat titik lanjut di bagian 0).
+- Kebiasaan Git yang disepakati: sebelum `git commit`, periksa isi staging dengan `git diff --cached --name-only` agar `.env`, `.venv/`, atau file cadangan data tidak ikut, dan agar isi commit sesuai pesannya. Editor Git di laptop pengguna belum tentu `vi`; gunakan `git commit --no-edit` untuk menyelesaikan merge atau atur `core.editor`.
+- Branch `frontend` milik anggota kelompok sudah di-merge ke `main` (commit `8f3d0af`, 22 November 2026). Frontend memakai hash routing manual di `frontend/src/routes/AppRouter.jsx`: alamat diawali `#/`, misalnya `#/internal` untuk login internal dan `#/pratinjau/owner`, `#/pratinjau/karyawan`, `#/pratinjau/staff` untuk pratinjau tanpa login.
+
+Pembaruan 24 November 2026:
+
+- Folder `backend/app/dao/` berisi fungsi query baca: `lokasi.py`, `produk.py`, dan `rentang_usia.py`. Keputusan pengguna: `app/dao/` resmi menggantikan `app/repositories/` (folder lama sudah dihapus). Perannya sama dengan lapisan repository di bagian 11: berisi query dan akses data lewat Session, tanpa commit, tanpa aturan bisnis.
+- Skrip cek untuk DAO memakai akhiran `_dao` dan nama modul DAO-nya: `check_produk_dao` (sebelumnya `check_katalog`), `check_lokasi_dao` (sebelumnya `check_lokasi`), dan `check_rentang_usia_dao` (sebelumnya `check_rentang_dao`, masih kosong). Skrip cek ORM lama seperti `check_produk` dan `check_rentang_usia` tetap ada. Jalankan dari `backend`, misalnya `python -m app.checks.dao.check_produk_dao`.
+- `app/dao/pengguna_internal.py` berisi `cari_by_nama_login` (tanpa saring status, agar service login dapat membedakan login tidak dikenal dari akun nonaktif), `ambil_pengguna`, dan `ambil_pengguna_aktif`. Dicek dengan `python -m app.checks.dao.check_pengguna_internal_dao` (hanya membaca, tidak mencetak `password_hash`). Hasil 24 November 2026: kelima akun dummy ditemukan dan id 9999 menghasilkan None. Pencarian `FAJAR.OWNER` juga menemukan `fajar.owner` karena collation server tidak membedakan huruf besar/kecil. Karena belum ada akun nonaktif, penyaringan `ambil_pengguna_aktif` belum teruji pada data nyata.
+- `app/dao/pelanggan.py` berisi `ambil_pelanggan`, `cari_by_nomor_member`, `cari_by_telepon` (mencocokkan persis, jadi masukan harus dinormalisasi dulu dengan `normalisasi_telepon` di service), dan `tambah_pelanggan` (hanya `flush`, tanpa commit). Dicek dengan `python -m app.checks.dao.check_pelanggan_dao`. Mode bawaan hanya membaca dan pada 24 November 2026 semua baris OK. Flag `--uji-tambah` menguji `tambah_pelanggan` serta penolakan duplikat nomor member/telepon di dalam transaksi yang selalu di-rollback. Mode ini belum dijalankan dan dapat memajukan `AUTO_INCREMENT`.
+- `app/dao/metode_pembayaran.py` (`daftar_metode`, `ambil_metode`) dan `app/dao/promo.py` (`daftar_promo`, `ambil_promo`, `ambil_banyak_promo`, `daftar_promo_dengan_pemakaian`) dicek bersama dengan `python -m app.checks.dao.check_metode_promo_dao` (hanya membaca). Pada 24 November 2026 semua baris OK. Ada dua catatan untuk service. Pertama, `ambil_banyak_promo` membuang id yang tidak ada tanpa error, sehingga service perlu membandingkan jumlah hasil untuk menolak promo tak dikenal. Kedua, hitungan `daftar_promo_dengan_pemakaian` mencakup nota `draft` dan `dibatalkan`, bukan hanya `selesai`.
+- `app/dao/persediaan.py` berisi `ambil_persediaan`, `daftar_per_lokasi`, `sumber_lokasi` (baris dengan stok tersedia > 0, urut tersedia terbanyak lalu rak), `daftar_stok_menipis` (tersedia <= batas, opsional per lokasi), dan `kunci_persediaan` (`SELECT ... FOR UPDATE`), dengan ekspresi `STOK_TERSEDIA`. Dicek dengan `python -m app.checks.dao.check_persediaan_dao`: hasil DAO dibandingkan dengan perhitungan ulang di Python, dan bagian kunci selalu di-rollback tanpa mengubah data. Pada 24 November 2026 semua OK. Belum teruji pada data nyata: penyaringan stok tersedia 0, urutan antarrak untuk produk yang sama, dan perilaku menunggu kunci pada dua koneksi bersamaan.
+- `app/dao/transaksi.py` diperbaiki: `nomor_nota_terakhir` memakai `startswith(..., autoescape=True)` agar `_`/`%` pada awalan tidak menjadi wildcard LIKE; `daftar_transaksi` mendapat `lewati` (offset) untuk pagination, menolak `batas < 1`/`lewati < 0`, dan memuat lokasi serta member sekaligus; `ambil_nota_lengkap` juga memuat lokasi, member, dan metode pembayaran. Aturan pakai untuk service: `nomor_baris_berikutnya` dipanggil setelah `kunci_transaksi` pada nota yang sama, dan pembuatan nomor nota diulang bila bentrok `uq_transaksi_nomor_nota`. Dicek dengan `python -m app.checks.dao.check_transaksi_dao` (hanya membaca; bagian kunci selalu di-rollback): hasil DAO dibandingkan dengan perhitungan ulang di Python, termasuk filter lokasi/status/tanggal, pagination, jumlah query tambahan (N+1), dan awalan berisi `_`/`%`. Pada 24 November 2026 semua OK. Belum teruji pada data nyata: penyaringan nota terhapus (belum ada `deleted_at` terisi), nomor baris setelah lebih dari satu baris, dan perilaku menunggu kunci pada dua koneksi bersamaan.
+- `rentang_yang_memuat()` di `app/dao/rentang_usia.py` diperbaiki: kondisi rentang tanpa batas akhir sekarang `usia_akhir IS NULL` (sebelumnya keliru memeriksa `usia_awal IS NULL`, sehingga rentang seperti 14+ tidak pernah terpilih).
+- Schema respons katalog publik (Pydantic 2.14.3) sudah ditulis di `app/schemas/`: `rentang_usia.py` (`RentangUsiaOut`), `lokasi.py` (`TokoOut`, `StokTokoOut`), dan `produk.py` (`ProdukDasarOut` → `ProdukKatalogOut` → `ProdukDetailOut`). Field hitungan `stok_tersedia` dan `stok_per_toko` wajib diisi tanpa default. Diuji dengan `python -m app.checks.schemas.check_schema_katalog` (hanya membaca).
+- Catatan: baris dari `dao.produk.stok_per_toko()` belum membawa `no_telepon`, sehingga skrip cek mengambil data toko dari `daftar_toko_aktif()` dan memasangkannya lewat `id_lokasi`. Pertimbangkan menambah `Lokasi.no_telepon` ke query itu saat menulis service katalog.
+- Service baca katalog sudah ditulis di `app/services/katalog.py`: `daftar_katalog(session, umur=None)`, `detail_produk(session, id_produk)` (None jika tidak ada/bukan Dijual; API yang menerjemahkan ke 404), `daftar_toko(session)`, dan `daftar_rentang(session)`. Tanpa commit karena hanya membaca. Umur negatif ditolak dengan `ValueError`. Endpoint API dan `main.py` belum ditulis.
+- Framework HTTP terpasang: FastAPI 0.162.6 dengan uvicorn 0.54.0 (dari `requirements.txt`). API katalog publik sudah ditulis di `app/api/katalog.py` (prefix `/api/publik`, hanya GET, tanpa login): `GET /produk?umur=`, `GET /produk/{id_produk}` (404 jika tidak ada/bukan Dijual), `GET /lokasi`, `GET /rentang-usia`. `app/main.py` membuat app, memasang CORS dari `Settings.cors_origins` (hanya GET), dan menyertakan router; tanpa `create_all`. Jalankan dari `backend`: `uvicorn app.main:app --reload`, dokumentasi di `/docs`. Diuji dengan curl ke database lokal (200, 404, 422, CORS). Pagination belum ada karena data masih kecil; frontend belum tersambung.
+- Skrip pengecekan dipindah dari `app/core/` ke `app/checks/` dengan `git mv`, dikelompokkan menurut lapisan yang diuji. `core/`: `check_database`. `models/`: `check_models`, `check_rentang_usia`, `check_metode_pembayaran`, `check_produk`, `check_promo`, `check_pelanggan`, `check_pengguna_internal`, `check_transaksi`, `check_detail_transaksi`, `check_transaksi_promo`. `dao/`: semua `check_*_dao`. `schemas/`: `check_schema_katalog`. `check_pelanggan` masuk `models/` karena yang dicek adalah data member lewat ORM; `normalisasi_telepon` hanya dipakai sebagai alat ukur. Logika skrip tidak diubah; yang diubah hanya docstring cara menjalankan. Skrip pengecekan baru diletakkan di `app/checks/<lapisan>/`.

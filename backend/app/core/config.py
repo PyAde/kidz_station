@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     db_pool_size: int = Field(default=2, ge=1)
     db_max_overflow: int = Field(default=0, ge=0)
     db_tls: bool = True
+    secret_key: SecretStr | None = Field(default=None, min_length=32)
     cors_origins: list[str] = Field(
         default_factory= lambda : [
             "http://localhost:5173",

@@ -466,3 +466,63 @@
     max-width: 100% !important;
   }
 }
+
+/* ===== KOMPONEN STAF PERSEDIAAN (DESKTOP & MOBILE) ===== */
+.staff-callout-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.staff-helper-note {
+  font-size: 0.82rem;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+.staff-summary-mobile {
+  display: none;
+}
+
+.staff-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.staff-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+
+.staff-kv-row span:first-child {
+  color: #6b7280;
+}
+
+.staff-card-action {
+  width: 100%;
+  margin-top: 6px;
+}
+
+@media (max-width: 768px) {
+  .staff-metric-desktop {
+    display: none;
+  }
+
+  .staff-summary-mobile {
+    display: block;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .staff-summary-mobile h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+  }
+}

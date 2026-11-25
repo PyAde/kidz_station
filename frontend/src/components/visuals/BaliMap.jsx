@@ -3,25 +3,68 @@ import mapPreview from '../../assets/images/maps/bali-terbaru.png';
 import mobilePreview from '../../assets/images/maps/bali-mobile-terbaru.png';
 import pin from '../../assets/interactive/map-pin.svg';
 import { loadMapLibre } from '../../visuals/bali/loadMapLibre.js';
-import { BALI_BOUNDS, STORE_AREAS, REGIONS, STYLE_URL, TERRAIN_URL, googleMapsURL } from '../../visuals/bali/config.js';
+import { BALI_BOUNDS, REGIONS, STYLE_URL, TERRAIN_URL } from '../../visuals/bali/config.js';
+import { koordinatToko, tautanPetaToko } from '../../data/koordinatToko.js';
+import { ambilDaftarToko } from '../../services/catalogService.js';
 import '../../assets/interactive/maplibre-gl.css';
 
-export default function BaliMap({ initialStore = 'denpasar' }) {
-  const [selected, setSelected] = useState(STORE_AREAS[initialStore] ? initialStore : 'denpasar');
+// Nama pendek untuk penanda peta: "Kidz Station Beachwalk" -> "Beachwalk".
+const namaPendek = (nama) => nama.replace(/^Kidz Station\s+/i, '');
+// Zoom saat berpusat ke satu toko: cukup dekat untuk melihat jalan di sekitar
+// mal, tetapi toko tetangga (berjarak 2–7 km) masih dekat di luar layar.
+const ZOOM_TOKO = 14;
+
+// Penanda terpilih diberi aria-pressed=true (gaya menonjol di CSS) dan
+// z-index lebih tinggi supaya tidak tertutup penanda lain yang berdekatan.
+function tandaiPenanda(element, terpilih) {
+  element.setAttribute('aria-pressed', String(terpilih));
+  element.style.zIndex = terpilih ? '2' : '1';
+}
+
+// Daftar toko dari GET /api/publik/lokasi. initialStore berisi kode_lokasi
+// (misalnya "TK01") dari #/lokasi?toko=TK01; toko itu dipilih dan peta
+// berpusat ke sana jika koordinatnya sudah diisi di data/koordinatToko.js.
+export default function BaliMap({ initialStore = null }) {
+  const kodeAwal = initialStore ? initialStore.toUpperCase() : null;
+  const kodeAwalRef = useRef(kodeAwal);
+  const [toko, setToko] = useState({ status: 'loading', daftar: [], error: '' });
+  const [ulang, setUlang] = useState(0);
+  const [selected, setSelected] = useState(kodeAwal);
   const [terrain, setTerrain] = useState(true);
   const [mapState, setMapState] = useState('loading');
+  const [mapReady, setMapReady] = useState(false);
   const [message, setMessage] = useState('Memuat peta Bali…');
   const container = useRef(null), card = useRef(null), map = useRef(null);
-  const selectedRef = useRef(selected), terrainRef = useRef(terrain), ready = useRef(false), markers = useRef([]);
+  const selectedRef = useRef(null), terrainRef = useRef(terrain), ready = useRef(false), markers = useRef([]);
   const reduced = useRef(matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const area = STORE_AREAS[selected];
 
-  const selectStore = useCallback((id) => {
-    if (!STORE_AREAS[id]) return;
-    setSelected(id); selectedRef.current = id;
-    markers.current.forEach((marker) => marker.element.setAttribute('aria-pressed', String(marker.id === id)));
-    if (ready.current) map.current.flyTo({ center: STORE_AREAS[id].point, zoom: 13.8, pitch: terrainRef.current ? 48 : 0, bearing: terrainRef.current ? -12 : 0, duration: reduced.current ? 0 : 1600, essential: false });
+  const daftar = toko.daftar;
+  const aktif = daftar.find((t) => t.kode_lokasi === selected) ?? daftar[0] ?? null;
+  const kodeAktif = aktif?.kode_lokasi ?? null;
+  const kodeTidakAda = toko.status === 'ready' && kodeAwal && !daftar.some((t) => t.kode_lokasi === kodeAwal);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setToko((lama) => ({ status: 'loading', daftar: lama.daftar, error: '' }));
+    ambilDaftarToko({ signal: controller.signal })
+      .then((hasil) => setToko({ status: 'ready', daftar: hasil, error: '' }))
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        setToko({ status: 'error', daftar: [], error: error.message });
+      });
+    return () => controller.abort();
+  }, [ulang]);
+
+  const terbangKe = useCallback((kode) => {
+    const k = koordinatToko(kode);
+    if (!k || !ready.current) return;
+    map.current.flyTo({ center: [k.lng, k.lat], zoom: ZOOM_TOKO, pitch: terrainRef.current ? 48 : 0, bearing: terrainRef.current ? -12 : 0, duration: reduced.current ? 0 : 1600, essential: false });
   }, []);
+  const selectStore = useCallback((kode) => {
+    setSelected(kode); selectedRef.current = kode;
+    markers.current.forEach((marker) => tandaiPenanda(marker.element, marker.kode === kode));
+    terbangKe(kode);
+  }, [terbangKe]);
   const overview = useCallback(() => {
     if (ready.current) map.current.fitBounds(BALI_BOUNDS, { padding: innerWidth < 560 ? 25 : 38, pitch: terrainRef.current ? 46 : 0, bearing: terrainRef.current ? -12 : 0, duration: reduced.current ? 0 : 1200 });
   }, []);
@@ -40,7 +83,7 @@ export default function BaliMap({ initialStore = 'denpasar' }) {
     function unavailable(text) {
       if (!disposed) { setMapState(ready.current ? 'partial' : 'fallback'); setMessage(text); }
     }
-    const handleError = () => unavailable('Sebagian data peta belum termuat. Detail area dan tautan Google Maps tetap dapat digunakan.');
+    const handleError = () => unavailable('Sebagian data peta belum termuat. Detail toko dan tautan Google Maps tetap dapat digunakan.');
     function onLoad() {
       if (disposed) return;
       try {
@@ -50,24 +93,11 @@ export default function BaliMap({ initialStore = 'denpasar' }) {
         if (terrainRef.current) instance.setTerrain({ source: 'bali-terrain', exaggeration: 1.35 });
         instance.addSource('bali-regions', { type: 'geojson', data: { type: 'FeatureCollection', features: REGIONS.map(([name, x, y]) => ({ type: 'Feature', properties: { name: 'KAB. ' + name }, geometry: { type: 'Point', coordinates: [x, y] } })) } });
         instance.addLayer({ id: 'bali-regions-label', type: 'symbol', source: 'bali-regions', minzoom: 7, maxzoom: 11, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, 10, 10, 12], 'text-letter-spacing': .07, 'text-allow-overlap': false }, paint: { 'text-color': '#385574', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
-        const library = globalThis.maplibregl;
-        for (const [id, store] of Object.entries(STORE_AREAS)) {
-          const element = document.createElement('button');
-          element.type = 'button'; element.className = 'map-marker';
-          element.setAttribute('aria-label', 'Lihat detail area contoh ' + store.area);
-          element.setAttribute('aria-pressed', String(id === selectedRef.current));
-          const icon = document.createElement('img'); icon.src = pin; icon.alt = '';
-          element.append(icon, document.createTextNode(id === 'denpasar' ? 'Denpasar' : 'Kuta'));
-          const click = () => selectStore(id);
-          element.addEventListener('click', click);
-          const marker = new library.Marker({ element, anchor: 'bottom' }).setLngLat(store.point).addTo(instance);
-          markers.current.push({ id, element, marker, click });
-        }
-        ready.current = true; clearTimeout(timer); setMessage(''); setMapState('ready');
+        ready.current = true; clearTimeout(timer); setMessage(''); setMapState('ready'); setMapReady(true);
         instance.resize(); overview();
         resizeObserver = new ResizeObserver(() => { if (!disposed) instance.resize(); });
         resizeObserver.observe(container.current);
-      } catch { unavailable('Peta belum dapat ditampilkan lengkap. Informasi area dan Google Maps tetap tersedia.'); }
+      } catch { unavailable('Peta belum dapat ditampilkan lengkap. Informasi toko dan Google Maps tetap tersedia.'); }
     }
     async function start() {
       if (disposed || starting) return;
@@ -75,7 +105,7 @@ export default function BaliMap({ initialStore = 'denpasar' }) {
       try {
         const probe = document.createElement('canvas');
         const context = probe.getContext('webgl2') || probe.getContext('webgl');
-        if (!context) { unavailable('WebGL tidak tersedia. Ditampilkan pratinjau peta statis; pilih area untuk melihat informasinya.'); return; }
+        if (!context) { unavailable('WebGL tidak tersedia. Ditampilkan pratinjau peta statis; pilih toko untuk melihat informasinya.'); return; }
         context.getExtension('WEBGL_lose_context')?.loseContext();
         const library = await loadMapLibre();
         if (disposed) return;
@@ -85,9 +115,9 @@ export default function BaliMap({ initialStore = 'denpasar' }) {
         instance.addControl(new library.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-left');
         instance.on('load', onLoad); instance.on('error', handleError);
         timer = setTimeout(() => {
-          if (!disposed && !ready.current) { setMapState('fallback'); setMessage('Peta masih memuat. Sambil menunggu, pilih area dan buka Google Maps.'); }
+          if (!disposed && !ready.current) { setMapState('fallback'); setMessage('Peta masih memuat. Sambil menunggu, pilih toko dan buka Google Maps.'); }
         }, 20000);
-      } catch { unavailable('Peta interaktif belum tersedia di perangkat ini. Pilih area dan buka Google Maps.'); }
+      } catch { unavailable('Peta interaktif belum tersedia di perangkat ini. Pilih toko dan buka Google Maps.'); }
     }
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver((entries) => {
@@ -98,30 +128,103 @@ export default function BaliMap({ initialStore = 'denpasar' }) {
     return () => {
       disposed = true; clearTimeout(timer); observer?.disconnect(); resizeObserver?.disconnect();
       media.removeEventListener('change', preference);
-      for (const { element, click, marker } of markers.current) { element.removeEventListener('click', click); marker.remove(); }
-      markers.current = []; ready.current = false;
+      ready.current = false; setMapReady(false);
       if (instance) { instance.off('load', onLoad); instance.off('error', handleError); instance.remove(); }
       map.current = null;
     };
-  }, [overview, selectStore]);
+  }, [overview]);
+
+  useEffect(() => { selectedRef.current = kodeAktif; }, [kodeAktif]);
+
+  // Penanda hanya untuk toko yang koordinatnya sudah diisi. Posisinya lat/lng
+  // asli; MapLibre memproyeksikannya ke layar (Web Mercator), jadi tidak ada
+  // konversi piksel manual. Dibuat ulang saat peta siap atau daftar toko berubah.
+  // Jika halaman dibuka dengan ?toko= yang punya koordinat, peta berpusat ke
+  // toko itu; jika tidak, peta memperlihatkan semua penanda toko sekaligus.
+  useEffect(() => {
+    if (!mapReady) return;
+    const library = globalThis.maplibregl, instance = map.current;
+    const dibuat = [];
+    for (const t of daftar) {
+      const k = koordinatToko(t.kode_lokasi);
+      if (!k) continue;
+      const element = document.createElement('button');
+      element.type = 'button'; element.className = 'map-marker';
+      element.setAttribute('aria-label', 'Pilih ' + t.nama_lokasi);
+      tandaiPenanda(element, t.kode_lokasi === selectedRef.current);
+      const icon = document.createElement('img'); icon.src = pin; icon.alt = '';
+      element.append(icon, document.createTextNode(namaPendek(t.nama_lokasi)));
+      const click = () => selectStore(t.kode_lokasi);
+      element.addEventListener('click', click);
+      const marker = new library.Marker({ element, anchor: 'bottom' }).setLngLat([k.lng, k.lat]).addTo(instance);
+      dibuat.push({ kode: t.kode_lokasi, element, marker, click });
+    }
+    markers.current = dibuat;
+    const awal = kodeAwalRef.current;
+    if (awal && awal === selectedRef.current && koordinatToko(awal)) terbangKe(awal);
+    else if (dibuat.length > 0) {
+      const batas = new library.LngLatBounds();
+      for (const { marker } of dibuat) batas.extend(marker.getLngLat());
+      instance.fitBounds(batas, { padding: innerWidth < 560 ? 60 : 110, maxZoom: ZOOM_TOKO, pitch: terrainRef.current ? 48 : 0, bearing: terrainRef.current ? -12 : 0, duration: reduced.current ? 0 : 1200 });
+    }
+    return () => {
+      for (const { element, click, marker } of dibuat) { element.removeEventListener('click', click); marker.remove(); }
+      markers.current = [];
+    };
+  }, [mapReady, daftar, selectStore, terbangKe]);
 
   const fallback = mapState === 'fallback';
+  const peta = aktif ? tautanPetaToko(aktif) : null;
+  const adaKoordinat = aktif ? Boolean(koordinatToko(aktif.kode_lokasi)) : false;
+
+  let panelToko;
+  if (toko.status === 'loading' && daftar.length === 0)
+    panelToko = <p className="store-panel-state" role="status">Memuat daftar toko…</p>;
+  else if (toko.status === 'error')
+    panelToko = <div className="store-panel-state" role="alert">
+      <p>Daftar toko gagal dimuat. {toko.error}</p>
+      <button type="button" className="button" onClick={() => setUlang((n) => n + 1)}>Coba lagi</button>
+    </div>;
+  else if (daftar.length === 0)
+    panelToko = <p className="store-panel-state">Belum ada toko aktif.</p>;
+  else
+    panelToko = <>
+      {kodeTidakAda && <p className="store-panel-state" role="status">Toko “{initialStore}” tidak ditemukan. Menampilkan {aktif.nama_lokasi}.</p>}
+      <ul className="store-options">{daftar.map((t) => {
+        const tautan = tautanPetaToko(t);
+        return <li key={t.kode_lokasi} className="store-option-item">
+          <button type="button" aria-pressed={t.kode_lokasi === kodeAktif} onClick={() => selectStore(t.kode_lokasi)}>
+            <img src={pin} alt="" /><span><b>{t.nama_lokasi}</b><small>{t.alamat_lokasi}</small></span>
+          </button>
+          <a className="store-option-maps" href={tautan.peta} target="_blank" rel="noopener noreferrer" aria-label={`Buka ${t.nama_lokasi} di Google Maps (tab baru)`}><span aria-hidden="true">↗</span></a>
+        </li>;
+      })}</ul>
+      <div className="store-detail" aria-live="polite"><span className="sample-label">TOKO DIPILIH</span><h3>{aktif.nama_lokasi}</h3>
+        <dl><dt>Alamat</dt><dd>{aktif.alamat_lokasi}</dd>
+          <dt>Telepon</dt><dd>{aktif.no_telepon ? <a href={`tel:${aktif.no_telepon.replace(/[^\d+]/g, '')}`}>{aktif.no_telepon}</a> : 'Belum tersedia'}</dd>
+          <dt>Layanan</dt><dd>Pembelian &amp; pembayaran di kasir toko.</dd></dl>
+        <a className="button maps-link" href={peta.peta} target="_blank" rel="noopener noreferrer">Buka di Google Maps <span aria-hidden="true">↗</span><span className="sr-only"> (tab baru)</span></a>
+        {(peta.satelit || peta.depan) && <p className="maps-extra">
+          {peta.satelit && <a href={peta.satelit} target="_blank" rel="noopener noreferrer">Tampilan satelit <span aria-hidden="true">↗</span><span className="sr-only"> (tab baru)</span></a>}
+          {peta.depan && <a href={peta.depan} target="_blank" rel="noopener noreferrer">Lihat depan toko <span aria-hidden="true">↗</span><span className="sr-only"> (tab baru)</span></a>}
+        </p>}
+        <p className="detail-note">{adaKoordinat ? 'Pin di peta menandai lokasi toko.' : 'Titik toko di peta belum tersedia. Google Maps mencari berdasarkan nama dan alamat toko.'}</p>
+      </div>
+    </>;
+
   return <div className="store-layout" data-map-state={mapState} data-map-mode={terrain ? '3d' : '2d'} data-figma-node="362:3086">
     <div className="map-card" ref={card}>
       <div className="map-toolbar"><div className="map-modes" role="group" aria-label="Tampilan peta"><button type="button" aria-pressed={terrain} disabled={fallback && !ready.current} onClick={() => changeMode(true)}>Peta 3D</button><button type="button" aria-pressed={!terrain} disabled={fallback && !ready.current} onClick={() => changeMode(false)}>Peta 2D</button></div><button className="reset-map" type="button" onClick={overview} disabled={!ready.current}>Seluruh Bali</button></div>
       <div className="map-viewport">
-        {fallback && <picture className="map-static-fallback"><source media="(max-width: 767px)" srcSet={mobilePreview} /><img src={mapPreview} alt="Pratinjau statis Bali dengan dua area contoh Denpasar dan Kuta" /></picture>}
+        {fallback && <picture className="map-static-fallback"><source media="(max-width: 767px)" srcSet={mobilePreview} /><img src={mapPreview} alt="Pratinjau statis peta Bali" /></picture>}
         <div ref={container} className="bali-map-canvas" role="region" aria-label="Peta geografis interaktif Bali dengan jalan dan nama wilayah" aria-busy={mapState === 'loading'} />
       </div>
       {message && <div className="map-status" role="status">{message}</div>}
       <div className="map-foot"><span>Perbesar untuk melihat jalan &amp; nama wilayah.</span><span>Geser untuk menjelajah</span></div>
       <p className="map-credits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noreferrer">Mapterhorn</a>{fallback ? ' · Pratinjau statis' : ''}</p>
     </div>
-    <aside className="store-panel" aria-label="Pilihan dan detail toko"><div className="panel-heading"><h3>Tujuan kunjunganmu</h3><span>2 area contoh</span></div>
-      <div className="store-options">{Object.entries(STORE_AREAS).map(([id, store]) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => selectStore(id)}><img src={pin} alt="" /><span><b>{id === 'denpasar' ? 'Denpasar' : 'Kuta'}</b><small>{id === 'denpasar' ? 'Kota Denpasar, Bali' : 'Kabupaten Badung, Bali'}</small></span><span aria-hidden="true">↗</span></button>)}</div>
-      <div className="store-detail" aria-live="polite"><span className="sample-label">LOKASI CONTOH</span><h3>{area.name}</h3><dl><dt>Area / alamat</dt><dd><a href={googleMapsURL(area)} target="_blank" rel="noopener noreferrer">{area.area} <span aria-hidden="true">↗</span></a><small>Alamat lengkap belum dikonfirmasi.</small></dd><dt>Jam operasional</dt><dd>Belum dikonfirmasi</dd><dt>Layanan</dt><dd>Pembelian &amp; pembayaran di kasir toko.</dd></dl>
-        <a className="button maps-link" href={googleMapsURL(area)} target="_blank" rel="noopener noreferrer">Cari toko di Google Maps <span aria-hidden="true">↗</span></a><p className="detail-note">Pin menandai area contoh. Google Maps akan menampilkan hasil pencarian toko.</p>
-      </div>
+    <aside className="store-panel" aria-label="Pilihan dan detail toko"><div className="panel-heading"><h3>Tujuan kunjunganmu</h3>{toko.status === 'ready' && <span>{daftar.length} toko aktif</span>}</div>
+      {panelToko}
     </aside>
   </div>;
 }

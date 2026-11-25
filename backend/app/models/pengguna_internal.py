@@ -17,6 +17,7 @@ from app.models.base import Base
 if TYPE_CHECKING:
     from app.models.lokasi import Lokasi
     from app.models.persediaan import Persediaan
+    from app.models.transaksi import Transaksi
 
 class PenggunaInternal(Base):
     __tablename__ = "pengguna_internal"
@@ -63,6 +64,16 @@ class PenggunaInternal(Base):
     lokasi: Mapped["Lokasi | None"] = relationship(back_populates="daftar_pengguna")
     
     persediaan_diperbarui : Mapped[list["Persediaan"]] = relationship(back_populates="pengubah")
+
+    transaksi_dibuat: Mapped[list["Transaksi"]] = relationship(
+        foreign_keys="Transaksi.created_by", back_populates="pembuat"
+    )
+    transaksi_diubah: Mapped[list["Transaksi"]] = relationship(
+        foreign_keys="Transaksi.updated_by", back_populates="pengubah"
+    )
+    transaksi_dihapus: Mapped[list["Transaksi"]] = relationship(
+        foreign_keys="Transaksi.deleted_by", back_populates="penghapus"
+    )
 
     def __repr__(self) -> str:
 

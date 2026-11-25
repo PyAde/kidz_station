@@ -7,5 +7,23 @@ from app.models.pelanggan import Pelanggan
 from app.models.promo import Promo
 from app.models.pengguna_internal import PenggunaInternal
 from app.models.persediaan import Persediaan
+from app.models.transaksi import Transaksi
+from app.models.detail_transaksi import DetailTransaksi
+from app.models.transaksi_promo import TransaksiPromo
 
-__all__ = ["Base", "RentangUsia", "MetodePembayaran", "Lokasi", "Produk", "Pelanggan", "Promo", "PenggunaInternal", "Persediaan"]
+
+
+__all__ = [
+    "Base",
+    "RentangUsia",
+    "MetodePembayaran",
+    "Lokasi",
+    "Produk",
+    "Pelanggan",
+    "Promo",
+    "PenggunaInternal",
+    "Persediaan",
+    "Transaksi",
+    "DetailTransaksi",
+    "TransaksiPromo",
+]

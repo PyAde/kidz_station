@@ -18,7 +18,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base 
 
-if TYPE_CHECKING: 
+if TYPE_CHECKING:
+    from app.models.detail_transaksi import DetailTransaksi
     from app.models.lokasi import Lokasi
     from app.models.pengguna_internal import PenggunaInternal
     from app.models.produk import Produk
@@ -75,6 +76,7 @@ class Persediaan(Base):
     lokasi: Mapped["Lokasi"] = relationship(back_populates="daftar_persediaan")
     produk : Mapped["Produk"] = relationship(back_populates="daftar_persediaan")
     pengubah : Mapped["PenggunaInternal"] = relationship(back_populates="persediaan_diperbarui")
+    daftar_detail : Mapped[list["DetailTransaksi"]] = relationship(back_populates="persediaan")
     
     @property
     def stok_tersedia(self) -> int : 

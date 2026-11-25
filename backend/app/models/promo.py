@@ -1,14 +1,18 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
-    CheckConstraint, 
-    Integer, 
-    Numeric, 
-    String 
+    CheckConstraint,
+    Integer,
+    Numeric,
+    String
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models import Base 
+from app.models import Base
+
+if TYPE_CHECKING:
+    from app.models.transaksi_promo import TransaksiPromo
 
 
 class Promo(Base):
@@ -30,3 +34,5 @@ class Promo(Base):
     nama_promo : Mapped[str] = mapped_column(String(100), nullable=False)
     jenis_diskon : Mapped[str] = mapped_column(String(20), nullable=False)
     nilai_diskon : Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+
+    daftar_transaksi : Mapped[list["TransaksiPromo"]] = relationship(back_populates="promo")

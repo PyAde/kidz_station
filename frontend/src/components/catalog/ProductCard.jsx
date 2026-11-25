@@ -1,16 +1,18 @@
-import AssetImage from '../common/AssetImage.jsx';
-import { money, stockLabel, stores } from '../../data/designExamples.js';
+import ProductImage from './ProductImage.jsx';
+import { formatRupiah, labelStok, labelUsia } from './catalogFormat.js';
 
-export default function ProductCard({ product, store = '', framed = false }) {
-  const location = stores.find((s) => s.id === (store || product.featuredStore));
+// product mengikuti bentuk ProdukKatalogOut dari GET /api/publik/produk.
+export default function ProductCard({ product, framed = false }) {
+  const href = `#/produk/${product.id_produk}`;
   return <article className={`product-card ${framed ? 'product-card-framed' : ''}`}>
-    <a href={`#/produk/${product.id}`} className="product-photo" aria-label={`Lihat ${product.name}`}>
-      <AssetImage src={product.image} alt={product.name} width="250" height="240" />
+    <a href={href} className="product-photo" aria-label={`Lihat ${product.nama_produk}`}>
+      <ProductImage product={product} />
     </a>
-    <h3><a href={`#/produk/${product.id}`}>{product.name}</a></h3>
-    <p className="product-subtitle">{product.subtitle}</p>
-    <p className="price">{money(product.price)}</p>
-    <p className="product-stock">{location.name} · {stockLabel(product.stock[location.id])}</p>
-    <a className="product-link" href={`#/produk/${product.id}`}>Lihat produk <span aria-hidden="true">→</span></a>
+    <h3><a href={href}>{product.nama_produk}</a></h3>
+    <p className="product-subtitle">{product.merek} · {product.nama_kategori}</p>
+    <p className="price">{formatRupiah(product.harga_jual)}</p>
+    <p className="product-age">Usia {labelUsia(product.rentang_usia)}</p>
+    <p className={`product-stock ${product.stok_tersedia > 0 ? '' : 'stock-empty'}`}>{labelStok(product.stok_tersedia)}</p>
+    <a className="product-link" href={href}>Lihat produk <span aria-hidden="true">→</span></a>
   </article>;
 }

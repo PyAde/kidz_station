@@ -86,7 +86,7 @@ export default function AppRouter() {
   else if (path === "/lokasi") page = <Locations params={params} />;
   else if (path === "/pratinjau/owner" || path.startsWith("/pratinjau/owner/"))
     page = <Owner path={path} />;
- else if (
+  else if (
     path === "/pratinjau/karyawan" ||
     path.startsWith("/pratinjau/karyawan/")
   )
