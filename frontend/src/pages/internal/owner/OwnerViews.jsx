@@ -1,5 +1,6 @@
 import { useState } from "react";
 import rx78Img from "../../../assets/images/hero/rx78.png";
+import OwnerAnalytics from "./OwnerAnalytics.jsx";
 
 function StatusBadge({ value }) {
   const tone =
@@ -467,6 +468,8 @@ export function OwnerSalesReportView({ go }) {
         Angka ini belum mengurangi gaji, sewa, listrik, dan biaya operasional
         lainnya.
       </div>
+
+      <OwnerAnalytics key={lokasi} lokasi={lokasi} inventory={INVENTORY_ROWS} />
 
       <h2 className="workspace-heading">Pembelian berdasarkan usia pengguna</h2>
 
