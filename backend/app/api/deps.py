@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.token import TokenTidakSah, baca_token
 from app.dao.pengguna_internal import ambil_pengguna_aktif
-from app.models.pengguna_internal import PenggunaInternal  # samakan dengan import di DAO
+from app.models.pengguna_internal import PenggunaInternal  
 from app.models.session import get_db
 
 _bearer = HTTPBearer(auto_error=False)
@@ -27,7 +27,7 @@ def pengguna_saat_ini(
         raise gagal
 
     pengguna = ambil_pengguna_aktif(session, int(isi["sub"]))
-    if pengguna is None:          # akun dihapus/dinonaktifkan setelah login
+    if pengguna is None:       
         raise gagal
     return pengguna
 
