@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./OwnerAnalytics.css";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -115,23 +116,40 @@ function summarize(notes) {
   };
 }
 
-function ReportTable({ title, headers, rows, empty }) {
+function ReportTable({
+  title,
+  headers,
+  rows,
+  empty,
+  numericFrom,
+  stock = false,
+}) {
+  const cardClass = stock
+    ? "owner-analytics__card owner-analytics__card--stock"
+    : "owner-analytics__card";
+
   return (
-    <section>
-      <h3 className="workspace-heading">{title}</h3>
+    <section className={cardClass}>
+      <h3 className="owner-analytics__card-title">{title}</h3>
 
       {rows.length === 0 ? (
-        <p className="muted">{empty}</p>
+        <p className="owner-analytics__empty">{empty}</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table
-            aria-label={title}
-            style={{ width: "100%", textAlign: "left" }}
-          >
+        <div
+          className="owner-analytics__scroll"
+          role="region"
+          aria-label={title}
+          tabIndex={0}
+        >
+          <table aria-label={title}>
             <thead>
               <tr>
-                {headers.map((header) => (
-                  <th key={header} scope="col">
+                {headers.map((header, index) => (
+                  <th
+                    key={header}
+                    scope="col"
+                    className={index >= numericFrom ? "is-numeric" : undefined}
+                  >
                     {header}
                   </th>
                 ))}
@@ -141,7 +159,14 @@ function ReportTable({ title, headers, rows, empty }) {
               {rows.map((row, index) => (
                 <tr key={index}>
                   {row.map((cell, column) => (
-                    <td key={headers[column]}>{cell}</td>
+                    <td
+                      key={headers[column]}
+                      className={
+                        column >= numericFrom ? "is-numeric" : undefined
+                      }
+                    >
+                      {cell}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -163,88 +188,103 @@ export default function OwnerAnalytics({ lokasi, inventory }) {
   const completed = receipts.filter(
     (note) => note.status === "selesai" && matchesStore(note.store),
   );
-
   const days = [...new Set(completed.map((note) => note.date))].sort();
-
   const report = summarize(
     completed.filter((note) => !day || note.date === day),
   );
-
-  // Stok adalah posisi saat ini dan hanya mengikuti filter lokasi.
   const lowStock = inventory.filter(
     (row) =>
       matchesStore(row.lokasi) && row.total - row.reserved <= row.minimum,
   );
-
   const noSales = "Belum ada transaksi selesai untuk pilihan ini.";
 
   return (
-    <div className="owner-section">
-      <h2 className="workspace-heading">Laporan analitis</h2>
+    <section
+      className="owner-analytics"
+      aria-labelledby="owner-analytics-title"
+    >
+      <header className="owner-analytics__header">
+        <div>
+          <h2 id="owner-analytics-title">Laporan analitis</h2>
+          <p>{lokasi} · Data simulasi</p>
+        </div>
 
-      <label className="owner-field">
-        Hari penjualan · Data simulasi
-        <select value={day} onChange={(event) => setDay(event.target.value)}>
-          <option value="">Seluruh periode 23–29 Oktober 2026</option>
-          {days.map((date) => (
-            <option key={date} value={date}>
-              {date}
-            </option>
-          ))}
-        </select>
-      </label>
+        <label className="owner-analytics__filter">
+          <span>Hari penjualan</span>
+          <select value={day} onChange={(event) => setDay(event.target.value)}>
+            <option value="">Seluruh periode 23–29 Oktober 2026</option>
+            {days.map((date) => (
+              <option key={date} value={date}>
+                {date}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
 
-      <ReportTable
-        title="Produk terlaris"
-        headers={["SKU", "Produk", "Unit terjual"]}
-        rows={report.products.map(([sku, qty]) => [sku, catalog[sku][0], qty])}
-        empty={noSales}
-      />
+      <div className="owner-analytics__grid">
+        <ReportTable
+          title="Produk terlaris"
+          headers={["SKU", "Produk", "Unit terjual"]}
+          numericFrom={2}
+          rows={report.products.map(([sku, qty]) => [
+            sku,
+            catalog[sku][0],
+            qty,
+          ])}
+          empty={noSales}
+        />
 
-      <ReportTable
-        title="Penjualan bersih per hari"
-        headers={["Tanggal", "Penjualan bersih"]}
-        rows={report.daily.map(([date, amount]) => [
-          date,
-          rupiah.format(amount),
-        ])}
-        empty={noSales}
-      />
+        <ReportTable
+          title="Penjualan bersih per hari"
+          headers={["Tanggal", "Penjualan bersih"]}
+          numericFrom={1}
+          rows={report.daily.map(([date, amount]) => [
+            date,
+            rupiah.format(amount),
+          ])}
+          empty={noSales}
+        />
 
-      <ReportTable
-        title="Kategori dengan penjualan kotor tertinggi"
-        headers={["Kategori", "Penjualan kotor"]}
-        rows={report.categories.map(([name, amount]) => [
-          name,
-          rupiah.format(amount),
-        ])}
-        empty={noSales}
-      />
+        <ReportTable
+          title="Kategori dengan penjualan kotor tertinggi"
+          headers={["Kategori", "Penjualan kotor"]}
+          numericFrom={1}
+          rows={report.categories.map(([name, amount]) => [
+            name,
+            rupiah.format(amount),
+          ])}
+          empty={noSales}
+        />
 
-      <ReportTable
-        title="Stok menipis saat ini"
-        headers={["Lokasi", "SKU", "Produk", "Rak", "Siap jual", "Minimum"]}
-        rows={lowStock.map((row) => [
-          row.lokasi,
-          row.sku,
-          catalog[row.sku]?.[0] ?? row.label,
-          row.rak,
-          row.total - row.reserved,
-          row.minimum,
-        ])}
-        empty="Tidak ada rak yang mencapai batas minimum di lokasi ini."
-      />
+        <ReportTable
+          title="Transaksi dan penjualan per pegawai"
+          headers={["Pegawai", "Nota selesai", "Penjualan kotor"]}
+          numericFrom={1}
+          rows={report.employees.map(([name, employee]) => [
+            name,
+            employee.count,
+            rupiah.format(employee.gross),
+          ])}
+          empty={noSales}
+        />
 
-      <ReportTable
-        title="Transaksi dan penjualan per pegawai"
-        headers={["Pegawai", "Nota selesai", "Penjualan kotor"]}
-        rows={report.employees.map(([name, employee]) => [
-          name,
-          employee.count,
-          rupiah.format(employee.gross),
-        ])}
-        empty={noSales}
-      />
-    </div>
+        <ReportTable
+          title="Stok menipis saat ini"
+          headers={["Lokasi", "SKU", "Produk", "Rak", "Siap jual", "Minimum"]}
+          numericFrom={4}
+          stock
+          rows={lowStock.map((row) => [
+            row.lokasi,
+            row.sku,
+            catalog[row.sku]?.[0] ?? row.label,
+            row.rak,
+            row.total - row.reserved,
+            row.minimum,
+          ])}
+          empty="Tidak ada rak yang mencapai batas minimum di lokasi ini."
+        />
+      </div>
+    </section>
   );
 }
