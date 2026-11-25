@@ -3,16 +3,10 @@ import PublicNavbar from "../../components/navigation/PublicNavbar.jsx";
 import AssetImage from "../../components/common/AssetImage.jsx";
 import Icon from "../../components/common/Icons.jsx";
 import illustration from "../../assets/images/hero/komik-login-terbaru.png";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 // Pemetaan akun simulasi lokal -> rute dashboard sesuai peran.
 // Saat backend login siap, verifikasi dan peran diambil dari respons API.
-const ROLE_ROUTES = {
-  "adelio.pusat": "#/pratinjau/owner",
-  "owner.demo": "#/pratinjau/owner",
-  "gun.denpasar": "#/pratinjau/karyawan",
-  "rani.denpasar": "#/pratinjau/karyawan",
-  "bayu.denpasar": "#/pratinjau/staff",
-};
 
 export default function LoginPage() {
   const [namaLogin, setNamaLogin] = useState("");
@@ -20,19 +14,23 @@ export default function LoginPage() {
   const [visible, setVisible] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  function handleSubmit(e) {
+  const [sedangMasuk, setSedangMasuk] = useState(false);
+  const { masuk } = useAuth();
+
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (sedangMasuk) return;
+
     setErrorMsg("");
-
-    const key = namaLogin.trim().toLowerCase();
-    const target = ROLE_ROUTES[key];
-
-    if (!target || !password.trim()) {
-      setErrorMsg("Nama pengguna atau kata sandi tidak sesuai.");
-      return;
+    setSedangMasuk(true);
+    try {
+      const path = await masuk(namaLogin, password);
+      window.location.replace(`#${path}`);
+    } catch (error) {
+      setErrorMsg(error.message);
+    } finally {
+      setSedangMasuk(false);
     }
-
-    window.location.hash = target;
   }
 
   return (
@@ -99,8 +97,8 @@ export default function LoginPage() {
               </div>
             )}
 
-            <button className="button" type="submit">
-              {errorMsg ? "Coba lagi" : "Masuk ke dashboard"}
+            <button className="button" type="submit" disabled={sedangMasuk}>
+              {sedangMasuk ? "Sedang masuk…" : "Masuk ke dashboard"}
             </button>
           </form>
 

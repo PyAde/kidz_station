@@ -1,12 +1,23 @@
-export default function InternalSidebar({ design, onAction, activeNav }) {
+export default function InternalSidebar({
+  design,
+  onAction,
+  activeNav,
+  onLogout,
+}) {
   const current = activeNav || design.nav[0];
+
   return (
     <aside className="internal-sidebar">
       <a className="footer-brand" href="#/">
         Kidz Station
       </a>
       <span className="role-badge">{design.role}</span>
-      <nav aria-label="Navigasi pratinjau internal">
+
+      <nav
+        aria-label={
+          onLogout ? "Navigasi portal internal" : "Navigasi pratinjau internal"
+        }
+      >
         {design.nav.map((name) => (
           <button
             key={name}
@@ -19,9 +30,20 @@ export default function InternalSidebar({ design, onAction, activeNav }) {
           </button>
         ))}
       </nav>
-      <a className="button button-outline" href="#/internal/login">
-        Keluar
-      </a>
+
+      {onLogout ? (
+        <button
+          type="button"
+          className="button button-outline"
+          onClick={onLogout}
+        >
+          Keluar
+        </button>
+      ) : (
+        <a className="button button-outline" href="#/internal/login">
+          Keluar
+        </a>
+      )}
     </aside>
   );
 }
