@@ -290,20 +290,20 @@ source .venv/bin/activate.fish   # fish
 which python                     # harus mengarah ke backend/.venv/bin/python
 ```
 
-Tanpa mengaktifkan venv, panggil interpreter-nya langsung, misalnya `.venv/bin/python -m app.core.check_models`.
+Skrip pengecekan berada di `backend/app/checks/`, dikelompokkan menurut lapisan yang diuji: `core/`, `models/`, `dao/`, dan `schemas/`. Skrip baru juga diletakkan di sana, bukan di `app/core/`. Tanpa mengaktifkan venv, panggil interpreter-nya langsung, misalnya `.venv/bin/python -m app.checks.models.check_models`.
 
 ```bash
-python -m app.core.check_database            # koneksi dan jumlah tabel
-python -m app.core.check_models              # struktur model ORM dibandingkan dengan database
-python -m app.core.check_rentang_usia        # isi rentang_usia lewat ORM
-python -m app.core.check_metode_pembayaran   # isi metode_pembayaran lewat ORM
-python -m app.core.check_produk              # produk beserta rentang usianya
-python -m app.core.check_promo               # isi promo lewat ORM
-python -m app.core.check_pelanggan           # format nomor telepon member
-python -m app.core.check_pengguna_internal   # akun internal dan lokasinya, tanpa password_hash
-python -m app.core.check_transaksi           # nota, member, poin, pembayaran, audit, dan peringatan aturan bisnis
-python -m app.core.check_detail_transaksi    # baris barang per nota dan subtotal sebelum promo/poin
-python -m app.core.check_transaksi_promo     # promo per nota, total potongan, dan sisa subtotal
+python -m app.checks.core.check_database             # koneksi dan jumlah tabel
+python -m app.checks.models.check_models             # struktur model ORM dibandingkan dengan database
+python -m app.checks.models.check_rentang_usia       # isi rentang_usia lewat ORM
+python -m app.checks.models.check_metode_pembayaran  # isi metode_pembayaran lewat ORM
+python -m app.checks.models.check_produk             # produk beserta rentang usianya
+python -m app.checks.models.check_promo              # isi promo lewat ORM
+python -m app.checks.models.check_pelanggan          # format nomor telepon member
+python -m app.checks.models.check_pengguna_internal  # akun internal dan lokasinya, tanpa password_hash
+python -m app.checks.models.check_transaksi          # nota, member, poin, pembayaran, audit, dan peringatan aturan bisnis
+python -m app.checks.models.check_detail_transaksi   # baris barang per nota dan subtotal sebelum promo/poin
+python -m app.checks.models.check_transaksi_promo    # promo per nota, total potongan, dan sisa subtotal
 ```
 
 Semua skrip di atas hanya membaca data.

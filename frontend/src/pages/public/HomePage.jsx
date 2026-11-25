@@ -84,7 +84,7 @@ export default function HomePage() {
           <div className="copy">
             <div className="eyebrow">TEMPAT IDE BESAR MULAI BERMAIN</div>
             <h1 id="welcome-title">
-              kidz<span>_</span>station
+              kidz station
             </h1>
             <h2>
               Temukan favoritmu.
