@@ -5,11 +5,11 @@ export function getStockMeta(item) {
   if (item.total === 0 || ready === 0) {
     return { ready, badge: "Habis", note: "Habis", tone: "danger" };
   }
-  if (ready < item.minStock) {
+  if (ready <= item.minStock) {
     return {
       ready,
       badge: "Rendah",
-      note: "Di bawah minimum",
+      note: "Mencapai atau di bawah minimum",
       tone: "warning",
     };
   }

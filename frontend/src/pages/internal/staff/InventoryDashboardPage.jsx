@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import InternalLayout from "../../../layouts/InternalLayout.jsx";
+import StaffProductsView, { initialProducts } from "./StaffProductsView.jsx";
 import {
   getStockMeta,
   StaffDashboardView,
@@ -92,11 +93,12 @@ const INITIAL_ITEMS = [
 const STAFF_DESIGN = {
   role: "Staf persediaan",
   scope: "Kidz Station Denpasar",
-  nav: ["Dashboard", "Persediaan", "Perbarui stok", "Pembaruan stok"],
+  nav: ["Dashboard", "Produk", "Persediaan", "Perbarui stok", "Pembaruan stok"],
 };
 
 const NAV_TO_PATH = {
   Dashboard: "/pratinjau/staff",
+  Produk: "/pratinjau/staff/produk",
   Persediaan: "/pratinjau/staff/persediaan",
   "Perbarui stok": "/pratinjau/staff/perbarui",
   "Pembaruan stok": "/pratinjau/staff/pembaruan",
@@ -110,6 +112,7 @@ function getActiveNav(path) {
   if (path === "/pratinjau/staff/persediaan") return "Persediaan";
   if (path.startsWith("/pratinjau/staff/perbarui")) return "Perbarui stok";
   if (path === "/pratinjau/staff/pembaruan") return "Pembaruan stok";
+  if (path === "/pratinjau/staff/produk") return "Produk";
   return "Dashboard";
 }
 
@@ -122,6 +125,9 @@ function formatNowTime() {
 
 export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
   const [items, setItems] = useState(INITIAL_ITEMS);
+  const [products, setProducts] = useState(() =>
+    initialProducts(INITIAL_ITEMS),
+  );
   const [selectedId, setSelectedId] = useState(INITIAL_ITEMS[0].id);
 
   const stats = useMemo(() => {
@@ -133,7 +139,7 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
       const meta = getStockMeta(item);
       totalReady += meta.ready;
       if (meta.tone !== "success") needReview += 1;
-      productSet.add(item.productName);
+      productSet.add(item.sku);
     });
 
     return {
@@ -152,6 +158,35 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
   function handleOpenEdit(id) {
     setSelectedId(id);
     go(`/pratinjau/staff/perbarui/${id}`);
+  }
+
+  function handleSaveProduct(product) {
+    const previous = products.find((entry) => entry.id === product.id);
+
+    setProducts((current) =>
+      previous
+        ? current.map((entry) => (entry.id === product.id ? product : entry))
+        : [...current, product],
+    );
+
+    if (!previous) return;
+
+    // Semua rak yang menyimpan produk ini mengikuti perubahan nama atau SKU.
+    setItems((current) =>
+      current.map((item) => {
+        if (item.sku !== previous.sku) return item;
+
+        return {
+          ...item,
+          sku: product.sku,
+          productName: product.nama_produk,
+          shortName:
+            previous.nama_produk === product.nama_produk
+              ? item.shortName
+              : product.nama_produk,
+        };
+      }),
+    );
   }
 
   function handleSaveStock(updated) {
@@ -175,7 +210,12 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
   const activeItem = items.find((item) => item.id === routeItemId) || items[0];
 
   let content;
-  if (path === "/pratinjau/staff/persediaan") {
+
+  if (path === "/pratinjau/staff/produk") {
+    content = (
+      <StaffProductsView products={products} onSave={handleSaveProduct} />
+    );
+  } else if (path === "/pratinjau/staff/persediaan") {
     content = (
       <StaffInventoryLocationView
         items={items}
@@ -214,12 +254,14 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
       activeNav={getActiveNav(path)}
     >
       {content}
+
       <a
         className="button button-outline mobile-logout"
         href="#/internal/login"
       >
         Keluar
       </a>
+
       <footer className="workspace-footer">
         Kidz Station · Operasional toko · Data simulasi
       </footer>
