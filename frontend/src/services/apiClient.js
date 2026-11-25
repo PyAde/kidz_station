@@ -18,12 +18,19 @@ async function bacaDetail(response) {
   }
 }
 
-export async function ambilJson(path, { signal } = {}) {
+export async function ambilJson(path, { signal, method = "GET", json } = {}) {
+  const headers = { Accept: "application/json" };
+  if (json !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
   let response;
   try {
     response = await fetch(path, {
+      method,
       signal,
-      headers: { Accept: "application/json" },
+      headers,
+      body: json === undefined ? undefined : JSON.stringify(json),
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;

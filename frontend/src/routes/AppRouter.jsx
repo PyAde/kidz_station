@@ -1,5 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import LoadingState from "../components/common/LoadingState.jsx";
+import { PORTAL, useAuth } from "../context/AuthContext.jsx";
+import InternalLayout from "../layouts/InternalLayout.jsx";
+import RequireAuth from "./RequireAuth.jsx";
 
 const Home = lazy(() => import("../pages/public/HomePage.jsx"));
 const Catalog = lazy(() => import("../pages/public/CatalogPage.jsx"));
@@ -37,6 +40,28 @@ class PageBoundary extends Component {
   }
 }
 
+function PortalHome({ peran }) {
+  const { sesi, keluar } = useAuth();
+  const { path, label, menu } = PORTAL[peran];
+  const { nama_lengkap, id_lokasi } = sesi.pengguna;
+
+  return (
+    <InternalLayout
+      design={{
+        role: label,
+        scope: id_lokasi === null ? "Semua lokasi" : `Lokasi #${id_lokasi}`,
+        nav: [menu],
+      }}
+      onAction={() => { window.location.hash = `#${path}`; }}
+      onLogout={keluar}
+      status={sesi.simulasi ? "Sesi demo" : null}
+    >
+      <h1>{menu}</h1>
+      <p>Masuk sebagai {nama_lengkap}.</p>
+    </InternalLayout>
+  );
+}
+
 // Hash dipilih karena repo belum mempunyai router; berjalan pada base path statis
 // tanpa menambah library atau mengharuskan server rewrite. Bukan mekanisme izin.
 export default function AppRouter() {
@@ -51,6 +76,9 @@ export default function AppRouter() {
   }, [hash]);
   const [path, search = ""] = hash.split("?");
   const params = new URLSearchParams(search);
+  const peranPortal = Object.keys(PORTAL).find(
+    (peran) => PORTAL[peran].path === path,
+  );
   let page;
   if (path === "/") page = <Home />;
   else if (path === "/katalog") page = <Catalog params={params} />;
@@ -65,8 +93,18 @@ export default function AppRouter() {
     page = <Employee path={path} />;
   else if (path === "/pratinjau/staff" || path.startsWith("/pratinjau/staff/"))
     page = <Inventory path={path} />;
-  else if (path === "/internal" || path.startsWith("/internal/"))
-    page = <Login path={path} />;
+  else if (peranPortal)
+  page = (
+    <RequireAuth peran={peranPortal}>
+      <PortalHome peran={peranPortal} />
+    </RequireAuth>
+  );
+  else if (
+    path === "/internal" ||
+    path === "/internal/login" ||
+    path.startsWith("/internal/login/")
+  )
+  page = <Login />;
   else
     page = (
       <main className="empty-state">
