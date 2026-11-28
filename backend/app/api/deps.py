@@ -23,10 +23,11 @@ def pengguna_saat_ini(
         raise gagal
     try:
         isi = baca_token(kredensial.credentials)
-    except TokenTidakSah:
+        id_pengguna = int(isi["sub"])
+    except (TokenTidakSah, KeyError, ValueError):
         raise gagal
 
-    pengguna = ambil_pengguna_aktif(session, int(isi["sub"]))
+    pengguna = ambil_pengguna_aktif(session, id_pengguna)
     if pengguna is None:       
         raise gagal
     return pengguna
