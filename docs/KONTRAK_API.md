@@ -2,7 +2,7 @@
 
 Kesepakatan bentuk request dan respons antara backend (FastAPI) dan frontend (React). Frontend boleh membuat halaman dengan data tiruan lebih dulu, asalkan **bentuk datanya sama persis** dengan contoh di dokumen ini. Begitu endpoint asli selesai, data tiruan tinggal diganti dengan `fetch`.
 
-Status: **draf 28 November 2026**. Perubahan kontrak dikabarkan di grup lebih dulu, baru kodenya diubah.
+Endpoint katalog, auth, member, produk, persediaan, laporan, dan kasir terdaftar di `app.main`. Daftar rute FastAPI tersedia di `/openapi.json`.
 
 ## 0. Aturan umum
 
@@ -16,13 +16,13 @@ Status: **draf 28 November 2026**. Perubahan kontrak dikabarkan di grup lebih du
 
 Aturan untuk `apiClient.js`: kirim header `Authorization: Bearer <token>` untuk setiap request ke `/api/internal/...` dan `/api/auth/saya`. Request ke `/api/publik/...` tidak perlu token.
 
-### Peran dan lokasi
+### Peran dan lokasi pada endpoint yang terdaftar
 
 | Peran | Boleh mengakses | Batas lokasi |
 |---|---|---|
-| `owner` | Semua endpoint internal | Semua lokasi; boleh memilih `id_lokasi` lewat parameter |
-| `staff` | Produk dan persediaan | Hanya `id_lokasi` miliknya (diambil dari token, bukan dari request) |
-| `karyawan` | Member dan kasir | Hanya `id_lokasi` miliknya |
+| `owner` | Member, produk, persediaan, laporan, data pendukung kasir, dan baca nota. Penghapusan produk khusus owner. | Persediaan, laporan, dan nota lintas lokasi. Pencarian produk kasir memerlukan pilihan toko aktif. |
+| `staff` | Daftar, tambah, dan ubah produk serta persediaan. | Produk bersifat global. Persediaan terbatas pada lokasi penempatan akun yang diautentikasi. |
+| `karyawan` | Cari, daftar, dan tambah member. Baca data pendukung kasir serta buat, baca, dan ubah nota. | Data member lintas lokasi. Nota dan pencarian barang kasir terbatas pada lokasi penempatan. |
 
 ### Format data
 
@@ -34,13 +34,13 @@ Aturan untuk `apiClient.js`: kirim header `Authorization: Bearer <token>` untuk 
 
 ### Kode status dan bentuk error
 
-Semua error berbentuk `{ "detail": "pesan untuk ditampilkan" }`, kecuali 422 (bawaan FastAPI, `detail` berupa daftar kesalahan per field).
+Error dari endpoint memiliki field `detail`. Untuk 422, validasi FastAPI dan validasi bisnis produk, persediaan, laporan, serta kasir memakai daftar kesalahan per field. Validasi bisnis saat mendaftarkan member mengirim pesan string, misalnya `{ "detail": "Tanggal lahir tidak boleh di masa depan" }`. Error 401, 403, 404, dan 409 menggunakan pesan string.
 
 | Kode | Arti | Contoh |
 |---|---|---|
 | 200 | Berhasil | Ambil atau ubah data |
 | 201 | Data baru dibuat | Tambah produk, daftar member, buat nota |
-| 204 | Berhasil, tanpa isi | Hapus |
+| 204 | Berhasil, tanpa isi | Hapus produk |
 | 401 | Belum login atau token tidak sah/kedaluwarsa | Frontend: logout dan kembali ke halaman login |
 | 403 | Login, tetapi peran/lokasi tidak berhak | Karyawan membuka laporan owner |
 | 404 | Data tidak ditemukan | Member dengan nomor itu tidak ada |
@@ -81,6 +81,19 @@ Arah halaman setelah login: `owner` → dashboard owner, `staff` → dashboard s
 
 ---
 
+## Katalog publik
+
+| Endpoint | Respons 200 dan filter |
+|---|---|
+| `GET /api/publik/produk?umur=7` | Daftar produk berstatus `Dijual` dengan total `stok_tersedia` di toko aktif. Filter `umur` opsional, berupa bilangan bulat 0–150. |
+| `GET /api/publik/produk/{id_produk}` | Objek produk beserta `stok_tersedia` dan `stok_per_toko`. ID harus positif. Jika produk tidak ditemukan atau tidak dijual, responsnya 404. |
+| `GET /api/publik/lokasi` | Daftar toko aktif dengan `id_lokasi`, `kode_lokasi`, `nama_lokasi`, `alamat_lokasi`, dan `no_telepon`. |
+| `GET /api/publik/rentang-usia` | Daftar objek `{id_rentang_usia, usia_awal, usia_akhir}`. Nilai `usia_akhir` bisa `null`. |
+
+Objek produk publik memuat `id_produk`, `sku`, `nama_produk`, `merek`, `nama_kategori`, `jenis_kelamin_sasaran`, `harga_jual`, dan `rentang_usia` di samping field stok. Setiap elemen `stok_per_toko` memuat field lokasi yang sama dengan daftar toko, ditambah `stok_tersedia` di toko itu.
+
+---
+
 ## 2. Member (No. 8) — peran: `karyawan`, `owner`
 
 Objek **Member**:
@@ -100,14 +113,14 @@ Objek **Member**:
 
 ### `GET /api/internal/member/cari?kata_kunci=081200000001`
 
-Cari satu member berdasarkan **nomor member** (`M-0001`) atau **nomor telepon** (`0812...`). Dipakai di kasir.
+Cari satu member berdasarkan **nomor member** (`M-0001`) atau **nomor telepon** (`0812...`). Panjang `kata_kunci` harus 1–30 karakter.
 
 - 200: objek Member
 - 404: `"Member tidak ditemukan"`
 
 ### `GET /api/internal/member?batas=50&offset=0`
 
-Daftar member untuk halaman member, urut terbaru. 200: `{ "data": [Member, ...], "total": 5 }`.
+Daftar member untuk halaman member, urut terbaru. `batas` opsional (1–100, default 50) dan `offset` opsional (minimal 0, default 0). Respons 200 berbentuk `{ "data": [Member, ...], "total": 5 }`.
 
 ### `POST /api/internal/member`
 
@@ -120,7 +133,7 @@ Daftar member untuk halaman member, urut terbaru. 200: `{ "data": [Member, ...],
 
 - 201: objek Member
 - 409: `"Nomor telepon sudah terdaftar"`
-- 422: nama kosong, atau telepon bukan angka diawali `08`
+- 422: nama kosong, tanggal lahir di masa depan, atau nomor telepon setelah normalisasi tidak terdiri dari 10–13 digit yang diawali `08`
 
 ---
 
@@ -144,7 +157,7 @@ Objek **Produk**:
 }
 ```
 
-`jenis_kelamin_sasaran`: `"Semua"`, `"Laki-laki"`, atau `"Perempuan"`. `status_produk`: `"Dijual"` atau `"Tidak Dijual"`.
+`jenis_kelamin_sasaran` menerima `"Semua"`, `"Laki-laki"`, atau `"Perempuan"` dan default-nya `"Semua"` saat membuat produk. `status_produk` bernilai `"Dijual"` atau `"Tidak Dijual"`.
 
 ### `GET /api/internal/produk?status=Dijual&cari=gundam`
 
@@ -167,7 +180,7 @@ Kedua parameter opsional. `cari` mencocokkan SKU, nama, atau merek. 200: `[Produ
 
 - 201: objek Produk (status awal `"Dijual"`)
 - 409: `"SKU sudah dipakai produk lain"`
-- 422: field wajib kosong, harga negatif, atau `id_rentang_usia` tidak ada
+- 422: field wajib kosong, SKU setelah normalisasi tidak terdiri dari 2–4 huruf kapital, tanda hubung, dan 3 digit, harga negatif atau lebih dari dua angka desimal, atau `id_rentang_usia` tidak ditemukan
 
 ### `PATCH /api/internal/produk/{id_produk}`
 
@@ -179,14 +192,17 @@ Kirim hanya field yang berubah. **SKU tidak bisa diubah** karena terikat dengan 
 
 - 200: objek Produk
 - 404: produk tidak ada
+- 422: SKU atau field lain di luar schema dikirim, atau nilai perubahan tidak valid (termasuk rentang usia tidak ditemukan)
 
 Menonaktifkan produk = `PATCH` dengan `"status_produk": "Tidak Dijual"`. Produk tidak lagi muncul di katalog, tetapi riwayat transaksinya tetap utuh.
 
 ### `DELETE /api/internal/produk/{id_produk}` — hanya `owner`
 
-Menghapus permanen produk yang **belum pernah punya stok maupun transaksi** (misalnya salah input).
+Menghapus permanen produk yang tidak memiliki baris persediaan. Riwayat transaksi merujuk ke produk melalui persediaan.
 
 - 204: terhapus
+- 403: peran selain owner
+- 404: produk tidak ditemukan
 - 409: `"Produk sudah punya stok atau transaksi; nonaktifkan saja"`
 
 Objek **Persediaan**:
@@ -232,11 +248,11 @@ Menambah produk ke rak di lokasi tertentu.
 }
 ```
 
-`id_lokasi` hanya dibaca untuk owner; untuk staff diisi dari token. `diperbarui_oleh` diisi server dari pengguna yang login.
+Owner wajib mengirim `id_lokasi` yang ada di database. Untuk staff, server selalu memakai lokasi penempatan akun yang diautentikasi. `diperbarui_oleh` diisi server dari pengguna yang login.
 
 - 201: objek Persediaan
 - 409: `"Produk ini sudah ada di rak tersebut"`
-- 422: angka negatif, atau `stok_disisihkan` > `stok_total`
+- 422: lokasi wajib untuk owner tetapi kosong, lokasi atau produk tidak ditemukan, angka negatif, atau `stok_disisihkan` > `stok_total`
 
 ### `PATCH /api/internal/persediaan/{id_persediaan}`
 
@@ -246,15 +262,20 @@ Menambah produk ke rak di lokasi tertentu.
 
 - 200: objek Persediaan
 - 403: persediaan di lokasi lain (untuk staff)
-- 422: `stok_disisihkan` > `stok_total`, atau angka negatif
+- 404: persediaan tidak ditemukan
+- 422: angka negatif, field di luar ketiga field stok, atau `stok_disisihkan` > `stok_total` setelah nilai baru digabung dengan nilai yang tersimpan
 
 ---
 
 ## 4. Laporan owner (No. 13) — peran: `owner`
 
-Semua laporan hanya menghitung transaksi `status_transaksi = 'selesai'` yang tidak dihapus. Parameter `dari` dan `sampai` (format `YYYY-MM-DD`) opsional; keduanya inklusif. Parameter `id_lokasi` opsional untuk memilih satu toko.
+Kelima endpoint aktif dan mengembalikan daftar. Hasil kosong berupa `[]`.
 
-### 4.1 `GET /api/internal/laporan/produk-terlaris?dari=&sampai=&batas=5`
+Laporan transaksi menghitung transaksi `selesai` dengan `deleted_at IS NULL`. Parameter opsional `dari` dan `sampai` mengikuti `tanggal_pembayaran` dengan format `YYYY-MM-DD`. Server memakai interval mulai pukul 00.00 pada tanggal awal sampai sebelum pukul 00.00 hari sesudah tanggal akhir. Jika `dari` melewati `sampai`, responsnya 422. Hilangkan parameter untuk membiarkan batasnya terbuka. Semua laporan menerima `id_lokasi` opsional.
+
+### 4.1 `GET /api/internal/laporan/produk-terlaris?batas=5&id_lokasi=1`
+
+`batas` bernilai 1–50 dengan default 5. Urutan berdasarkan `jumlah_terjual` terbesar lalu SKU. `penjualan_kotor` menjumlahkan `jumlah × harga_satuan`.
 
 ```json
 [
@@ -262,9 +283,9 @@ Semua laporan hanya menghitung transaksi `status_transaksi = 'selesai'` yang tid
 ]
 ```
 
-### 4.2 `GET /api/internal/laporan/penjualan?per=hari&dari=&sampai=`
+### 4.2 `GET /api/internal/laporan/penjualan?per=hari&dari=2026-11-01&sampai=2026-11-30`
 
-`per`: `hari` atau `bulan`. Tanggal mengikuti `tanggal_pembayaran`.
+`per` menerima `hari` (default) atau `bulan`. Format periode masing-masing `YYYY-MM-DD` dan `YYYY-MM`, diurutkan dari periode paling awal. Setiap nota dihitung sekali.
 
 ```json
 [
@@ -274,7 +295,7 @@ Semua laporan hanya menghitung transaksi `status_transaksi = 'selesai'` yang tid
 
 `penjualan_bersih` = jumlah `jumlah_pembayaran` (setelah semua potongan).
 
-### 4.3 `GET /api/internal/laporan/kategori?dari=&sampai=`
+### 4.3 `GET /api/internal/laporan/kategori`
 
 ```json
 [
@@ -282,13 +303,13 @@ Semua laporan hanya menghitung transaksi `status_transaksi = 'selesai'` yang tid
 ]
 ```
 
-Urut dari `penjualan_kotor` terbesar. `penjualan_kotor` = Σ `jumlah × harga_satuan`.
+Semua kategori yang cocok dikembalikan, urut dari `penjualan_kotor` terbesar lalu nama kategori. `penjualan_kotor` = Σ `jumlah × harga_satuan`.
 
-### 4.4 `GET /api/internal/laporan/stok-menipis?id_lokasi=`
+### 4.4 `GET /api/internal/laporan/stok-menipis?id_lokasi=2`
 
-Isinya sama dengan objek Persediaan yang `menipis = true`, urut dari selisih terkecil.
+Daftar objek Persediaan dengan `menipis = true`, urut dari selisih `stok_tersedia - batas_stok_minimum` terkecil, lalu lokasi, rak, dan ID persediaan. Laporan ini membaca stok saat ini.
 
-### 4.5 `GET /api/internal/laporan/pegawai?dari=&sampai=`
+### 4.5 `GET /api/internal/laporan/pegawai`
 
 ```json
 [
@@ -296,21 +317,21 @@ Isinya sama dengan objek Persediaan yang `menipis = true`, urut dari selisih ter
 ]
 ```
 
-Pegawai = pembuat nota (`created_by`).
-
-Halaman owner menampilkan kelima laporan ini. Kalau desain halaman owner saat ini memakai laporan yang berbeda, sesuaikan salah satunya lalu kabari di grup.
+Pegawai adalah pembuat nota (`created_by`). Setiap nota dihitung sekali. Urutan berdasarkan `penjualan_bersih` terbesar, lalu nama dan ID pegawai.
 
 ---
 
-## 5. Kasir (No. 11) — peran: `karyawan`, `owner` (DRAF)
+## 5. Kasir (No. 11)
 
-Bagian ini mengikuti halaman Notion **Aturan Bisnis Kasir** dan baru final setelah aturan itu disetujui tim. Lokasi nota selalu lokasi karyawan yang login.
+Endpoint kasir aktif dan mengikuti [Aturan Bisnis Kasir](ATURAN_BISNIS_KASIR.md).
 
 ### Data pendukung
 
+Data pendukung tersedia untuk karyawan dan owner. Karyawan memakai toko penempatannya dan nilai `id_lokasi` dari request diabaikan. Owner wajib menyertakan `id_lokasi` toko aktif pada pencarian produk, dengan respons 422 bila lokasi kosong atau tidak sesuai.
+
 | Endpoint | Isi |
 |---|---|
-| `GET /api/internal/kasir/produk?cari=gundam` | Produk berstatus Dijual dengan stok tersedia > 0 di lokasi karyawan, beserta `id_persediaan`, `kode_rak`, `stok_tersedia`, `harga_jual`, `rentang_usia` |
+| `GET /api/internal/kasir/produk?cari=gundam&id_lokasi=1` | Produk `Dijual` yang stok tersedianya positif di toko tersebut. Hasil memuat `id_persediaan`, `kode_rak`, `stok_tersedia`, `sku`, `nama_produk`, `harga_jual`, dan `rentang_usia`. Parameter opsional `cari` mencocokkan SKU, nama, atau merek. |
 | `GET /api/internal/promo` | `[{ "id_promo", "nama_promo", "jenis_diskon", "nilai_diskon" }]` |
 | `GET /api/internal/metode-pembayaran` | `[{ "id_metode_pembayaran", "nama_metode" }]` |
 
@@ -354,19 +375,21 @@ Objek **Nota** (dikembalikan oleh semua endpoint di bawah):
 }
 ```
 
-`pelanggan` berisi objek Member atau `null` (nonmember). `pembayaran` terisi setelah nota selesai: `{ "id_metode_pembayaran", "nama_metode", "tanggal_pembayaran", "jumlah_pembayaran", "referensi_pembayaran" }`. Seluruh angka di `ringkasan` dihitung server; frontend hanya menampilkan.
+`pelanggan` berisi objek Member atau `null` (nonmember). `pembayaran` terisi setelah nota selesai dengan field `id_metode_pembayaran`, `nama_metode`, `tanggal_pembayaran`, `jumlah_pembayaran`, dan `referensi_pembayaran`. Angka di `ringkasan` dihitung server. Pada nota selesai, `total_bayar`, `potongan_poin`, dan `perkiraan_poin_diperoleh` mengikuti nilai final yang disimpan.
 
 ### Alur endpoint
+
+Karyawan dapat membuat dan mengubah nota pada toko aktif penempatannya. Karyawan hanya dapat membuka nota dari lokasi sendiri. Owner dapat membaca nota melalui GET dari semua lokasi. Perubahan oleh owner mendapat 403 dengan pesan `Owner hanya dapat melihat nota`. Endpoint nota mengembalikan objek Nota, termasuk DELETE pada baris atau promo.
 
 | Endpoint | Request | Kegunaan |
 |---|---|---|
 | `POST /api/internal/transaksi` | `{ "id_pelanggan": null }` | Buat nota draft. 201 |
 | `GET /api/internal/transaksi/{id}` | – | Lihat nota |
 | `PATCH /api/internal/transaksi/{id}` | `{ "id_pelanggan": 1 }` | Pasang/lepas member (`null` = nonmember) |
-| `POST /api/internal/transaksi/{id}/baris` | `{ "id_persediaan": 2, "jumlah": 1, "usia_pengguna": 14, "potongan_per_produk": "0.00" }` | Tambah barang. 201 |
+| `POST /api/internal/transaksi/{id}/baris` | `{ "id_persediaan": 2, "jumlah": 1, "usia_pengguna": 14, "potongan_per_produk": "0.00" }` | Tambah barang atau gabungkan baris identik. 201 |
 | `PATCH /api/internal/transaksi/{id}/baris/{no_baris}` | `{ "jumlah": 2 }` | Ubah jumlah/potongan |
 | `DELETE /api/internal/transaksi/{id}/baris/{no_baris}` | – | Hapus barang |
-| `PUT /api/internal/transaksi/{id}/promo/{id_promo}` | – | Pasang promo |
+| `PUT /api/internal/transaksi/{id}/promo/{id_promo}` | – | Pasang promo. Pengulangan tetap menghasilkan satu pemakaian promo. |
 | `DELETE /api/internal/transaksi/{id}/promo/{id_promo}` | – | Lepas promo |
 | `POST /api/internal/transaksi/{id}/selesaikan` | lihat di bawah | Bayar dan selesaikan |
 | `POST /api/internal/transaksi/{id}/batalkan` | – | Batalkan draft |
@@ -384,8 +407,9 @@ Request `selesaikan`:
 ```
 
 - `uang_diterima` wajib untuk Tunai (kembalian = `uang_diterima - total_bayar`, hanya ditampilkan, tidak disimpan). Untuk metode lain, `referensi_pembayaran` wajib.
+- Jika `gunakan_poin` false, `poin_digunakan` wajib nol.
 - 200: objek Nota dengan `status_transaksi: "selesai"`.
 - 409: `"Stok tidak cukup untuk GP-078"`, `"Nota sudah selesai"`, `"Nota belum berisi barang"`.
 - 422: poin melebihi saldo atau batas, uang kurang dari total, referensi kosong untuk non-tunai.
 
-Error umum untuk semua endpoint kasir: 404 nota tidak ada, 403 nota milik lokasi lain, 409 nota sudah tidak berstatus draft (untuk perubahan apa pun), 422 usia pengguna di luar rentang produk.
+Error umum kasir mencakup 404 untuk nota, baris, atau promo yang tidak ditemukan, 403 untuk akses nota di lokasi lain, 409 untuk perubahan pada nota yang sudah tidak berstatus draft, dan 422 untuk usia di luar rentang produk, barang dari lokasi lain, atau masukan lain yang tidak valid.

@@ -28,7 +28,7 @@ SUMBER KONTEKS
 
 Baca terlebih dahulu:
 1. AGENTS.md.
-2. kidz_station_final_notion.sql.
+2. kidz_station.sql.
 3. README dan konfigurasi yang sudah tersedia.
 
 Gunakan SQL terbaru sebagai acuan struktur database.

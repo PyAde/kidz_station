@@ -64,6 +64,6 @@ SQL terbaru mendefinisikan 11 tabel dan menargetkan `kidz_station`. Nama terbaru
 
 ## Tahap pembuatan tabel belum dilakukan
 
-`kidz_station_final_notion.sql` memuat `CREATE DATABASE`, `USE`, dan `CREATE TABLE`. Menjalankannya akan mengubah struktur server. File itu bukan migrasi tabel lama; `CREATE TABLE` tidak otomatis menambah atau mengganti kolom yang sudah ada.
+`kidz_station.sql` memuat `CREATE DATABASE`, `USE`, dan `CREATE TABLE`. Menjalankannya akan mengubah struktur server. File itu bukan migrasi tabel lama; `CREATE TABLE` tidak otomatis menambah atau mengganti kolom yang sudah ada.
 
 Setelah metadata diketahui, pelajaran terpisah akan menentukan schema target dan memandu pengguna menjalankan DDL yang disepakati. Setup ini tidak menjalankan DDL, `metadata.create_all()`, seed, `ALTER`, `DROP`, atau perubahan data.

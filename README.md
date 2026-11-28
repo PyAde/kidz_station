@@ -8,17 +8,193 @@ Proyek akhir mata kuliah Basis Data: sistem informasi toko mainan **Kidz Station
 
 | Bagian | Teknologi |
 | --- | --- |
-| Database | MySQL lokal, nama database `kidz_station`, engine InnoDB |
-| Backend | Python, SQLAlchemy 2 (sinkron), PyMySQL, Pydantic Settings |
+| Database | MariaDB lokal yang kompatibel dengan MySQL, database `kidz_station`, engine InnoDB |
+| Backend | Python, FastAPI, SQLAlchemy 2 (sinkron), PyMySQL, Pydantic Settings |
 | Frontend | React (JavaScript) + Vite |
+
+---
+
+## Menjalankan proyek secara lokal
+
+### 1. Prasyarat
+
+- Python **3.14** dengan modul `venv`. Lingkungan backend yang diperiksa dibuat dengan Python 3.14.9.
+- Node.js **22.12.0 atau lebih baru** dan npm **10 atau lebih baru**, sesuai `frontend/package.json`. Jika memakai nvm, jalankan `nvm install` dan `nvm use` dari `frontend/` untuk memakai versi **26.13.0** yang tercatat di `frontend/.nvmrc`.
+- MariaDB Server dan klien `mariadb`. Jalankan server lokal sebelum mengimpor skema. Versi yang tercatat pada database pengembangan proyek adalah MariaDB 13.0.2.
+
+Jalankan perintah berikut dari root hasil clone, kecuali jika langkahnya menyebutkan folder lain. Contoh perintah memakai Bash.
+
+### 2. Buat database dan muat data contoh
+
+Gunakan [`kidz_station.sql`](kidz_station.sql) di root untuk membuat database `kidz_station` dan 11 tabel. Skema sudah memuat revisi telepon member. Jalankan sekali pada instalasi yang belum memiliki tabel tersebut dengan akun MariaDB yang memiliki izin membuat skema. Contoh query laporan owner tersedia di [folder database](database/README.md).
+
+```bash
+mariadb -u root -p < kidz_station.sql
+```
+
+Jika akun administrator lokal menggunakan autentikasi socket, gunakan `sudo mariadb < kidz_station.sql`.
+
+Setelah skema dibuat, impor data contoh tim ke `kidz_station`. Berkas `kidz_station_data_dummy.sql` disebut dalam riwayat proyek dan perlu diperoleh dari tim. Ganti jalur pada contoh berikut dengan lokasi berkas yang diterima.
+
+```bash
+mariadb -u root -p kidz_station < /path/ke/kidz_station_data_dummy.sql
+```
+
+Database yang baru dibuat tanpa data contoh menghasilkan katalog kosong dan belum memiliki akun uji. Siapkan juga akun **MariaDB** untuk backend dengan akses baca dan tulis ke database `kidz_station`.
+
+### 3. Siapkan backend dan jalankan FastAPI
+
+Dari root repo, buat lingkungan virtual dan salin template konfigurasi.
+
+```bash
+python3.14 -m venv backend/.venv
+source backend/.venv/bin/activate
+python -m pip install -r backend/requirements.txt
+cp backend/.env.example backend/.env
+```
+
+Isi `DB_HOST` (umumnya `127.0.0.1`), `DB_PORT` (umumnya `3306`), `DB_USER`, `DB_PASSWORD`, dan `DB_NAME=kidz_station` di `backend/.env`. Untuk MariaDB lokal tanpa TLS, gunakan `DB_TLS=false`. `DB_USER` dan `DB_PASSWORD` adalah kredensial server MariaDB.
+
+Buat nilai acak untuk `SECRET_KEY` di terminal lokal, lalu salin hasilnya ke `backend/.env`. Kunci ini dipakai untuk menandatangani token login dan harus memiliki minimal 32 karakter. Simpan `backend/.env` secara lokal.
+
+```bash
+python -c 'import secrets; print(secrets.token_hex(32))'
+```
+
+Dari **root repo**, dengan venv aktif, jalankan:
+
+```bash
+python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
+
+`--app-dir backend` membuat paket `app` dapat diimpor dari root. Jika terminal sudah berada di `backend/`, perintah yang dipakai selama pengembangan adalah `python -m uvicorn app.main:app --reload`. Aplikasi menemukan `backend/.env` dari lokasi berkas konfigurasi pada kedua cara tersebut.
+
+Buka [Swagger UI](http://127.0.0.1:8000/docs) untuk mencoba API atau [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) untuk melihat endpoint yang terdaftar.
+
+### 4. Beri password pada akun uji
+
+Setelah mengimpor data contoh, buka terminal dari **root repo** dan jalankan:
+
+```bash
+cd backend
+source .venv/bin/activate
+python -m app.scripts.atur_password fajar.owner --simpan
+```
+
+Ganti `fajar.owner` dengan nama login akun dummy lain sesuai kebutuhan. Masukkan password minimal delapan karakter dan konfirmasinya pada prompt tersembunyi. `--simpan` menyimpan hash. Jika opsi tersebut dihilangkan, skrip menguji pengaturan lalu melakukan rollback. Skrip memerlukan akun yang sudah ada di tabel `pengguna_internal`.
+
+### 5. Jalankan frontend
+
+Biarkan backend berjalan. Buka terminal lain dari **root repo**.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Buka [website Kidz Station](http://127.0.0.1:5173/) atau [login internal](http://127.0.0.1:5173/#/internal/login). Saat pengembangan, Vite meneruskan request `/api` ke `http://127.0.0.1:8000`.
+
+### 6. Jalankan skrip cek
+
+Jalankan perintah di bawah dari **`backend/`** dengan `source .venv/bin/activate`. Pemeriksaan yang membaca MariaDB memakai konfigurasi database dari langkah 3. Untuk skrip DAO, schema, service, dan API yang memeriksa hasil tertentu, siapkan data contoh tim.
+
+**Core** · tanpa prompt password. `check_database` memeriksa koneksi dan jumlah tabel. `check_keamanan` dan `check_token` tidak membuka koneksi database, tetapi `check_token` memerlukan konfigurasi `SECRET_KEY`.
+
+```bash
+python -m app.checks.core.check_database
+python -m app.checks.core.check_keamanan
+python -m app.checks.core.check_token
+```
+
+**Model ORM** · hanya membaca database dan tidak meminta password akun aplikasi.
+
+```bash
+python -m app.checks.models.check_models
+python -m app.checks.models.check_rentang_usia
+python -m app.checks.models.check_metode_pembayaran
+python -m app.checks.models.check_produk
+python -m app.checks.models.check_promo
+python -m app.checks.models.check_pelanggan
+python -m app.checks.models.check_pengguna_internal
+python -m app.checks.models.check_transaksi
+python -m app.checks.models.check_detail_transaksi
+python -m app.checks.models.check_transaksi_promo
+```
+
+**DAO** · mode bawaan hanya membaca; tanpa prompt password.
+
+```bash
+python -m app.checks.dao.check_lokasi_dao
+python -m app.checks.dao.check_laporan
+python -m app.checks.dao.check_metode_promo_dao
+python -m app.checks.dao.check_pelanggan_dao
+python -m app.checks.dao.check_pengguna_internal_dao
+python -m app.checks.dao.check_persediaan_dao
+python -m app.checks.dao.check_produk_dao
+python -m app.checks.dao.check_produk_persediaan_staff
+python -m app.checks.dao.check_rentang_usia_dao
+python -m app.checks.dao.check_transaksi_dao
+```
+
+**Schema** · tanpa prompt password.
+
+```bash
+python -m app.checks.schemas.check_schema_katalog
+python -m app.checks.schemas.check_schema_member
+```
+
+**Service** · tanpa prompt password. `check_auth` secara bawaan hanya membaca. `check_member`, `check_staff_service`, dan `check_kasir_service` menguji perubahan lalu melakukan rollback.
+
+```bash
+python -m app.checks.services.check_auth
+python -m app.checks.services.check_kasir_service
+python -m app.checks.services.check_member
+python -m app.checks.services.check_staff_service
+```
+
+Untuk menguji penulisan DAO member, tambahkan `--uji-tambah` pada `check_pelanggan_dao`. Untuk menguji login dengan hash sementara, tambahkan `--uji-login` pada `check_auth`. Keduanya melakukan rollback. Pada MariaDB, percobaan INSERT yang di-rollback masih dapat memajukan `AUTO_INCREMENT`.
+
+**API** · memakai FastAPI TestClient, jadi Uvicorn tidak perlu berjalan. Keempat skrip memerlukan `SECRET_KEY` dan meminta password akun uji secara tersembunyi. Cek laporan hanya membaca. Cek member, staff, dan kasir melakukan rollback atas perubahan.
+
+```bash
+python -m app.checks.api.check_api_kasir
+python -m app.checks.api.check_api_laporan
+python -m app.checks.api.check_api_member
+python -m app.checks.api.check_api_staff
+```
+
+Siapkan akun sesuai cek yang dijalankan.
+
+| Cek API | Akun dummy |
+| --- | --- |
+| Member | `hadi.tk01`, `gita.tk01` |
+| Staff | `hadi.tk01`, `gita.tk01`, `fajar.owner`, `joko.gd01` |
+| Laporan | `hadi.tk01`, `gita.tk01`, `fajar.owner` |
+| Kasir | `hadi.tk01`, `gita.tk01`, `fajar.owner`, `indah.tk02` |
+
+### 7. Endpoint yang terdaftar
+
+| Fitur | Endpoint | Akses |
+| --- | --- | --- |
+| Katalog | `GET /api/publik/produk`, `GET /api/publik/produk/{id_produk}`, `GET /api/publik/lokasi`, `GET /api/publik/rentang-usia` | Publik |
+| Auth | `POST /api/auth/login`, `GET /api/auth/saya` | Token diperlukan untuk `/saya` |
+| Member | `GET /api/internal/member`, `GET /api/internal/member/cari`, `POST /api/internal/member` | Karyawan dan owner |
+| Produk | `GET/POST /api/internal/produk`, `PATCH/DELETE /api/internal/produk/{id_produk}` | Staff dan owner, dengan DELETE khusus owner |
+| Persediaan | `GET/POST /api/internal/persediaan`, `PATCH /api/internal/persediaan/{id_persediaan}` | Staff pada lokasi penempatannya, owner di semua lokasi |
+| Laporan | `GET /api/internal/laporan/` dengan akhiran `produk-terlaris`, `penjualan`, `kategori`, `stok-menipis`, atau `pegawai` | Owner |
+| Data kasir | `GET /api/internal/kasir/produk`, `GET /api/internal/promo`, `GET /api/internal/metode-pembayaran` | Karyawan dan owner. Owner memilih lokasi untuk produk. |
+| Nota kasir | `POST /api/internal/transaksi`, `GET/PATCH /api/internal/transaksi/{id}`, serta aksi baris, promo, finalisasi, dan pembatalan | Karyawan di lokasi penempatannya. Owner boleh membaca semua nota. |
+
+Lihat bentuk request, respons, dan status implementasi di [Kontrak API](docs/KONTRAK_API.md).
 
 ---
 
 ## Struktur database
 
-Sumber acuan: [`kidz_station_final_notion.sql`](kidz_station_final_notion.sql) (revisi 15 November 2026).
+Sumber acuan adalah [`kidz_station.sql`](kidz_station.sql), revisi 22 November 2026.
 
-Revisi 22 November 2026 menjadikan `pelanggan.no_telepon` wajib (NOT NULL) dan unik (`uq_pelanggan_telepon`), supaya kasir dapat mencari member lewat nomor telepon. Revisi ini **sudah diterapkan di database lokal**, tetapi **belum dimasukkan ke file SQL acuan di repo**. File tersebut masih menulis `no_telepon VARCHAR(20) DEFAULT NULL` tanpa UNIQUE telepon. Tabel di README ini mengikuti struktur database lokal setelah revisi.
+Revisi ini menjadikan `pelanggan.no_telepon` wajib (NOT NULL) dan unik (`uq_pelanggan_telepon`) supaya kasir dapat mencari member lewat nomor telepon.
 
 | Ringkasan | Jumlah |
 | --- | --- |
@@ -26,7 +202,7 @@ Revisi 22 November 2026 menjadikan `pelanggan.no_telepon` wajib (NOT NULL) dan u
 | Kolom | 87 |
 | Foreign key | 15 |
 | CHECK constraint | 34 |
-| UNIQUE (di luar PK) | 9 (8 di file SQL acuan + `uq_pelanggan_telepon`) |
+| UNIQUE (di luar PK) | 9 |
 
 ### Daftar tabel
 
@@ -126,7 +302,7 @@ Data member toko. Pelanggan tidak memiliki akun login di website. Pembeli nonmem
 | `status_member` | VARCHAR(15) | Tidak | `'aktif'` | `'aktif'` atau `'nonaktif'` |
 | `saldo_poin` | INT | Tidak | `0` | `>= 0` |
 
-- Format `no_telepon` dijaga di aplikasi, bukan lewat CHECK database. Fungsi `normalisasi_telepon` di `backend/app/core/telepon.py` merapikan masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` menjadi `081234567890`. Fungsi ini disiapkan untuk dipakai sebelum nomor disimpan atau dicari. Karena belum ada endpoint, saat ini fungsi tersebut baru dipakai oleh `check_pelanggan` untuk memeriksa data yang sudah ada.
+- Format `no_telepon` dijaga di aplikasi. Service member memakai `normalisasi_telepon` di `backend/app/core/telepon.py` sebelum menyimpan atau mencari nomor. Masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` dirapikan menjadi `081234567890`.
 
 ### 5. `pengguna_internal`
 
@@ -281,32 +457,7 @@ WHERE TABLE_SCHEMA = 'kidz_station'
 SHOW CREATE TABLE rentang_usia;
 ```
 
-Pemeriksaan dari backend dijalankan dari folder `backend` dengan virtual environment `.venv` aktif. Dependency seperti SQLAlchemy hanya terpasang di `.venv`. Jika skrip dijalankan dengan Python sistem, hasilnya `ModuleNotFoundError: No module named 'sqlalchemy'`.
-
-```bash
-cd backend
-source .venv/bin/activate.fish   # fish
-# source .venv/bin/activate      # bash/zsh
-which python                     # harus mengarah ke backend/.venv/bin/python
-```
-
-Skrip pengecekan berada di `backend/app/checks/`, dikelompokkan menurut lapisan yang diuji: `core/`, `models/`, `dao/`, dan `schemas/`. Skrip baru juga diletakkan di sana, bukan di `app/core/`. Tanpa mengaktifkan venv, panggil interpreter-nya langsung, misalnya `.venv/bin/python -m app.checks.models.check_models`.
-
-```bash
-python -m app.checks.core.check_database             # koneksi dan jumlah tabel
-python -m app.checks.models.check_models             # struktur model ORM dibandingkan dengan database
-python -m app.checks.models.check_rentang_usia       # isi rentang_usia lewat ORM
-python -m app.checks.models.check_metode_pembayaran  # isi metode_pembayaran lewat ORM
-python -m app.checks.models.check_produk             # produk beserta rentang usianya
-python -m app.checks.models.check_promo              # isi promo lewat ORM
-python -m app.checks.models.check_pelanggan          # format nomor telepon member
-python -m app.checks.models.check_pengguna_internal  # akun internal dan lokasinya, tanpa password_hash
-python -m app.checks.models.check_transaksi          # nota, member, poin, pembayaran, audit, dan peringatan aturan bisnis
-python -m app.checks.models.check_detail_transaksi   # baris barang per nota dan subtotal sebelum promo/poin
-python -m app.checks.models.check_transaksi_promo    # promo per nota, total potongan, dan sisa subtotal
-```
-
-Semua skrip di atas hanya membaca data.
+Untuk memeriksa koneksi dan membandingkan tabel dengan model ORM, gunakan `check_database` dan `check_models` pada bagian [skrip cek](#6-jalankan-skrip-cek).
 
 ### Model ORM
 
@@ -326,15 +477,9 @@ Kesebelas tabel sudah memiliki model di `backend/app/models/`. Per 23 November 2
 | `DetailTransaksi` | `detail_transaksi` | PK gabungan `(id_transaksi, no_baris)`; `transaksi`, `persediaan` |
 | `TransaksiPromo` | `transaksi_promo` | Association object dengan `nominal_potongan`; `transaksi`, `promo` |
 
-Model ORM hanya memetakan tabel yang sudah ada. Model tidak dipakai untuk membuat atau mengubah tabel, dan `create_all()` tidak dijalankan. Schema API, endpoint, autentikasi, dan alur finalisasi transaksi belum dibuat.
+Model ORM memetakan tabel yang sudah dibuat melalui skrip SQL. Aplikasi memuat router yang tercantum pada [daftar endpoint](#7-endpoint-yang-terdaftar).
 
-> `kidz_station_final_notion.sql` adalah skrip pembuatan struktur untuk database yang **belum** memiliki tabel. Jangan menjalankannya ulang pada database yang sudah berisi tabel dan data.
-
-### Skrip SQL pendukung
-
-Saat ini satu-satunya file SQL di repo adalah `kidz_station_final_notion.sql`. Skrip migrasi telepon member, data dummy, penghapusan dummy, dan kode `.dbml` belum disimpan di repo. Sebelum memakai skrip-skrip itu, tambahkan dulu ke repo dan periksa isinya.
-
-Data contoh di database lokal (misalnya akun internal) adalah data fiktif untuk latihan. `password_hash` pada data contoh hanya penanda, bukan hash sungguhan.
+> `kidz_station.sql` adalah skrip pembuatan struktur untuk database yang **belum** memiliki tabel. Jangan menjalankannya ulang pada database yang sudah berisi tabel dan data.
 
 ---
 
@@ -342,12 +487,12 @@ Data contoh di database lokal (misalnya akun internal) adalah data fiktif untuk 
 
 ```text
 kdz_station/
-├── backend/                        # Python: config, koneksi database, 11 model ORM, skrip cek
+├── backend/                        # FastAPI, akses database, model ORM, skrip cek
 ├── frontend/                       # React + Vite
-├── database/                       # Dokumentasi database
+├── database/                       # Dokumentasi dan SQL laporan owner
 ├── docs/                           # Aset Figma dan dokumentasi pendukung
 │   └── gambar/                     # ERD Chen, diagram logis, diagram fisik
-├── kidz_station_final_notion.sql   # SQL acuan 11 tabel
+├── kidz_station.sql                # SQL acuan 11 tabel
 └── AGENTS.md                       # Konteks proyek untuk asisten AI
 ```
 

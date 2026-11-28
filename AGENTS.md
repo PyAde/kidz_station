@@ -37,7 +37,7 @@ class Base(DeclarativeBase):
 
 Tidak perlu menambah kolom ID atau audit umum ke `Base`. Tabel proyek mempunyai nama kunci dan kebutuhan audit berbeda, termasuk primary key gabungan.
 
-Titik lanjut: bagian 18 nomor 10, yaitu schema (Pydantic) dan query/CRUD sesuai fitur yang diminta. Usulan fitur pertama adalah katalog publik yang hanya membaca data (produk berstatus `Dijual` beserta stok tersedia per toko aktif), karena tidak memerlukan login dan melewati semua lapisan: model, DAO, schema, API, lalu frontend. Sebelum menulis endpoint, periksa framework HTTP yang benar-benar terpasang di `requirements.in`/`requirements.txt` dan `app/main.py`; framework itu belum tercatat di dokumen ini. Fitur transaksi penjualan menunggu keputusan aturan poin, kombinasi promo, dan stok disisihkan (bagian 16).
+Backend FastAPI mendaftarkan katalog, auth, member, produk, persediaan, laporan owner, dan kasir. Session request memakai `get_db` di `app/models/session.py`. Aturan transaksi mengikuti [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md). Rute dan bentuk data ada di [Kontrak API](docs/KONTRAK_API.md). Cek laporan membandingkan hasil service dengan SQL mentah, sedangkan cek service kasir memverifikasi perubahan dan rollback di MariaDB. Panduan setup dan skrip uji ada di [README](README.md#menjalankan-proyek-secara-lokal).
 
 Riwayat layanan database:
 
@@ -62,7 +62,7 @@ Keputusan yang harus dipertahankan:
 - Frontend yang dituju menggunakan React dengan JavaScript (`.js`/`.jsx`) dan Vite. Periksa manifest serta implementasi aktual; jangan mengalihkannya ke TypeScript atau Next.js tanpa kebutuhan yang disepakati.
 - Backend menggunakan Python, SQLAlchemy 2 sinkron, PyMySQL, serta Pydantic dan Pydantic Settings. Cocokkan versi terpasang dan framework HTTP dengan manifest; jangan menganggap saran sebagai dependency yang sudah terpasang.
 - Database target adalah MySQL lokal, bernama `kidz_station`. Koneksi backend sudah berhasil. Server lokal pengguna saat ini adalah MariaDB `13.0.2` (Arch Linux), yang kompatibel dengan MySQL; perhatikan perbedaan kecil seperti pesan error dan tampilan tipe `int(11)`.
-- Skema acuan berisi 11 tabel dalam `kidz_station_final_notion.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Nama tabel pengguna operasional adalah `pengguna_internal`.
+- Skema acuan berisi 11 tabel dalam `kidz_station.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Nama tabel pengguna operasional adalah `pengguna_internal`.
 - Data member tetap diperlukan untuk transaksi di toko meskipun pelanggan tidak memiliki akun web.
 - Pertahankan identitas visual Kidz Station dan jadikan frame Figma yang disepakati sebagai referensi frontend.
 - Periksa kondisi repo sebelum bekerja. Jangan menganggap prototipe, saran, atau kode dalam percakapan sudah menjadi implementasi.
@@ -177,13 +177,13 @@ Gunakan satu alur login internal. Peran diambil dari akun yang terautentikasi, b
 - Staff dapat ditempatkan di toko atau gudang sesuai data dan kebijakan penempatan; izin persediaannya tetap terbatas.
 - Periksa peran dan lokasi pada setiap akses objek/list serta perubahan, termasuk ID yang dikirim langsung melalui API.
 - Identitas pembuat/pengubah diisi dari sesi atau token yang sudah diverifikasi, bukan dipercaya dari request body.
-- Jangan menganggap owner otomatis berhak melakukan semua perubahan. Hak membuat nota, membatalkan penjualan, mengelola akun, promo, dan produk perlu dicocokkan dengan kebijakan yang tersedia.
+- Owner boleh membaca nota lintas lokasi. Pembuatan, perubahan, finalisasi, dan pembatalan draft menjadi kewenangan karyawan pada toko penempatannya. Lihat [Kontrak API](docs/KONTRAK_API.md) untuk kewenangan produk, persediaan, dan laporan.
 - Gunakan mekanisme autentikasi dan pengelolaan sesi yang sudah benar di repo. Jangan mengganti semuanya dengan JWT atau library baru tanpa kebutuhan.
 - Tombol peran di prototipe adalah navigasi demo, bukan pengganti autentikasi.
 
 ## 7. Skema acuan dan penamaan
 
-File acuan terbaru yang telah ditinjau: `kidz_station_final_notion.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Revisi 22 November hanya mengubah `pelanggan.no_telepon` menjadi wajib dan unik (lihat bagian 7.1 dan 10). Nama database pada file tersebut adalah `kidz_station`. Jangan kembali memakai `kidz_station_revisi_11_tabel.sql` atau skema 8 tabel sebagai acuan utama tanpa memeriksa isinya.
+File acuan terbaru yang telah ditinjau: `kidz_station.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Revisi 22 November hanya mengubah `pelanggan.no_telepon` menjadi wajib dan unik (lihat bagian 7.1 dan 10). Nama database pada file tersebut adalah `kidz_station`. Jangan kembali memakai `kidz_station_revisi_11_tabel.sql` atau skema 8 tabel sebagai acuan utama tanpa memeriksa isinya.
 
 File revisi berisi 11 tabel, 87 kolom, 15 foreign key, 34 CHECK, dan 9 UNIQUE (di luar PK). Seluruh tabel memakai InnoDB; charset/collation mengikuti bawaan database. Ini skrip pembuatan struktur pada database yang belum memiliki tabel tersebut, bukan migrasi atau backup data. Jangan menjalankannya ulang pada database terisi. Jumlah 11 tabel saja belum membuktikan seluruh kolom dan constraint sudah sama.
 
@@ -274,7 +274,7 @@ Ketentuan implementasi:
 - Relasi “mencatat” pada ERD Chen dapat dipetakan ke `created_by`. Jangan menambah `id_pengguna` kedua di transaksi dengan arti yang sama. Jika benar-benar diperlukan kasir penanggung jawab yang berbeda dari pembuat data, tetapkan kebutuhan itu terlebih dahulu.
 - Jangan menduplikasi pembuat transaksi dengan kolom lain yang maknanya sama. Penanggung jawab kasir yang berbeda harus memiliki kebutuhan bisnis tersendiri.
 - Validasi `no_baris > 0`, `jumlah > 0`, harga/biaya tidak negatif, dan potongan per produk tidak melebihi harga satuan.
-- `usia_pengguna` masih wajib pada SQL acuan. Jangan menggantinya dengan umur pemilik akun/member atau angka acak. Sumber dan kebutuhan pengisiannya perlu dicocokkan dengan formulir.
+- `usia_pengguna` masih wajib pada SQL acuan. Jangan menggantinya dengan umur pemilik akun/member atau angka acak. Masukan kasir harus sesuai dengan rentang usia produk.
 - Snapshot harga satuan, biaya per produk, dan potongan disimpan pada detail. Perubahan harga master tidak boleh menulis ulang nilai transaksi selesai.
 - Transaksi selesai memerlukan setidaknya satu baris barang dan data pembayaran yang sesuai.
 - `dikonfirmasi_pada` boleh NULL pada draft; harus terisi saat selesai.
@@ -284,9 +284,9 @@ Ketentuan implementasi:
 - Tangani pembelian bersamaan dengan penguncian baris atau pembaruan bersyarat yang sesuai; stok dan saldo poin tidak boleh negatif.
 - Permintaan finalisasi ulang tidak boleh mengurangi stok atau menambahkan poin lagi.
 - Jangan memakai pola nomor nota “jumlah baris + 1” tanpa penanganan konflik konkurensi.
-- Jangan mengubah atau menghapus penjualan selesai melalui CRUD umum. Aturan pembatalan, retur, dan koreksi setelah selesai belum ditetapkan.
+- Jangan mengubah atau menghapus penjualan selesai melalui CRUD umum. Pembatalan hanya berlaku untuk draft. Retur dan koreksi setelah selesai berada di luar alur ini.
 
-Waktu stok disisihkan saat draft belum diputuskan. Jangan mengasumsikan draft selalu mengunci stok, memiliki masa kedaluwarsa, atau merupakan pesanan online.
+Draft memeriksa stok tersedia tanpa mengurangi atau menyisihkan stok. Pengurangan dilakukan saat finalisasi. Lihat [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md).
 
 CHECK SQL belum menjamin lokasi transaksi bertipe `Toko`, kesamaan lokasi persediaan dengan nota, keberadaan minimal satu detail, kecukupan pembayaran, atau kesesuaian total diskon dan saldo poin. Implementasikan aturan tersebut di service secara konsisten. Jangan mengklaim FK biasa sudah memaksa aturan lintas tabel atau menambah trigger tanpa kebutuhan yang dibahas.
 
@@ -339,7 +339,7 @@ Kolom audit hanya menyimpan perubahan terakhir, bukan seluruh sejarah. Jangan me
 - Simpan saldo sebelum/sesudah serta poin digunakan/diperoleh dan potongan sesuai aturan yang terverifikasi.
 - Nonmember tidak mendapatkan atau menggunakan saldo member. Gunakan status tidak berlaku dan angka yang konsisten.
 - Transaksi selesai tidak boleh masih berstatus penggunaan poin `belum_dipilih`.
-- Rumus poin, nilai tukar, pembulatan, batas penukaran, dan syarat member belum disepakati lengkap. Jangan mengarang nilai bisnis atau menganggap poin sama dengan rupiah.
+- Rumus poin, nilai tukar, pembulatan, batas penukaran, dan syarat member mengikuti [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md#member-dan-poin).
 
 ### Promo
 
@@ -347,7 +347,7 @@ Kolom audit hanya menyimpan perubahan terakhir, bukan seluruh sejarah. Jangan me
 - Banyak promo di satu transaksi direpresentasikan melalui `transaksi_promo`.
 - `nominal_potongan` menyimpan hasil aktual setiap promo di transaksi tersebut.
 - Jangan menghitung ulang potongan transaksi selesai dari definisi promo yang mungkin sudah berubah.
-- Aturan kombinasi, urutan, basis diskon, batas potongan dan interaksi dengan poin masih perlu dipastikan.
+- Basis diskon, urutan, dan batas promo mengikuti [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md#ringkasan-dan-promo).
 - Potongan per barang dan potongan transaksi tidak boleh dihitung dua kali. Jelaskan basis perhitungannya sebelum implementasi.
 
 ### Pembayaran
@@ -356,7 +356,7 @@ Kolom audit hanya menyimpan perubahan terakhir, bukan seluruh sejarah. Jangan me
 - Tanggal pembayaran, jumlah pembayaran, dan referensi disimpan di transaksi.
 - Pembayaran non-tunai di kasir tetap merupakan penjualan toko, bukan checkout online.
 - Pembayaran gabungan, payment gateway, refund, dan rekonsiliasi bank tidak otomatis masuk ruang lingkup.
-- Pastikan apakah `jumlah_pembayaran` berarti uang diterima atau nilai bersih dibayar sebelum membuat aturan uang pas/kembalian.
+- `jumlah_pembayaran` menyimpan total bayar setelah semua potongan.
 
 ## 11. Backend, ORM, dan API
 
@@ -592,25 +592,20 @@ Jika konteks akan berpindah model, tinggalkan catatan hasil yang sudah terverifi
 
 ## 16. Keputusan yang belum final
 
+Keputusan kasir tentang poin, promo gabungan, pembayaran, stok draft, usia pengguna, serta hak membuat dan membatalkan nota dicatat di [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md).
+
 Jangan mengisi kekosongan berikut seolah-olah sudah diputuskan:
 
 | Topik | Yang perlu dipastikan |
 | --- | --- |
 | Server lokal | Versi sudah dilaporkan: `13.0.2-MariaDB` (Arch Linux). Port dan konfigurasi lain tetap mengikuti `.env` lokal; jangan menyimpan rahasianya di dokumen ini. |
-| Kemajuan kode | Kesebelas model sudah ditulis dan COCOK (23 November 2026). Lokasi `get_db` (`app/models/session.py` atau `app/core/session.py`) dan isinya belum ditinjau. DAO baca untuk `lokasi`, `produk`, dan `rentang_usia` sudah dimulai di `app/dao/` (24 November 2026). Schema, service, dan endpoint belum dimulai. |
-| Poin | Rumus, nilai tukar, pembulatan, kelayakan member, dan batas pemakaian. |
-| Promo gabungan | Basis, urutan, kombinasi yang boleh, dan batas total potongan. |
-| Stok disisihkan | Alasan, siapa yang mengubah, dan hubungan dengan draft. |
-| Pembayaran | Arti jumlah pembayaran serta aturan uang diterima/kembalian. |
-| Izin tambahan | Pembatalan, CRUD produk/promo/member/akun, serta aksi owner selain melihat laporan. |
-| Koreksi transaksi | Pembatalan setelah selesai, retur, dan pengembalian stok/poin. |
+| Izin tambahan | Pengelolaan promo dan akun pengguna internal di luar cakupan endpoint yang tersedia. |
+| Koreksi transaksi | Retur dan pengembalian stok/poin setelah selesai. |
 | Audit lengkap | Apakah perlu seluruh histori atau cukup pelaku perubahan terakhir. |
 | Data visual | Sumber foto, koordinat peta, dan jam buka. |
-| `usia_pengguna` | Sumber pengisian dan apakah tetap wajib pada alur kasir. |
 | Waktu | Konvensi penyimpanan waktu dan konversi tampilan; jangan menafsirkan data lama secara diam-diam. |
 | Akses produksi | Target deployment dan cara backend mengakses database, jika pengguna kembali meminta website publik yang berjalan terus. |
 | Ketentuan akademik | Kesesuaian 11 tabel dengan batas jumlah tabel pada lembar tugas; persetujuan pengecualian belum terkonfirmasi. |
-| Framework HTTP | Framework API yang terpasang (misalnya FastAPI) belum diperiksa dari manifest dan `app/main.py`. |
 | Diagram logis | Gambar 3.1 Laporan I (dan `docs/gambar/diagram_logis.png`) masih menulis `batas_stok_rendah` dan belum menandai `pelanggan.no_telepon` sebagai UQ. File sumber diagram perlu diperbaiki lalu gambarnya diganti. |
 
 Cari jawaban di keputusan terbaru, kode, tes, atau dokumentasi proyek terlebih dahulu. Jika belum ada, ajukan pertanyaan yang spesifik hanya untuk fitur terkait. Jangan menahan pekerjaan independen.
@@ -625,7 +620,7 @@ Nama database `kidz_station`, kolom `batas_akhir_umur`, dan kolom `batas_stok_mi
 - [Laporan I — perancangan basis data](https://docs.google.com/document/d/1UfKu-___f-DUgFv_8upYmPTu3zaeyuwfB55fiYlerlE/edit).
 - [Laporan II — implementasi](https://docs.google.com/document/d/18XBrsM4GVx_4sIOpWpOaEndj5WR1e3piL7yGGP3Empo/edit), dibuat 23 November 2026 di Drive pengguna: cover, kata pengantar, dan kerangka Bab I–V dengan placeholder bertanda kurung siku. Kerangka disusun dari checklist Notion, bukan dari lembar tugas dosen. Placeholder bukan bukti hasil implementasi. Tautan template lama (`1wsGaATQ…`) tidak ditemukan saat diperiksa 23 November 2026.
 - [Checklist proyek di Notion](https://app.notion.com/p/Checklist-Proyek-Basis-Data-Kidz-Station-3fba4cadaf1d8154b2a4dfdaaee61de7). Bagian "Sintaks Sql" sudah disamakan dengan SQL acuan revisi 22 November 2026; daftar checklist lama di atasnya dapat berbeda.
-- SQL acuan: `kidz_station_final_notion.sql`, revisi 22 November 2026.
+- SQL acuan: `kidz_station.sql`, revisi 22 November 2026.
 - Diagram fisik untuk dbdiagram.io: `kidz_station_dbdiagram.dbml`, mengikuti SQL acuan revisi 22 November 2026 dan menjadi sumber Gambar 3.2 Laporan I.
 - Riwayat penjelasan: README rangkuman percakapan, jika disertakan di repo.
 
@@ -650,7 +645,7 @@ Gunakan urutan ini sebagai panduan, bukan perintah mengerjakan semua tahap dalam
 9. **Lanjutkan model bertahap.** Mulai dari `Produk` dan relasi rentang usia, kemudian master lain, pengguna, persediaan, transaksi, detail, dan penghubung promo. Tuntaskan dependensi dan registrasi model sebelum menguji relasi.
 10. **Tambahkan schema dan CRUD yang diminta.** Pisahkan validasi input, query, aturan bisnis, dan respons. Periksa constraint serta pengembalian error dengan data tes yang jelas.
 11. **Bangun autentikasi dan batas lokasi.** Terapkan peran serta identitas audit sebelum membuka operasi internal kepada pengguna. Tombol pilihan role pada frontend bukan sumber kewenangan.
-12. **Bangun finalisasi transaksi.** Setelah aturan bisnis terkait jelas, buat operasi atomik stok, poin, promo, dan pembayaran, lalu uji kegagalan, konkurensi, dan permintaan ulang.
+12. **Bangun finalisasi transaksi.** Ikuti [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md) untuk operasi atomik stok, poin, promo, dan pembayaran. Uji kegagalan, konkurensi, dan permintaan ulang.
 13. **Hubungkan frontend.** Ganti mock pada fitur yang dikerjakan dengan API nyata, termasuk loading, kosong, error, serta pembatasan data publik/internal.
 14. **Catat bukti implementasi.** Simpan perintah, hasil pengujian, screenshot, serta query penting yang benar-benar dijalankan untuk dokumentasi Laporan II.
 
@@ -734,7 +729,7 @@ Pembaruan 23 November 2026 (diverifikasi dengan `python -m app.checks.models.che
 - `DetailTransaksi` sudah ditulis di `app/models/detail_transaksi.py` (PK gabungan `id_transaksi, no_baris`, relasi `transaksi` ↔ `Transaksi.daftar_detail` dan `persediaan` ↔ `Persediaan.daftar_detail`) dan COCOK. Sepuluh tabel COCOK.
 - Skrip baca `python -m app.checks.models.check_detail_transaksi`: menampilkan baris detail beserta nota, status, produk, dan subtotal barang per nota sebelum promo dan poin.
 - `TransaksiPromo` sudah ditulis di `app/models/transaksi_promo.py` sebagai association object (PK gabungan `id_transaksi, id_promo`, atribut `nominal_potongan`), dengan relasi `transaksi` ↔ `Transaksi.daftar_promo` dan `promo` ↔ `Promo.daftar_transaksi`. Kesebelas tabel COCOK dan tidak ada tabel tanpa model.
-- Skrip baca `python -m app.checks.models.check_transaksi_promo`: menampilkan promo per nota dan ringkasan subtotal barang, total potongan promo, dan sisanya. Subtotal dihitung dengan query terpisah agar tidak tergandakan oleh join. Potongan tidak dihitung ulang dari definisi promo karena aturan basis/kombinasi promo belum disepakati; yang diperingatkan hanya total potongan yang melebihi subtotal atau nota berpromo tanpa detail.
+- Skrip baca `python -m app.checks.models.check_transaksi_promo`: menampilkan promo per nota dan ringkasan subtotal barang, total potongan promo, dan sisanya. Subtotal dihitung dengan query terpisah agar tidak tergandakan oleh join. Potongan tidak dihitung ulang dari definisi promo karena nota selesai memakai potongan aktual yang tersimpan; yang diperingatkan hanya total potongan yang melebihi subtotal atau nota berpromo tanpa detail.
 - Tahap pemetaan ORM 11 tabel selesai. Langkah berikutnya mengikuti bagian 18 nomor 10: schema dan CRUD sesuai fitur yang diminta (lihat titik lanjut di bagian 0).
 - Kebiasaan Git yang disepakati: sebelum `git commit`, periksa isi staging dengan `git diff --cached --name-only` agar `.env`, `.venv/`, atau file cadangan data tidak ikut, dan agar isi commit sesuai pesannya. Editor Git di laptop pengguna belum tentu `vi`; gunakan `git commit --no-edit` untuk menyelesaikan merge atau atur `core.editor`.
 - Branch `frontend` milik anggota kelompok sudah di-merge ke `main` (commit `8f3d0af`, 22 November 2026). Frontend memakai hash routing manual di `frontend/src/routes/AppRouter.jsx`: alamat diawali `#/`, misalnya `#/internal` untuk login internal dan `#/pratinjau/owner`, `#/pratinjau/karyawan`, `#/pratinjau/staff` untuk pratinjau tanpa login.
