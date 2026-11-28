@@ -1,4 +1,4 @@
-"""Query baca produk untuk katalog publik.
+"""Akses produk untuk katalog publik dan pengelolaan internal.
 
 Repository hanya mengambil data. Ia tidak melakukan commit dan tidak memutuskan
 respons HTTP; keputusan "produk tidak ditemukan -> 404" ada di lapisan API.
@@ -11,7 +11,7 @@ Aturan data publik yang dijaga di sini:
 
 from collections.abc import Sequence
 
-from sqlalchemy import Integer, Row, and_, cast, func, select
+from sqlalchemy import Integer, Row, and_, cast, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Lokasi, Persediaan, Produk
@@ -104,3 +104,51 @@ def stok_per_toko(
         .order_by(Lokasi.nama_lokasi)
     )
     return session.execute(query).all()
+
+
+def ambil_produk(session: Session, id_produk: int) -> Produk | None:
+    query = (
+        select(Produk)
+        .where(Produk.id_produk == id_produk)
+        .options(selectinload(Produk.rentang_usia))
+    )
+    return session.scalar(query)
+
+
+def cari_by_sku(session: Session, sku: str) -> Produk | None:
+    return session.scalar(select(Produk).where(Produk.sku == sku))
+
+
+def daftar_produk_internal(
+    session: Session, status: str | None = None, cari: str | None = None
+) -> list[Produk]:
+    query = (
+        select(Produk)
+        .options(selectinload(Produk.rentang_usia))
+        .order_by(Produk.nama_produk)
+    )
+    if status is not None:
+        query = query.where(Produk.status_produk == status)
+    if cari:
+        query = query.where(
+            or_(
+                Produk.sku.contains(cari, autoescape=True),
+                Produk.nama_produk.contains(cari, autoescape=True),
+                Produk.merek.contains(cari, autoescape=True),
+            )
+        )
+    return list(session.scalars(query))
+
+
+def tambah_produk(session: Session, produk: Produk) -> None:
+    session.add(produk)
+    session.flush()
+
+
+def produk_punya_stok(session: Session, id_produk: int) -> bool:
+    return bool(session.scalar(select(exists().where(Persediaan.id_produk == id_produk))))
+
+
+def hapus_produk(session: Session, produk: Produk) -> None:
+    session.delete(produk)
+    session.flush()

@@ -6,6 +6,16 @@ from app.models.pelanggan import Pelanggan
 def ambil_pelanggan(session: Session, id_pelanggan:int) -> Pelanggan | None:
     return session.get(Pelanggan, id_pelanggan)
 
+
+def kunci_pelanggan(session: Session, id_pelanggan: int) -> Pelanggan | None:
+    query = (
+        select(Pelanggan)
+        .where(Pelanggan.id_pelanggan == id_pelanggan)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return session.scalar(query)
+
 def cari_by_nomor_member(session: Session, nomor_member: str) -> Pelanggan | None:
     query = select(Pelanggan).where(Pelanggan.nomor_member == nomor_member)
     return session.scalar(query)

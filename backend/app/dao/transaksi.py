@@ -76,18 +76,32 @@ def nomor_nota_terakhir(session: Session, awalan: str) -> str | None:
     return session.scalars(query).first()
 
 
-def nomor_baris_berikutnya(session: Session, id_transaksi: int) -> int:
+def nomor_baris_berikutnya(session: Session, id_transaksi: int, *, terkunci: bool = False) -> int:
+    if terkunci:
+        # Baca versi terbaru setelah memperoleh kunci nota, di luar snapshot lama.
+        query = (
+            select(DetailTransaksi.no_baris)
+            .where(DetailTransaksi.id_transaksi == id_transaksi)
+            .order_by(DetailTransaksi.no_baris.desc())
+            .limit(1)
+            .with_for_update()
+        )
+        return (session.scalar(query) or 0) + 1
     query = select(func.coalesce(func.max(DetailTransaksi.no_baris), 0) + 1).where(
         DetailTransaksi.id_transaksi == id_transaksi
     )
     return int(session.scalar(query) or 1)
 
 
-def kunci_transaksi(session: Session, id_transaksi: int) -> Transaksi | None:
+def kunci_transaksi(
+    session: Session, id_transaksi: int, *, termasuk_dihapus: bool = False
+) -> Transaksi | None:
     query = (
         select(Transaksi)
-        .where(Transaksi.id_transaksi == id_transaksi, BELUM_DIHAPUS)
+        .where(Transaksi.id_transaksi == id_transaksi)
         .with_for_update()
         .execution_options(populate_existing=True)
     )
+    if not termasuk_dihapus:
+        query = query.where(BELUM_DIHAPUS)
     return session.scalars(query).first()
