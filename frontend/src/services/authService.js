@@ -1,5 +1,5 @@
-// Tempat komunikasi autentikasi internal melalui apiClient sesuai kontrak API yang nantinya disepakati.
-// Status akun dan peran dari backend nantinya dipakai AuthContext; belum ada mekanisme sesi yang dipilih.
+// Komunikasi autentikasi internal melalui apiClient sesuai docs/KONTRAK_API.md bagian 1.
+// AuthContext menyimpan hasilnya di sessionStorage dan memulihkannya lewat /api/auth/saya.
 
 import { ambilJson } from "./apiClient.js";
 
@@ -35,12 +35,7 @@ export async function login({ nama_login, password }) {
     };
   }
 
-  const path = import.meta.env.VITE_AUTH_LOGIN_PATH;
-  if (!path?.startsWith("/api/")) {
-    throw new Error("Alamat API login belum dikonfigurasi.");
-  }
-
-  const hasil = await ambilJson(path, {
+  const hasil = await ambilJson("/api/auth/login", {
     method: "POST",
     json: { nama_login, password },
   });
@@ -49,4 +44,9 @@ export async function login({ nama_login, password }) {
     throw new Error("API login tidak mengembalikan token sesi.");
   }
   return hasil;
+}
+
+// Token diambil apiClient dari sesi tersimpan. 401 berarti token tidak sah/kedaluwarsa.
+export async function ambilPenggunaSaya({ signal } = {}) {
+  return ambilJson("/api/auth/saya", { signal });
 }

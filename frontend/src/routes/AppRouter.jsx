@@ -1,7 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import LoadingState from "../components/common/LoadingState.jsx";
-import { PORTAL, useAuth } from "../context/AuthContext.jsx";
-import InternalLayout from "../layouts/InternalLayout.jsx";
+import { PORTAL } from "../context/AuthContext.jsx";
 import RequireAuth from "./RequireAuth.jsx";
 
 const Home = lazy(() => import("../pages/public/HomePage.jsx"));
@@ -18,6 +17,8 @@ const Employee = lazy(
 const Inventory = lazy(
   () => import("../pages/internal/staff/InventoryDashboardPage.jsx"),
 );
+
+const HALAMAN_PERAN = { owner: Owner, karyawan: Employee, staff: Inventory };
 
 class PageBoundary extends Component {
   state = { error: false };
@@ -40,25 +41,18 @@ class PageBoundary extends Component {
   }
 }
 
-function PortalHome({ peran }) {
-  const { sesi, keluar } = useAuth();
-  const { path, label, menu } = PORTAL[peran];
-  const { nama_lengkap, id_lokasi } = sesi.pengguna;
+// Rute #/pratinjau/<peran>/... lama dialihkan ke rute portal yang dijaga login.
+function Alihkan({ ke }) {
+  useEffect(() => {
+    window.location.replace(`#${ke}`);
+  }, [ke]);
+  return null;
+}
 
-  return (
-    <InternalLayout
-      design={{
-        role: label,
-        scope: id_lokasi === null ? "Semua lokasi" : `Lokasi #${id_lokasi}`,
-        nav: [menu],
-      }}
-      onAction={() => { window.location.hash = `#${path}`; }}
-      onLogout={keluar}
-      status={sesi.simulasi ? "Sesi demo" : null}
-    >
-      <h1>{menu}</h1>
-      <p>Masuk sebagai {nama_lengkap}.</p>
-    </InternalLayout>
+function rutePeran(path) {
+  return Object.keys(PORTAL).find(
+    (peran) =>
+      path === PORTAL[peran].path || path.startsWith(`${PORTAL[peran].path}/`),
   );
 }
 
@@ -76,29 +70,22 @@ export default function AppRouter() {
   }, [hash]);
   const [path, search = ""] = hash.split("?");
   const params = new URLSearchParams(search);
-  const peranPortal = Object.keys(PORTAL).find(
-    (peran) => PORTAL[peran].path === path,
-  );
+  const peranPortal = rutePeran(path);
   let page;
   if (path === "/") page = <Home />;
   else if (path === "/katalog") page = <Catalog params={params} />;
   else if (path.startsWith("/produk/")) page = <Product id={path.slice(8)} />;
   else if (path === "/lokasi") page = <Locations params={params} />;
-  else if (path === "/pratinjau/owner" || path.startsWith("/pratinjau/owner/"))
-    page = <Owner path={path} />;
-  else if (
-    path === "/pratinjau/karyawan" ||
-    path.startsWith("/pratinjau/karyawan/")
-  )
-    page = <Employee path={path} />;
-  else if (path === "/pratinjau/staff" || path.startsWith("/pratinjau/staff/"))
-    page = <Inventory path={path} />;
-  else if (peranPortal)
-  page = (
-    <RequireAuth peran={peranPortal}>
-      <PortalHome peran={peranPortal} />
-    </RequireAuth>
-  );
+  else if (path.startsWith("/pratinjau/"))
+    page = <Alihkan ke={`/internal/${path.slice("/pratinjau/".length)}`} />;
+  else if (peranPortal) {
+    const Halaman = HALAMAN_PERAN[peranPortal];
+    page = (
+      <RequireAuth peran={peranPortal}>
+        <Halaman path={path} />
+      </RequireAuth>
+    );
+  }
   else if (
     path === "/internal" ||
     path === "/internal/login" ||

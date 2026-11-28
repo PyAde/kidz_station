@@ -62,7 +62,7 @@ export function StaffDashboardView({ items, stats, go, onOpenEdit }) {
             <button
               type="button"
               className="button button-outline"
-              onClick={() => go("/pratinjau/staff/persediaan")}
+              onClick={() => go("/internal/staff/persediaan")}
             >
               Buka persediaan
             </button>
@@ -73,7 +73,7 @@ export function StaffDashboardView({ items, stats, go, onOpenEdit }) {
             <button
               type="button"
               className="button button-outline"
-              onClick={() => go("/pratinjau/staff/pembaruan")}
+              onClick={() => go("/internal/staff/pembaruan")}
             >
               Buka pembaruan stok
             </button>
@@ -519,7 +519,7 @@ export function StaffUpdateStockView({ item, onSave, go }) {
           <button
             type="button"
             className="button button-outline"
-            onClick={() => go("/pratinjau/staff/persediaan")}
+            onClick={() => go("/internal/staff/persediaan")}
           >
             Batal
           </button>
@@ -657,7 +657,7 @@ export function StaffStockAuditView({ items, go, onOpenEdit }) {
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go("/pratinjau/staff/persediaan")}
+          onClick={() => go("/internal/staff/persediaan")}
         >
           Kembali ke persediaan
         </button>

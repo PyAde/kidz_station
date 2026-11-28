@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import InternalLayout from "../../../layouts/InternalLayout.jsx";
+import { useAuth } from "../../../context/AuthContext.jsx";
 import StaffProductsView, { initialProducts } from "./StaffProductsView.jsx";
 import {
   getStockMeta,
@@ -97,11 +98,11 @@ const STAFF_DESIGN = {
 };
 
 const NAV_TO_PATH = {
-  Dashboard: "/pratinjau/staff",
-  Produk: "/pratinjau/staff/produk",
-  Persediaan: "/pratinjau/staff/persediaan",
-  "Perbarui stok": "/pratinjau/staff/perbarui",
-  "Pembaruan stok": "/pratinjau/staff/pembaruan",
+  Dashboard: "/internal/staff",
+  Produk: "/internal/staff/produk",
+  Persediaan: "/internal/staff/persediaan",
+  "Perbarui stok": "/internal/staff/perbarui",
+  "Pembaruan stok": "/internal/staff/pembaruan",
 };
 
 function go(targetPath) {
@@ -109,10 +110,10 @@ function go(targetPath) {
 }
 
 function getActiveNav(path) {
-  if (path === "/pratinjau/staff/persediaan") return "Persediaan";
-  if (path.startsWith("/pratinjau/staff/perbarui")) return "Perbarui stok";
-  if (path === "/pratinjau/staff/pembaruan") return "Pembaruan stok";
-  if (path === "/pratinjau/staff/produk") return "Produk";
+  if (path === "/internal/staff/persediaan") return "Persediaan";
+  if (path.startsWith("/internal/staff/perbarui")) return "Perbarui stok";
+  if (path === "/internal/staff/pembaruan") return "Pembaruan stok";
+  if (path === "/internal/staff/produk") return "Produk";
   return "Dashboard";
 }
 
@@ -123,7 +124,13 @@ function formatNowTime() {
   return `${hh}.${mm}`;
 }
 
-export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
+export default function InventoryDashboardPage({ path = "/internal/staff" }) {
+  const { keluar } = useAuth();
+  function keluarDariPortal(event) {
+    event.preventDefault();
+    keluar();
+  }
+
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [products, setProducts] = useState(() =>
     initialProducts(INITIAL_ITEMS),
@@ -157,7 +164,7 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
 
   function handleOpenEdit(id) {
     setSelectedId(id);
-    go(`/pratinjau/staff/perbarui/${id}`);
+    go(`/internal/staff/perbarui/${id}`);
   }
 
   function handleSaveProduct(product) {
@@ -203,19 +210,19 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
     );
   }
 
-  const routeItemId = path.startsWith("/pratinjau/staff/perbarui/")
-    ? path.slice("/pratinjau/staff/perbarui/".length)
+  const routeItemId = path.startsWith("/internal/staff/perbarui/")
+    ? path.slice("/internal/staff/perbarui/".length)
     : selectedId;
 
   const activeItem = items.find((item) => item.id === routeItemId) || items[0];
 
   let content;
 
-  if (path === "/pratinjau/staff/produk") {
+  if (path === "/internal/staff/produk") {
     content = (
       <StaffProductsView products={products} onSave={handleSaveProduct} />
     );
-  } else if (path === "/pratinjau/staff/persediaan") {
+  } else if (path === "/internal/staff/persediaan") {
     content = (
       <StaffInventoryLocationView
         items={items}
@@ -223,7 +230,7 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
         onOpenEdit={handleOpenEdit}
       />
     );
-  } else if (path.startsWith("/pratinjau/staff/perbarui")) {
+  } else if (path.startsWith("/internal/staff/perbarui")) {
     content = (
       <StaffUpdateStockView
         key={activeItem.id}
@@ -232,7 +239,7 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
         go={go}
       />
     );
-  } else if (path === "/pratinjau/staff/pembaruan") {
+  } else if (path === "/internal/staff/pembaruan") {
     content = (
       <StaffStockAuditView items={items} go={go} onOpenEdit={handleOpenEdit} />
     );
@@ -258,6 +265,7 @@ export default function InventoryDashboardPage({ path = "/pratinjau/staff" }) {
       <a
         className="button button-outline mobile-logout"
         href="#/internal/login"
+        onClick={keluarDariPortal}
       >
         Keluar
       </a>

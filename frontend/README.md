@@ -35,12 +35,12 @@ Build berada di frontend/dist/ dan diabaikan Git. Tidak ada dependency npm baru 
 | #/katalog | Enam produk contoh, pencarian, filter lokasi/kategori/usia dan urutan |
 | #/produk/gundam-rx78 | Contoh detail, harga, usia, foto dan stok per toko |
 | #/lokasi | Komponen peta interaktif yang sama dan panel area contoh |
-| #/internal/login | UI login petugas; API belum terhubung |
-| #/pratinjau/owner | Dashboard Owner dari contoh Figma |
-| #/pratinjau/karyawan | Dashboard Pegawai toko dari contoh Figma |
-| #/pratinjau/staff | Dashboard Staf persediaan dari contoh Figma |
+| #/internal/login | Login petugas lewat `POST /api/auth/login` |
+| #/internal/owner | Dashboard Owner (perlu login peran `owner`) |
+| #/internal/karyawan | Dashboard Pegawai toko/kasir (perlu login peran `karyawan`) |
+| #/internal/staff | Dashboard Staf persediaan (perlu login peran `staff`) |
 
-Rute internal lain tetap menampilkan login. Pratinjau peran tidak membuat sesi dan tidak memberikan izin. Submit login tidak mengirim atau menyimpan kredensial. Harga/stok dan angka dashboard masih data contoh dari desain; belum membaca Aiven.
+Rute lama `#/pratinjau/<peran>/...` dialihkan ke `#/internal/<peran>/...` yang dijaga login. Pengguna yang membuka dashboard peran lain diarahkan ke dashboard perannya. Token dan data pengguna disimpan di sessionStorage dan dipulihkan lewat `GET /api/auth/saya` saat halaman dimuat ulang; penjagaan rute ini hanya mengatur tampilan, izin data tetap diperiksa backend. Harga/stok dan angka dashboard masih data contoh dari desain; belum membaca Aiven.
 
 ## Source dan interaksi
 

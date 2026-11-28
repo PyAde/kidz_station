@@ -102,23 +102,92 @@
 }
 
 /* Grafik Batang Penjualan per Hari */
+/* Kolom 1: sumbu Y; kolom 2: area batang. Baris 2: label tanggal (sumbu X). */
+.owner-barchart-frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 126px auto;
+  column-gap: 8px;
+  row-gap: 8px;
+  margin-top: 16px;
+  padding-top: 6px;
+}
+
+.owner-y-axis {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.owner-y-sizer,
+.owner-y-tick {
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.owner-y-sizer {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.owner-y-tick {
+  position: absolute;
+  right: 0;
+  text-align: right;
+  transform: translateY(50%);
+}
+
 .owner-barchart {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  height: 175px;
-  padding-top: 22px;
+}
+
+/* Garis bantu horizontal di setiap tick, di belakang batang. */
+.owner-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid #f1f3f6;
+  transform: translateY(50%);
+  pointer-events: none;
+}
+
+.owner-grid-line.is-base {
+  border-top-color: #d1d5db;
 }
 
 .owner-bar-col {
+  position: relative;
+  z-index: 1;
   flex: 1;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+}
+
+.owner-x-axis {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.owner-x-axis .owner-bar-label {
+  flex: 1;
+  text-align: center;
 }
 
 .owner-bar {

@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PublicNavbar from "../../components/navigation/PublicNavbar.jsx";
 import AssetImage from "../../components/common/AssetImage.jsx";
 import Icon from "../../components/common/Icons.jsx";
 import illustration from "../../assets/images/hero/komik-login-terbaru.png";
-import { useAuth } from "../../context/AuthContext.jsx";
+import { PORTAL, useAuth } from "../../context/AuthContext.jsx";
 
-// Pemetaan akun simulasi lokal -> rute dashboard sesuai peran.
-// Saat backend login siap, verifikasi dan peran diambil dari respons API.
+// Verifikasi dan peran diambil dari respons POST /api/auth/login; rute tujuan
+// mengikuti peran: owner, staff, atau karyawan.
 
 export default function LoginPage() {
   const [namaLogin, setNamaLogin] = useState("");
@@ -15,7 +15,13 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [sedangMasuk, setSedangMasuk] = useState(false);
-  const { masuk } = useAuth();
+  const { sesi, masuk } = useAuth();
+
+  // Pengguna yang sesinya masih berlaku langsung diarahkan ke dashboard perannya.
+  useEffect(() => {
+    const peran = sesi?.pengguna?.peran_akses;
+    if (peran) window.location.replace(`#${PORTAL[peran].path}`);
+  }, [sesi]);
 
   async function handleSubmit(e) {
     e.preventDefault();

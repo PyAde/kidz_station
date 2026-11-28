@@ -1,6 +1,11 @@
 import { useState } from "react";
 import rx78Img from "../../../assets/images/hero/rx78.png";
 import OwnerAnalytics from "./OwnerAnalytics.jsx";
+import {
+  formatAngkaSumbu,
+  hitungSkalaSumbu,
+  persenSkala,
+} from "../../../components/charts/skalaSumbu.js";
 
 function StatusBadge({ value }) {
   const tone =
@@ -13,15 +18,21 @@ function StatusBadge({ value }) {
 }
 
 /* 1. RINGKASAN USAHA (GRAFIK & LOKASI) */
+// Data simulasi dalam juta rupiah. Diturunkan dari tinggi batang lama secara proporsional
+// (dibulatkan 0,05 juta) sehingga totalnya sama dengan penjualan bersih Rp11.750.000.
 const DAILY_SALES = [
-  { day: "23", height: 38 },
-  { day: "24", height: 64 },
-  { day: "25", height: 30 },
-  { day: "26", height: 76 },
-  { day: "27", height: 56 },
-  { day: "28", height: 92, peak: true },
-  { day: "29", height: 64 },
+  { day: "23", juta: 1.05 },
+  { day: "24", juta: 1.8 },
+  { day: "25", juta: 0.85 },
+  { day: "26", juta: 2.1 },
+  { day: "27", juta: 1.55 },
+  { day: "28", juta: 2.6, peak: true },
+  { day: "29", juta: 1.8 },
 ];
+
+const SKALA_PENJUALAN_HARIAN = hitungSkalaSumbu(
+  Math.max(...DAILY_SALES.map((item) => item.juta)),
+);
 
 const TOP_TOYS = [
   ["Hot Wheels", "24 unit"],
@@ -71,16 +82,54 @@ export function OwnerSummaryView({ go }) {
         <section className="owner-card">
           <h3>Penjualan per hari</h3>
           <p className="small muted">Dalam juta rupiah</p>
-          <div className="owner-barchart" aria-label="Grafik penjualan harian">
-            {DAILY_SALES.map((item) => (
-              <div key={item.day} className="owner-bar-col">
-                <div
-                  className={`owner-bar ${item.peak ? "is-peak" : ""}`}
-                  style={{ height: `${item.height}%` }}
+          <div className="owner-barchart-frame" aria-label="Grafik penjualan harian">
+            <div className="owner-y-axis" aria-hidden="true">
+              {/* Penentu lebar kolom sumbu dari label terpanjang. */}
+              <span className="owner-y-sizer">
+                {formatAngkaSumbu(SKALA_PENJUALAN_HARIAN.batasAtas)}
+              </span>
+              {SKALA_PENJUALAN_HARIAN.ticks.map((tick) => (
+                <span
+                  key={tick}
+                  className="owner-y-tick"
+                  style={{
+                    bottom: `${persenSkala(tick, SKALA_PENJUALAN_HARIAN.batasAtas)}%`,
+                  }}
+                >
+                  {formatAngkaSumbu(tick)}
+                </span>
+              ))}
+            </div>
+            <div className="owner-barchart">
+              {SKALA_PENJUALAN_HARIAN.ticks.map((tick) => (
+                <span
+                  key={tick}
+                  aria-hidden="true"
+                  className={`owner-grid-line ${tick === 0 ? "is-base" : ""}`}
+                  style={{
+                    bottom: `${persenSkala(tick, SKALA_PENJUALAN_HARIAN.batasAtas)}%`,
+                  }}
                 />
-                <span className="owner-bar-label">{item.day}</span>
-              </div>
-            ))}
+              ))}
+              {DAILY_SALES.map((item) => (
+                <div key={item.day} className="owner-bar-col">
+                  <div
+                    className={`owner-bar ${item.peak ? "is-peak" : ""}`}
+                    style={{
+                      height: `${persenSkala(item.juta, SKALA_PENJUALAN_HARIAN.batasAtas)}%`,
+                    }}
+                    title={`Tanggal ${item.day}: ${formatAngkaSumbu(item.juta)} juta rupiah`}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="owner-x-axis">
+              {DAILY_SALES.map((item) => (
+                <span key={item.day} className="owner-bar-label">
+                  {item.day}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -137,14 +186,14 @@ export function OwnerSummaryView({ go }) {
         <button
           type="button"
           className="button"
-          onClick={() => go("/pratinjau/owner/laporan")}
+          onClick={() => go("/internal/owner/laporan")}
         >
           Lihat laporan penjualan
         </button>
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go("/pratinjau/owner/transaksi")}
+          onClick={() => go("/internal/owner/transaksi")}
         >
           Lihat transaksi
         </button>
@@ -211,7 +260,7 @@ export function OwnerTransactionsView({ go }) {
                       <button
                         type="button"
                         className="button button-outline"
-                        onClick={() => go(`/pratinjau/owner/transaksi/${id}`)}
+                        onClick={() => go(`/internal/owner/transaksi/${id}`)}
                       >
                         Lihat detail
                       </button>
@@ -240,7 +289,7 @@ export function OwnerTransactionsView({ go }) {
               <button
                 type="button"
                 className="button button-outline"
-                onClick={() => go(`/pratinjau/owner/transaksi/${id}`)}
+                onClick={() => go(`/internal/owner/transaksi/${id}`)}
               >
                 Lihat detail
               </button>
@@ -253,7 +302,7 @@ export function OwnerTransactionsView({ go }) {
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go("/pratinjau/owner")}
+          onClick={() => go("/internal/owner")}
         >
           Kembali ke dashboard
         </button>
@@ -344,7 +393,7 @@ export function OwnerTransactionDetailView({ go }) {
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go("/pratinjau/owner/transaksi")}
+          onClick={() => go("/internal/owner/transaksi")}
         >
           Kembali ke daftar nota
         </button>
@@ -505,7 +554,7 @@ export function OwnerSalesReportView({ go }) {
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go("/pratinjau/owner/transaksi")}
+          onClick={() => go("/internal/owner/transaksi")}
         >
           Buka daftar transaksi
         </button>
@@ -690,7 +739,7 @@ export function OwnerProductsView({ go }) {
         <button
           type="button"
           className="button"
-          onClick={() => go("/pratinjau/owner/produk/tambah")}
+          onClick={() => go("/internal/owner/produk/tambah")}
         >
           Tambah produk
         </button>
@@ -736,7 +785,7 @@ export function OwnerProductsView({ go }) {
         <button
           type="button"
           className="button"
-          onClick={() => go("/pratinjau/owner/produk/ubah")}
+          onClick={() => go("/internal/owner/produk/ubah")}
         >
           Ubah Gundam
         </button>
@@ -949,7 +998,7 @@ export function OwnerProductFormView({ go, isCreate }) {
           <button
             type="button"
             className="button button-outline"
-            onClick={() => go("/pratinjau/owner/produk")}
+            onClick={() => go("/internal/owner/produk")}
           >
             Batal
           </button>

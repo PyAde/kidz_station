@@ -1,5 +1,6 @@
 import { useState } from "react";
 import InternalLayout from "../../../layouts/InternalLayout.jsx";
+import { useAuth } from "../../../context/AuthContext.jsx";
 import { dashboards } from "../../../data/dashboardExamples.js";
 import {
   computeTransactionTotals,
@@ -15,11 +16,11 @@ import {
 } from "./EmployeeViews.jsx";
 
 const NAV_TO_PATH = {
-  Dashboard: "/pratinjau/karyawan",
-  "Daftar nota": "/pratinjau/karyawan/transaksi",
-  "Buat nota": "/pratinjau/karyawan/transaksi/baru",
-  Pelanggan: "/pratinjau/karyawan/pelanggan",
-  "Stok toko lain": "/pratinjau/karyawan/stok-toko-lain",
+  Dashboard: "/internal/karyawan",
+  "Daftar nota": "/internal/karyawan/transaksi",
+  "Buat nota": "/internal/karyawan/transaksi/baru",
+  Pelanggan: "/internal/karyawan/pelanggan",
+  "Stok toko lain": "/internal/karyawan/stok-toko-lain",
 };
 
 function go(targetPath) {
@@ -27,10 +28,10 @@ function go(targetPath) {
 }
 
 function getActiveNav(path) {
-  if (path === "/pratinjau/karyawan/transaksi/baru") return "Buat nota";
-  if (path.startsWith("/pratinjau/karyawan/transaksi")) return "Daftar nota";
-  if (path === "/pratinjau/karyawan/pelanggan") return "Pelanggan";
-  if (path === "/pratinjau/karyawan/stok-toko-lain") return "Stok toko lain";
+  if (path === "/internal/karyawan/transaksi/baru") return "Buat nota";
+  if (path.startsWith("/internal/karyawan/transaksi")) return "Daftar nota";
+  if (path === "/internal/karyawan/pelanggan") return "Pelanggan";
+  if (path === "/internal/karyawan/stok-toko-lain") return "Stok toko lain";
   return "Dashboard";
 }
 
@@ -40,7 +41,13 @@ function Status({ value }) {
   return <span className={`status status-${tone}`}>{value}</span>;
 }
 
-export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) {
+export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
+  const { keluar } = useAuth();
+  function keluarDariPortal(event) {
+    event.preventDefault();
+    keluar();
+  }
+
   const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
   const [customers] = useState(INITIAL_CUSTOMERS);
 
@@ -60,15 +67,15 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
     }
     const lower = name.toLowerCase();
     if (lower.includes("nota baru") || lower.includes("buat nota")) {
-      go("/pratinjau/karyawan/transaksi/baru");
+      go("/internal/karyawan/transaksi/baru");
     } else if (lower.includes("daftar nota") || lower.includes("transaksi")) {
-      go("/pratinjau/karyawan/transaksi");
+      go("/internal/karyawan/transaksi");
     } else if (lower.includes("pelanggan")) {
-      go("/pratinjau/karyawan/pelanggan");
+      go("/internal/karyawan/pelanggan");
     } else if (lower.includes("stok")) {
-      go("/pratinjau/karyawan/stok-toko-lain");
+      go("/internal/karyawan/stok-toko-lain");
     } else if (name.startsWith("TRX-")) {
-      go(`/pratinjau/karyawan/transaksi/${name}`);
+      go(`/internal/karyawan/transaksi/${name}`);
     }
   }
 
@@ -122,9 +129,9 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
   const doneCount = transactions.filter((t) => t.status === "Selesai").length;
 
   let content;
-  if (path === "/pratinjau/karyawan/transaksi") {
+  if (path === "/internal/karyawan/transaksi") {
     content = <EmployeeTransactionsView transactions={transactions} go={go} />;
-  } else if (path === "/pratinjau/karyawan/transaksi/baru") {
+  } else if (path === "/internal/karyawan/transaksi/baru") {
     content = (
       <EmployeeCreateDraftView
         customers={customers}
@@ -132,14 +139,14 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
         go={go}
       />
     );
-  } else if (path.startsWith("/pratinjau/karyawan/transaksi/") && path.endsWith("/selesai")) {
+  } else if (path.startsWith("/internal/karyawan/transaksi/") && path.endsWith("/selesai")) {
     const notaId = path
-      .slice("/pratinjau/karyawan/transaksi/".length)
+      .slice("/internal/karyawan/transaksi/".length)
       .replace(/\/selesai$/, "");
     const trx = transactions.find((t) => t.nomor_nota === notaId);
     content = <EmployeeTransactionSuccessView trx={trx} go={go} />;
-  } else if (path.startsWith("/pratinjau/karyawan/transaksi/")) {
-    const notaId = path.slice("/pratinjau/karyawan/transaksi/".length);
+  } else if (path.startsWith("/internal/karyawan/transaksi/")) {
+    const notaId = path.slice("/internal/karyawan/transaksi/".length);
     const trx = transactions.find((t) => t.nomor_nota === notaId);
     content = (
       <EmployeeTransactionDetailView
@@ -149,9 +156,9 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
         go={go}
       />
     );
-  } else if (path === "/pratinjau/karyawan/pelanggan") {
+  } else if (path === "/internal/karyawan/pelanggan") {
     content = <EmployeeCustomersView customers={customers} />;
-  } else if (path === "/pratinjau/karyawan/stok-toko-lain") {
+  } else if (path === "/internal/karyawan/stok-toko-lain") {
     content = <EmployeeOtherStoresStockView />;
   } else {
     content = (
@@ -225,7 +232,7 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
                       <button
                         type="button"
                         className="button button-outline"
-                        onClick={() => go(`/pratinjau/karyawan/transaksi/${trx.nomor_nota}`)}
+                        onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
                       >
                         {trx.status === "Draft" ? "Lanjutkan" : "Lihat detail"}
                       </button>
@@ -251,7 +258,7 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
                 <button
                   type="button"
                   className="button button-outline"
-                  onClick={() => go(`/pratinjau/karyawan/transaksi/${trx.nomor_nota}`)}
+                  onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
                 >
                   {trx.status === "Draft" ? "Lanjutkan" : "Lihat detail"}
                 </button>
@@ -266,7 +273,7 @@ export default function EmployeeDashboardPage({ path = "/pratinjau/karyawan" }) 
   return (
     <InternalLayout design={design} onAction={handleAction} activeNav={activeNav}>
       {content}
-      <a className="button button-outline mobile-logout" href="#/internal/login/karyawan">
+      <a className="button button-outline mobile-logout" href="#/internal/login" onClick={keluarDariPortal}>
         Keluar
       </a>
       <footer className="workspace-footer">

@@ -1,3 +1,5 @@
+import { useAuth } from "../../context/AuthContext.jsx";
+
 export default function InternalSidebar({
   design,
   onAction,
@@ -5,6 +7,7 @@ export default function InternalSidebar({
   onLogout,
 }) {
   const current = activeNav || design.nav[0];
+  const auth = useAuth();
 
   return (
     <aside className="internal-sidebar">
@@ -40,7 +43,18 @@ export default function InternalSidebar({
           Keluar
         </button>
       ) : (
-        <a className="button button-outline" href="#/internal/login">
+        <a
+          className="button button-outline"
+          href="#/internal/login"
+          onClick={
+            auth?.sesi
+              ? (event) => {
+                  event.preventDefault();
+                  auth.keluar();
+                }
+              : undefined
+          }
+        >
           Keluar
         </a>
       )}

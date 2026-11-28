@@ -365,7 +365,7 @@ export function EmployeeTransactionsView({ transactions, go }) {
         <button
           type="button"
           className="button"
-          onClick={() => go("/pratinjau/karyawan/transaksi/baru")}
+          onClick={() => go("/internal/karyawan/transaksi/baru")}
         >
           + Buat nota
         </button>
@@ -405,7 +405,7 @@ export function EmployeeTransactionsView({ transactions, go }) {
                       <button
                         type="button"
                         className="button button-outline"
-                        onClick={() => go(`/pratinjau/karyawan/transaksi/${trx.nomor_nota}`)}
+                        onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
                       >
                         {trx.status === "Draft" ? "Lanjutkan" : "Lihat detail"}
                       </button>
@@ -432,7 +432,7 @@ export function EmployeeTransactionsView({ transactions, go }) {
               <button
                 type="button"
                 className="button button-outline"
-                onClick={() => go(`/pratinjau/karyawan/transaksi/${trx.nomor_nota}`)}
+                onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
               >
                 {trx.status === "Draft" ? "Lihat detail" : "Lihat nota selesai"}
               </button>
@@ -446,7 +446,7 @@ export function EmployeeTransactionsView({ transactions, go }) {
           <button
             type="button"
             className="button"
-            onClick={() => go(`/pratinjau/karyawan/transaksi/${firstDraft.nomor_nota}`)}
+            onClick={() => go(`/internal/karyawan/transaksi/${firstDraft.nomor_nota}`)}
           >
             Buka {firstDraft.nomor_nota}
           </button>
@@ -455,7 +455,7 @@ export function EmployeeTransactionsView({ transactions, go }) {
           <button
             type="button"
             className="button button-outline"
-            onClick={() => go(`/pratinjau/karyawan/transaksi/${firstDone.nomor_nota}`)}
+            onClick={() => go(`/internal/karyawan/transaksi/${firstDone.nomor_nota}`)}
           >
             Lihat nota selesai
           </button>
@@ -577,8 +577,8 @@ export function EmployeeCreateDraftView({ customers, onCreateDraft, go }) {
       return;
     }
     const createdNota = onCreateDraft({ customer: matchedCustomer, items: draftItems });
-    if (goToPayment) go(`/pratinjau/karyawan/transaksi/${createdNota}`);
-    else go("/pratinjau/karyawan/transaksi");
+    if (goToPayment) go(`/internal/karyawan/transaksi/${createdNota}`);
+    else go("/internal/karyawan/transaksi");
   }
 
   return (
@@ -784,7 +784,7 @@ export function EmployeeTransactionDetailView({ trx, onFinalizeTransaction, go }
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go("/pratinjau/karyawan/transaksi")}
+          onClick={() => go("/internal/karyawan/transaksi")}
         >
           Kembali ke daftar nota
         </button>
@@ -875,7 +875,7 @@ export function EmployeeTransactionDetailView({ trx, onFinalizeTransaction, go }
           <button
             type="button"
             className="button button-outline"
-            onClick={() => go("/pratinjau/karyawan/transaksi")}
+            onClick={() => go("/internal/karyawan/transaksi")}
           >
             Kembali ke daftar nota
           </button>
@@ -938,7 +938,7 @@ export function EmployeeTransactionDetailView({ trx, onFinalizeTransaction, go }
       status_penggunaan_poin: pointDecision,
       potongan_poin: potonganPoin,
     });
-    go(`/pratinjau/karyawan/transaksi/${trx.nomor_nota}/selesai`);
+    go(`/internal/karyawan/transaksi/${trx.nomor_nota}/selesai`);
   }
 
   return (
@@ -1116,7 +1116,7 @@ export function EmployeeTransactionDetailView({ trx, onFinalizeTransaction, go }
           <button
             type="button"
             className="button button-outline"
-            onClick={() => go("/pratinjau/karyawan/transaksi")}
+            onClick={() => go("/internal/karyawan/transaksi")}
           >
             Kembali ke daftar nota
           </button>
@@ -1132,7 +1132,7 @@ export function EmployeeTransactionSuccessView({ trx, go }) {
     return (
       <div className="owner-section">
         <h1>Nota tidak ditemukan</h1>
-        <button type="button" className="button" onClick={() => go("/pratinjau/karyawan/transaksi")}>
+        <button type="button" className="button" onClick={() => go("/internal/karyawan/transaksi")}>
           Kembali ke daftar nota
         </button>
       </div>
@@ -1178,13 +1178,13 @@ export function EmployeeTransactionSuccessView({ trx, go }) {
       </section>
 
       <div className="owner-actions-row">
-        <button type="button" className="button" onClick={() => go("/pratinjau/karyawan/transaksi")}>
+        <button type="button" className="button" onClick={() => go("/internal/karyawan/transaksi")}>
           Kembali ke daftar nota
         </button>
         <button
           type="button"
           className="button button-outline"
-          onClick={() => go(`/pratinjau/karyawan/transaksi/${trx.nomor_nota}`)}
+          onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
         >
           Lihat detail nota
         </button>
