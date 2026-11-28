@@ -1,4 +1,4 @@
-from sqlalchemy import select 
+from sqlalchemy import func, select 
 from sqlalchemy.orm import Session
 
 from app.models.pelanggan import Pelanggan
@@ -18,3 +18,26 @@ def tambah_pelanggan(session : Session , pelanggan : Pelanggan) -> Pelanggan:
     session.add(pelanggan)
     session.flush()
     return pelanggan
+
+def daftar_pelanggan(session: Session, batas: int = 50, offset: int = 0) -> list[Pelanggan]:
+    query = (
+        select(Pelanggan)
+        .order_by(Pelanggan.id_pelanggan.desc())
+        .limit(batas)
+        .offset(offset)
+    )
+    return list(session.scalars(query))
+
+
+def hitung_pelanggan(session: Session) -> int:
+    return session.scalar(select(func.count()).select_from(Pelanggan)) or 0
+
+
+def nomor_member_terakhir(session: Session) -> str | None:
+    query = (
+        select(Pelanggan.nomor_member)
+        .where(Pelanggan.nomor_member.like("M-%"))
+        .order_by(Pelanggan.nomor_member.desc())
+        .limit(1)
+    )
+    return session.scalar(query)
