@@ -31,16 +31,20 @@ Build berada di frontend/dist/ dan diabaikan Git. Tidak ada dependency npm baru 
 
 | Rute | Isi |
 | --- | --- |
-| #/ | Beranda interaktif asli: kepala procedural RX-78, kategori, panduan kunjungan, peta Bali 3D/2D |
-| #/katalog | Enam produk contoh, pencarian, filter lokasi/kategori/usia dan urutan |
-| #/produk/gundam-rx78 | Contoh detail, harga, usia, foto dan stok per toko |
-| #/lokasi | Komponen peta interaktif yang sama dan panel area contoh |
-| #/internal/login | Login petugas lewat `POST /api/auth/login` |
-| #/internal/owner | Dashboard Owner (perlu login peran `owner`) |
-| #/internal/karyawan | Dashboard Pegawai toko/kasir (perlu login peran `karyawan`) |
-| #/internal/staff | Dashboard Staf persediaan (perlu login peran `staff`) |
+| `#/` | Beranda interaktif dengan RX-78, kategori, panduan kunjungan, dan peta Bali 3D/2D |
+| `#/katalog` | Katalog produk dari API publik dengan pencarian, filter lokasi/kategori/usia, dan pengurutan |
+| `#/produk/:id` | Detail produk dari API publik, termasuk harga dan stok per toko |
+| `#/lokasi` | Peta interaktif dengan daftar lokasi toko dari API publik |
+| `#/internal/login` | Login petugas lewat `POST /api/auth/login` |
+| `#/internal/owner` | Dashboard Owner (perlu login peran `owner`) |
+| `#/internal/karyawan` | Dashboard pegawai toko dan kasir (perlu login peran `karyawan`) |
+| `#/internal/staff` | Dashboard staf persediaan (perlu login peran `staff`) |
 
-Rute lama `#/pratinjau/<peran>/...` dialihkan ke `#/internal/<peran>/...` yang dijaga login. Pengguna yang membuka dashboard peran lain diarahkan ke dashboard perannya. Token dan data pengguna disimpan di sessionStorage dan dipulihkan lewat `GET /api/auth/saya` saat halaman dimuat ulang; penjagaan rute ini hanya mengatur tampilan, izin data tetap diperiksa backend. Harga/stok dan angka dashboard masih data contoh dari desain; belum membaca Aiven.
+Rute lama `#/pratinjau/<peran>/...` dialihkan ke `#/internal/<peran>/...`. Pengguna yang membuka dashboard peran lain diarahkan ke dashboard perannya. Token dan data pengguna disimpan di `sessionStorage` dan sesi diperiksa lewat `GET /api/auth/saya` saat halaman dimuat ulang. Backend memeriksa izin untuk setiap permintaan data internal.
+
+Katalog dan lokasi membaca data dari API publik. Dashboard Owner, Staf, dan Kasir memakai API internal sesuai peran serta lokasi akun.
+
+Halaman **Daftar nota** menampilkan hingga 20 nota terakhir yang dibuat atau dibuka pada sesi browser untuk lokasi kasir. Kasir dapat membuka nota lain dari tokonya melalui ID transaksi. Detail nota dibaca dari database. Daftar seluruh riwayat nota per toko belum tersedia.
 
 ## Source dan interaksi
 
@@ -53,7 +57,7 @@ Rute lama `#/pratinjau/<peran>/...` dialihkan ke `#/internal/<peran>/...` yang d
 - styles/interactive-home.css memberi lingkup pada CSS asli agar tidak mengubah katalog dan dashboard. src/styles/index.css tetap mengaktifkan Tailwind v4.
 - docs/figma-code-layer/original/ menyimpan source asli tanpa perubahan. Konfigurasi TypeScript/pnpm di arsip tidak dipakai oleh aplikasi.
 
-Kerangka services/, AuthContext, RequireAuth, serta halaman transaksi/persediaan turunan tetap untuk implementasi backend bertahap. Backend, SQL, konfigurasi Aiven, dan pembelajaran ORM tidak diubah.
+Modul di `src/services/` menghubungkan halaman React ke FastAPI. Saat pengembangan, proxy Vite meneruskan permintaan `/api` ke backend di port `8000`.
 
 ## Pemeriksaan dan dokumentasi
 

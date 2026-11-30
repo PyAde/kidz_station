@@ -78,6 +78,14 @@ export async function ambilJson(path, { signal, method = "GET", json } = {}) {
     throw new ApiError(pesan, response.status);
   }
 
+  if (response.status === 204) return null;
+
+  try {
+    return await response.json();
+  } catch {
+    throw new ApiError("Respons server tidak dapat dibaca.", response.status);
+  }
+
   try {
     return await response.json();
   } catch {

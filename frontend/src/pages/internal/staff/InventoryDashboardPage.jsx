@@ -1,7 +1,17 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import InternalLayout from "../../../layouts/InternalLayout.jsx";
 import { useAuth } from "../../../context/AuthContext.jsx";
-import StaffProductsView, { initialProducts } from "./StaffProductsView.jsx";
+import {
+  ambilDaftarPersediaan,
+  ambilDaftarProduk,
+  ambilLokasiPublik,
+  ambilRentangUsia,
+  tambahPersediaan,
+  tambahProduk,
+  ubahPersediaan,
+  ubahProduk,
+} from "../../../services/inventoryService.js";
+import StaffProductsView from "./StaffProductsView.jsx";
 import {
   getStockMeta,
   StaffDashboardView,
@@ -10,92 +20,13 @@ import {
   StaffUpdateStockView,
 } from "./StaffViews.jsx";
 
-const INITIAL_ITEMS = [
-  {
-    id: "gundam-a01",
-    productName: "RG 1/144 RX-78-2 Gundam",
-    shortName: "Gundam",
-    sku: "DUM-KS-001",
-    rack: "A01",
-    total: 10,
-    reserved: 2,
-    minStock: 3,
-    updatedBy: "Dewa",
-    updatedAt: "14.32",
-    showInSummary: true,
-  },
-  {
-    id: "gundam-a02",
-    productName: "RG 1/144 RX-78-2 Gundam",
-    shortName: "Gundam",
-    sku: "DUM-KS-001",
-    rack: "A02",
-    total: 2,
-    reserved: 1,
-    minStock: 3,
-    updatedBy: "Dewa",
-    updatedAt: "11.10",
-    showInSummary: true,
-  },
-  {
-    id: "lego-d01",
-    productName: "LEGO Classic",
-    shortName: "LEGO Classic",
-    sku: "DUM-KS-002",
-    rack: "D01",
-    total: 0,
-    reserved: 0,
-    minStock: 2,
-    updatedBy: "Dewa",
-    updatedAt: "10.15",
-    showInSummary: true,
-  },
-  {
-    id: "nerf-e01",
-    productName: "NERF Spirit Blades",
-    shortName: "NERF",
-    sku: "DUM-KS-004",
-    rack: "E01",
-    total: 3,
-    reserved: 1,
-    minStock: 3,
-    updatedBy: "Dewa",
-    updatedAt: "09.40",
-    showInSummary: true,
-  },
-  {
-    id: "pooh-f01",
-    productName: "Winnie the Pooh",
-    shortName: "Winnie the Pooh",
-    sku: "DUM-KS-003",
-    rack: "F01",
-    total: 2,
-    reserved: 0,
-    minStock: 1,
-    updatedBy: "Dewa",
-    updatedAt: "09.10",
-    showInSummary: false,
-  },
-  {
-    id: "hotwheels-c01",
-    productName: "Hot Wheels",
-    shortName: "Hot Wheels",
-    sku: "DUM-KS-005",
-    rack: "C01",
-    total: 12,
-    reserved: 2,
-    minStock: 4,
-    updatedBy: "Dewa",
-    updatedAt: "08.45",
-    showInSummary: false,
-  },
+const NAV_ITEMS = [
+  "Dashboard",
+  "Produk",
+  "Persediaan",
+  "Perbarui stok",
+  "Pembaruan stok",
 ];
-
-const STAFF_DESIGN = {
-  role: "Staf persediaan",
-  scope: "Kidz Station Denpasar",
-  nav: ["Dashboard", "Produk", "Persediaan", "Perbarui stok", "Pembaruan stok"],
-};
 
 const NAV_TO_PATH = {
   Dashboard: "/internal/staff",
@@ -117,25 +48,85 @@ function getActiveNav(path) {
   return "Dashboard";
 }
 
-function formatNowTime() {
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, "0");
-  const mm = String(now.getMinutes()).padStart(2, "0");
-  return `${hh}.${mm}`;
-}
-
 export default function InventoryDashboardPage({ path = "/internal/staff" }) {
-  const { keluar } = useAuth();
+  const { sesi, keluar } = useAuth();
+  const pengguna = sesi?.pengguna;
+
+  const [items, setItems] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [ageRanges, setAgeRanges] = useState([]);
+  const [locations, setLocations] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
   function keluarDariPortal(event) {
     event.preventDefault();
     keluar();
   }
 
-  const [items, setItems] = useState(INITIAL_ITEMS);
-  const [products, setProducts] = useState(() =>
-    initialProducts(INITIAL_ITEMS),
+  const muatData = useCallback(async (signal) => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const [persediaanList, produkList, rentangList, lokasiList] =
+        await Promise.all([
+          ambilDaftarPersediaan({ signal }),
+          ambilDaftarProduk({ signal }),
+          ambilRentangUsia({ signal }),
+          ambilLokasiPublik({ signal }).catch(() => []),
+        ]);
+
+      setItems(persediaanList);
+      setProducts(produkList);
+      setAgeRanges(rentangList);
+      setLocations(lokasiList);
+      setSelectedId((prev) => {
+        if (
+          prev &&
+          persediaanList.some((entry) => entry.id_persediaan === prev)
+        ) {
+          return prev;
+        }
+        return persediaanList[0]?.id_persediaan ?? null;
+      });
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      setLoadError(
+        error.message || "Gagal memuat data persediaan dari server.",
+      );
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    muatData(controller.signal);
+    return () => controller.abort();
+  }, [muatData]);
+
+  const locationLabel = useMemo(() => {
+    const idLokasi = pengguna?.id_lokasi;
+    const toko = locations.find((loc) => loc.id_lokasi === idLokasi);
+    if (toko?.nama_lokasi) return toko.nama_lokasi;
+    if (items[0]?.kode_lokasi) return `Lokasi ${items[0].kode_lokasi}`;
+    if (idLokasi) return `Lokasi #${idLokasi}`;
+    return "Lokasi penempatan";
+  }, [pengguna?.id_lokasi, locations, items]);
+
+  const actorLabel = pengguna
+    ? [pengguna.nama_lengkap, pengguna.jabatan].filter(Boolean).join(" · ")
+    : "Staf persediaan";
+
+  const staffDesign = useMemo(
+    () => ({
+      role: "Staf persediaan",
+      scope: locationLabel,
+      nav: NAV_ITEMS,
+    }),
+    [locationLabel],
   );
-  const [selectedId, setSelectedId] = useState(INITIAL_ITEMS[0].id);
 
   const stats = useMemo(() => {
     let totalReady = 0;
@@ -146,7 +137,7 @@ export default function InventoryDashboardPage({ path = "/internal/staff" }) {
       const meta = getStockMeta(item);
       totalReady += meta.ready;
       if (meta.tone !== "success") needReview += 1;
-      productSet.add(item.sku);
+      productSet.add(item.id_produk);
     });
 
     return {
@@ -162,92 +153,151 @@ export default function InventoryDashboardPage({ path = "/internal/staff" }) {
     if (next) go(next);
   }
 
-  function handleOpenEdit(id) {
-    setSelectedId(id);
-    go(`/internal/staff/perbarui/${id}`);
+  function handleOpenEdit(idPersediaan) {
+    setSelectedId(idPersediaan);
+    go(`/internal/staff/perbarui/${idPersediaan}`);
   }
 
-  function handleSaveProduct(product) {
-    const previous = products.find((entry) => entry.id === product.id);
+  async function handleSaveProduct(draftProduct) {
+    const saved = draftProduct.id_produk
+      ? await ubahProduk(draftProduct.id_produk, draftProduct)
+      : await tambahProduk(draftProduct);
 
     setProducts((current) =>
-      previous
-        ? current.map((entry) => (entry.id === product.id ? product : entry))
-        : [...current, product],
+      draftProduct.id_produk
+        ? current.map((entry) =>
+            entry.id_produk === saved.id_produk ? saved : entry,
+          )
+        : [saved, ...current],
     );
 
-    if (!previous) return;
+    if (draftProduct.id_produk) {
+      setItems((current) =>
+        current.map((item) =>
+          item.id_produk === saved.id_produk
+            ? { ...item, nama_produk: saved.nama_produk }
+            : item,
+        ),
+      );
+    }
 
-    // Semua rak yang menyimpan produk ini mengikuti perubahan nama atau SKU.
-    setItems((current) =>
-      current.map((item) => {
-        if (item.sku !== previous.sku) return item;
-
-        return {
-          ...item,
-          sku: product.sku,
-          productName: product.nama_produk,
-          shortName:
-            previous.nama_produk === product.nama_produk
-              ? item.shortName
-              : product.nama_produk,
-        };
-      }),
-    );
+    return saved;
   }
 
-  function handleSaveStock(updated) {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === updated.id
-          ? {
-              ...updated,
-              updatedBy: "Dewa",
-              updatedAt: formatNowTime(),
-            }
-          : item,
+  async function handleCreateStock(payload) {
+    const created = await tambahPersediaan(payload);
+    setItems((current) => [...current, created]);
+    return created;
+  }
+
+  async function handleSaveStock(idPersediaan, payload) {
+    const updated = await ubahPersediaan(idPersediaan, payload);
+    setItems((current) =>
+      current.map((item) =>
+        item.id_persediaan === updated.id_persediaan ? updated : item,
       ),
     );
+    return updated;
   }
 
   const routeItemId = path.startsWith("/internal/staff/perbarui/")
-    ? path.slice("/internal/staff/perbarui/".length)
+    ? Number(path.slice("/internal/staff/perbarui/".length))
     : selectedId;
 
-  const activeItem = items.find((item) => item.id === routeItemId) || items[0];
+  const activeItem =
+    items.find((item) => item.id_persediaan === routeItemId) ||
+    items[0] ||
+    null;
 
   let content;
 
-  if (path === "/internal/staff/produk") {
+  if (loading && items.length === 0 && products.length === 0) {
     content = (
-      <StaffProductsView products={products} onSave={handleSaveProduct} />
+      <section className="owner-section">
+        <p className="muted">
+          Memuat data produk dan persediaan dari server...
+        </p>
+      </section>
+    );
+  } else if (loadError && items.length === 0 && products.length === 0) {
+    content = (
+      <section className="owner-section">
+        <div className="owner-callout staff-callout-danger" role="alert">
+          <strong>Gagal memuat data</strong>
+          {loadError}
+        </div>
+        <div className="owner-actions-row">
+          <button type="button" className="button" onClick={() => muatData()}>
+            Coba lagi
+          </button>
+        </div>
+      </section>
+    );
+  } else if (path === "/internal/staff/produk") {
+    content = (
+      <StaffProductsView
+        products={products}
+        ageRanges={ageRanges}
+        onSave={handleSaveProduct}
+        loading={loading}
+      />
     );
   } else if (path === "/internal/staff/persediaan") {
     content = (
       <StaffInventoryLocationView
         items={items}
+        products={products}
         stats={stats}
+        locationLabel={locationLabel}
         onOpenEdit={handleOpenEdit}
+        onCreateStock={handleCreateStock}
       />
     );
   } else if (path.startsWith("/internal/staff/perbarui")) {
-    content = (
+    content = activeItem ? (
       <StaffUpdateStockView
-        key={activeItem.id}
+        key={activeItem.id_persediaan}
         item={activeItem}
+        items={items}
+        locationLabel={locationLabel}
+        actorLabel={actorLabel}
+        onSelectItem={handleOpenEdit}
         onSave={handleSaveStock}
         go={go}
       />
+    ) : (
+      <section className="owner-section">
+        <h1>Perbarui stok</h1>
+        <p className="muted">
+          Belum ada catatan persediaan di lokasi ini. Tambahkan stok rak dari
+          menu Persediaan terlebih dahulu.
+        </p>
+        <div className="owner-actions-row">
+          <button
+            type="button"
+            className="button"
+            onClick={() => go("/internal/staff/persediaan")}
+          >
+            Buka persediaan
+          </button>
+        </div>
+      </section>
     );
   } else if (path === "/internal/staff/pembaruan") {
     content = (
-      <StaffStockAuditView items={items} go={go} onOpenEdit={handleOpenEdit} />
+      <StaffStockAuditView
+        items={items}
+        locationLabel={locationLabel}
+        go={go}
+        onOpenEdit={handleOpenEdit}
+      />
     );
   } else {
     content = (
       <StaffDashboardView
         items={items}
         stats={stats}
+        locationLabel={locationLabel}
         go={go}
         onOpenEdit={handleOpenEdit}
       />
@@ -256,7 +306,7 @@ export default function InventoryDashboardPage({ path = "/internal/staff" }) {
 
   return (
     <InternalLayout
-      design={STAFF_DESIGN}
+      design={staffDesign}
       onAction={handleAction}
       activeNav={getActiveNav(path)}
     >
@@ -271,7 +321,7 @@ export default function InventoryDashboardPage({ path = "/internal/staff" }) {
       </a>
 
       <footer className="workspace-footer">
-        Kidz Station · Operasional toko · Data simulasi
+        Kidz Station · Portal Staf Persediaan · {locationLabel}
       </footer>
     </InternalLayout>
   );

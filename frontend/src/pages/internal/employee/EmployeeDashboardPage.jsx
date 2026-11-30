@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import InternalLayout from "../../../layouts/InternalLayout.jsx";
 import { useAuth } from "../../../context/AuthContext.jsx";
-import { dashboards } from "../../../data/dashboardExamples.js";
+import { ambilLokasiPublik } from "../../../services/inventoryService.js";
 import {
-  computeTransactionTotals,
+  ambilDaftarMember,
+  ambilDaftarPromo,
+  ambilMetodePembayaran,
+  ambilNota,
+  ambilProdukKasir,
+} from "../../../services/transactionService.js";
+import {
   EmployeeCreateDraftView,
   EmployeeCustomersView,
   EmployeeOtherStoresStockView,
@@ -11,9 +17,16 @@ import {
   EmployeeTransactionSuccessView,
   EmployeeTransactionsView,
   formatRupiah,
-  INITIAL_CUSTOMERS,
-  INITIAL_TRANSACTIONS,
+  StatusBadge,
 } from "./EmployeeViews.jsx";
+
+const NAV_ITEMS = [
+  "Dashboard",
+  "Daftar nota",
+  "Buat nota",
+  "Pelanggan",
+  "Stok toko lain",
+];
 
 const NAV_TO_PATH = {
   Dashboard: "/internal/karyawan",
@@ -22,6 +35,8 @@ const NAV_TO_PATH = {
   Pelanggan: "/internal/karyawan/pelanggan",
   "Stok toko lain": "/internal/karyawan/stok-toko-lain",
 };
+
+const RECENT_IDS_PREFIX = "kidz_station_recent_trx_";
 
 function go(targetPath) {
   window.location.hash = `#${targetPath}`;
@@ -35,249 +50,416 @@ function getActiveNav(path) {
   return "Dashboard";
 }
 
-function Status({ value }) {
-  const tone =
-    value === "Selesai" ? "success" : value === "Dibatalkan" ? "danger" : "warning";
-  return <span className={`status status-${tone}`}>{value}</span>;
+function bacaRecentIds(lokasiKey) {
+  try {
+    const raw = sessionStorage.getItem(`${RECENT_IDS_PREFIX}${lokasiKey}`);
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed)
+      ? parsed.filter((id) => Number.isInteger(id) && id > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function simpanRecentIds(lokasiKey, ids) {
+  try {
+    const unik = [...new Set(ids)].slice(0, 20);
+    sessionStorage.setItem(
+      `${RECENT_IDS_PREFIX}${lokasiKey}`,
+      JSON.stringify(unik),
+    );
+  } catch {
+    // Abaikan jika sessionStorage tidak tersedia.
+  }
 }
 
 export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
-  const { keluar } = useAuth();
+  const { sesi, keluar } = useAuth();
+  const pengguna = sesi?.pengguna;
+  const lokasiKey = String(pengguna?.id_lokasi ?? "toko");
+
+  const [transactions, setTransactions] = useState([]);
+  const [storeProducts, setStoreProducts] = useState([]);
+  const [promos, setPromos] = useState([]);
+  const [paymentMethods, setPaymentMethods] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [totalCustomers, setTotalCustomers] = useState(0);
+  const [locations, setLocations] = useState([]);
+  const [lastPaymentMeta, setLastPaymentMeta] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
   function keluarDariPortal(event) {
     event.preventDefault();
     keluar();
   }
 
-  const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
-  const [customers] = useState(INITIAL_CUSTOMERS);
+  const upsertNota = useCallback(
+    (nota) => {
+      if (!nota?.id_transaksi) return;
+      setTransactions((prev) => {
+        const exists = prev.some((t) => t.id_transaksi === nota.id_transaksi);
+        const next = exists
+          ? prev.map((t) => (t.id_transaksi === nota.id_transaksi ? nota : t))
+          : [nota, ...prev];
+        simpanRecentIds(
+          lokasiKey,
+          next.map((t) => t.id_transaksi),
+        );
+        return next;
+      });
+    },
+    [lokasiKey],
+  );
 
-  const baseDesign = dashboards.karyawan;
-  const design = {
-    ...baseDesign,
-    nav: ["Dashboard", "Daftar nota", "Buat nota", "Pelanggan", "Stok toko lain"],
-  };
+  const muatDataKasir = useCallback(
+    async (signal) => {
+      setLoading(true);
+      setLoadError("");
+      try {
+        const [produkList, promoList, metodeList, memberRes, lokasiList] =
+          await Promise.all([
+            ambilProdukKasir({ signal }),
+            ambilDaftarPromo({ signal }),
+            ambilMetodePembayaran({ signal }),
+            ambilDaftarMember({ batas: 50, offset: 0, signal }),
+            ambilLokasiPublik({ signal }).catch(() => []),
+          ]);
 
-  const activeNav = getActiveNav(path);
+        setStoreProducts(produkList);
+        setPromos(promoList);
+        setPaymentMethods(metodeList);
+        setCustomers(memberRes?.data ?? []);
+        setTotalCustomers(memberRes?.total ?? 0);
+        setLocations(lokasiList);
+
+        const recentIds = bacaRecentIds(lokasiKey);
+        if (recentIds.length > 0) {
+          const loaded = await Promise.all(
+            recentIds.map((id) => ambilNota(id, { signal }).catch(() => null)),
+          );
+          setTransactions(loaded.filter(Boolean));
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setLoadError(err.message || "Gagal memuat data kasir dari server.");
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [lokasiKey],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    muatDataKasir(controller.signal);
+    return () => controller.abort();
+  }, [muatDataKasir]);
+
+  const locationLabel = useMemo(() => {
+    const toko = locations.find((loc) => loc.id_lokasi === pengguna?.id_lokasi);
+    if (toko?.nama_lokasi) return toko.nama_lokasi;
+    if (pengguna?.id_lokasi) return `Toko #${pengguna.id_lokasi}`;
+    return "Toko penempatan";
+  }, [locations, pengguna?.id_lokasi]);
+
+  const actorLabel = pengguna
+    ? [pengguna.nama_lengkap, pengguna.jabatan].filter(Boolean).join(" · ")
+    : "Pegawai toko";
+
+  const design = useMemo(
+    () => ({
+      role: "Pegawai toko",
+      scope: locationLabel,
+      nav: NAV_ITEMS,
+    }),
+    [locationLabel],
+  );
 
   function handleAction(name) {
     const next = NAV_TO_PATH[name];
-    if (next) {
-      go(next);
-      return;
+    if (next) go(next);
+  }
+
+  async function handleOpenById(idTransaksi) {
+    const nota = await ambilNota(idTransaksi);
+    upsertNota(nota);
+    return nota;
+  }
+
+  async function handleFinalized(finalizedNota, paymentMeta) {
+    upsertNota(finalizedNota);
+    setLastPaymentMeta(paymentMeta);
+    // Segarkan stok toko dan saldo poin member setelah transaksi selesai.
+    try {
+      const [produkBaru, memberRes] = await Promise.all([
+        ambilProdukKasir(),
+        ambilDaftarMember({ batas: 50, offset: 0 }),
+      ]);
+      setStoreProducts(produkBaru);
+      setCustomers(memberRes?.data ?? []);
+      setTotalCustomers(memberRes?.total ?? 0);
+    } catch {
+      // Abaikan jika refresh sekunder gagal; nota utama sudah tersimpan.
     }
-    const lower = name.toLowerCase();
-    if (lower.includes("nota baru") || lower.includes("buat nota")) {
-      go("/internal/karyawan/transaksi/baru");
-    } else if (lower.includes("daftar nota") || lower.includes("transaksi")) {
-      go("/internal/karyawan/transaksi");
-    } else if (lower.includes("pelanggan")) {
-      go("/internal/karyawan/pelanggan");
-    } else if (lower.includes("stok")) {
-      go("/internal/karyawan/stok-toko-lain");
-    } else if (name.startsWith("TRX-")) {
-      go(`/internal/karyawan/transaksi/${name}`);
-    }
   }
 
-  function handleCreateDraft({ customer, items }) {
-    const nextNum = String(transactions.length + 1).padStart(3, "0");
-    const nomorNota = `TRX-DEMO-${nextNum}`;
-    const newTrx = {
-      nomor_nota: nomorNota,
-      tanggal: "30 Oktober 2026",
-      toko: "Kidz Station Denpasar",
-      id_pelanggan: customer ? customer.id_pelanggan : null,
-      pembeli: customer ? customer.nama_pelanggan : "Nonmember",
-      memberKode: customer ? customer.kode_singkat : null,
-      saldo_poin_sebelum: customer ? customer.saldo_poin : null,
-      status: "Draft",
-      created_by: "Sari",
-      created_role: "Kasir Denpasar",
-      created_at: "11.15",
-      updated_by: null,
-      updated_role: null,
-      updated_at: null,
-      metode_pembayaran: "QRIS",
-      referensi_pembayaran: "",
-      status_penggunaan_poin: customer ? "tidak_gunakan" : "tidak_berlaku",
-      potongan_poin: 0,
-      poin_digunakan: 0,
-      promos: [],
-      items,
-    };
-    setTransactions((prev) => [newTrx, ...prev]);
-    return nomorNota;
+  function handleMemberCreated(newMember) {
+    setCustomers((prev) => [newMember, ...prev]);
+    setTotalCustomers((prev) => prev + 1);
   }
 
-  function handleFinalizeTransaction(nomorNota, payload) {
-    setTransactions((prev) =>
-      prev.map((trx) => {
-        if (trx.nomor_nota !== nomorNota) return trx;
-        return {
-          ...trx,
-          ...payload,
-          status: "Selesai",
-          updated_by: "Rani",
-          updated_role: "Kasir Denpasar",
-          updated_at: "11.20",
-        };
-      }),
-    );
-  }
+  const draftCount = transactions.filter(
+    (t) => t.status_transaksi === "draft",
+  ).length;
+  const doneCount = transactions.filter(
+    (t) => t.status_transaksi === "selesai",
+  ).length;
 
-  const draftCount = transactions.filter((t) => t.status === "Draft").length;
-  const doneCount = transactions.filter((t) => t.status === "Selesai").length;
-
+  const activeNav = getActiveNav(path);
   let content;
-  if (path === "/internal/karyawan/transaksi") {
-    content = <EmployeeTransactionsView transactions={transactions} go={go} />;
-  } else if (path === "/internal/karyawan/transaksi/baru") {
+
+  if (loading && storeProducts.length === 0 && customers.length === 0) {
     content = (
-      <EmployeeCreateDraftView
-        customers={customers}
-        onCreateDraft={handleCreateDraft}
+      <section className="owner-section">
+        <p className="muted">Memuat data kasir dan member dari server...</p>
+      </section>
+    );
+  } else if (
+    loadError &&
+    storeProducts.length === 0 &&
+    customers.length === 0
+  ) {
+    content = (
+      <section className="owner-section">
+        <div className="owner-callout staff-callout-danger" role="alert">
+          <strong>Gagal memuat data kasir</strong>
+          {loadError}
+        </div>
+        <div className="owner-actions-row">
+          <button
+            type="button"
+            className="button"
+            onClick={() => muatDataKasir()}
+          >
+            Coba lagi
+          </button>
+        </div>
+      </section>
+    );
+  } else if (path === "/internal/karyawan/transaksi") {
+    content = (
+      <EmployeeTransactionsView
+        transactions={transactions}
+        locationLabel={locationLabel}
+        onOpenById={handleOpenById}
         go={go}
       />
     );
-  } else if (path.startsWith("/internal/karyawan/transaksi/") && path.endsWith("/selesai")) {
+  } else if (path === "/internal/karyawan/transaksi/baru") {
+    content = (
+      <EmployeeCreateDraftView
+        storeProducts={storeProducts}
+        locationLabel={locationLabel}
+        actorLabel={actorLabel}
+        onNotaSaved={upsertNota}
+        go={go}
+      />
+    );
+  } else if (
+    path.startsWith("/internal/karyawan/transaksi/") &&
+    path.endsWith("/selesai")
+  ) {
     const notaId = path
       .slice("/internal/karyawan/transaksi/".length)
       .replace(/\/selesai$/, "");
-    const trx = transactions.find((t) => t.nomor_nota === notaId);
-    content = <EmployeeTransactionSuccessView trx={trx} go={go} />;
+    const trx = transactions.find((t) => String(t.id_transaksi) === notaId);
+    content = (
+      <EmployeeTransactionSuccessView
+        idTransaksi={notaId}
+        initialNota={trx}
+        paymentMeta={lastPaymentMeta}
+        go={go}
+      />
+    );
   } else if (path.startsWith("/internal/karyawan/transaksi/")) {
     const notaId = path.slice("/internal/karyawan/transaksi/".length);
-    const trx = transactions.find((t) => t.nomor_nota === notaId);
+    const trx = transactions.find((t) => String(t.id_transaksi) === notaId);
     content = (
       <EmployeeTransactionDetailView
-        key={`${notaId}-${trx?.status || "none"}`}
-        trx={trx}
-        onFinalizeTransaction={handleFinalizeTransaction}
+        key={notaId}
+        idTransaksi={notaId}
+        initialNota={trx}
+        storeProducts={storeProducts}
+        promos={promos}
+        paymentMethods={paymentMethods}
+        locationLabel={locationLabel}
+        onNotaSaved={upsertNota}
+        onFinalized={handleFinalized}
         go={go}
       />
     );
   } else if (path === "/internal/karyawan/pelanggan") {
-    content = <EmployeeCustomersView customers={customers} />;
+    content = (
+      <EmployeeCustomersView
+        customers={customers}
+        totalCustomers={totalCustomers}
+        onMemberCreated={handleMemberCreated}
+      />
+    );
   } else if (path === "/internal/karyawan/stok-toko-lain") {
     content = <EmployeeOtherStoresStockView />;
   } else {
     content = (
-      <>
-        <div className="workspace-accent" />
-        <p className="eyebrow">DASHBOARD {design.role.toUpperCase()}</p>
-        <h1>{design.title}</h1>
-        <p className="muted">{design.subtitle}</p>
-        <p className="preview-notice">
-          Pratinjau desain Figma · Data contoh · Belum terhubung ke login atau API.
-        </p>
+      <div className="owner-section">
+        <div className="owner-header-block">
+          <div className="workspace-accent" />
+          <p className="eyebrow">DASHBOARD PEGAWAI TOKO</p>
+          <h1>Halo, {pengguna?.nama_lengkap || "Kasir"}</h1>
+          <p className="muted">
+            {locationLabel} · {actorLabel}
+          </p>
+        </div>
 
         <div className="metric-grid">
           <section className="metric">
-            <p>Nota belum dibayar</p>
-            <h2>{draftCount} draft</h2>
-            <p className="small">Bisa dilanjutkan di kasir</p>
+            <p>Produk siap jual di toko</p>
+            <h2>{storeProducts.length} posisi rak</h2>
+            <p className="small">Berstatus Dijual dengan stok &gt; 0</p>
           </section>
           <section className="metric">
-            <p>Transaksi selesai</p>
-            <h2>{doneCount + 11} nota</h2>
-            <p className="small">Sudah dibayar di toko</p>
+            <p>Member terdaftar</p>
+            <h2>{totalCustomers} member</h2>
+            <p className="small">Dapat dicari lewat nomor member / telepon</p>
           </section>
           <section className="metric">
-            <p>Pembeli member</p>
-            <h2>8 pelanggan</h2>
-            <p className="small">Dari transaksi hari ini</p>
+            <p>Nota sesi ini</p>
+            <h2>
+              {draftCount} draft · {doneCount} selesai
+            </h2>
+            <p className="small">Terhubung langsung ke database</p>
           </section>
         </div>
 
         <h2 className="workspace-heading">Akses cepat</h2>
-        <div className="quick-actions" style={{ "--action-count": design.actions.length }}>
-          {design.actions.map(([name, desc, label]) => (
-            <section key={name}>
-              <h3>{name}</h3>
-              <p>{desc}</p>
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={() => handleAction(label)}
-              >
-                {label}
-              </button>
-            </section>
-          ))}
+        <div className="quick-actions" style={{ "--action-count": 3 }}>
+          <section>
+            <h3>Buat nota baru</h3>
+            <p>Catat pembelian member atau nonmember di toko ini.</p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => go("/internal/karyawan/transaksi/baru")}
+            >
+              + Buat nota
+            </button>
+          </section>
+          <section>
+            <h3>Meja kasir</h3>
+            <p>Lanjutkan draft atau buka nota berdasarkan ID transaksi.</p>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => go("/internal/karyawan/transaksi")}
+            >
+              Buka daftar nota
+            </button>
+          </section>
+          <section>
+            <h3>Member</h3>
+            <p>Cari member lewat telepon/nomor atau daftarkan member baru.</p>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => go("/internal/karyawan/pelanggan")}
+            >
+              Buka member
+            </button>
+          </section>
         </div>
 
-        <h2 className="workspace-heading">{design.tableTitle}</h2>
+        <h2 className="workspace-heading">Nota terbaru sesi ini</h2>
         <div className="dashboard-table">
           <table>
             <thead>
               <tr>
-                {design.columns.map((col) => (
-                  <th key={col} scope="col">{col}</th>
-                ))}
-                <th scope="col">Aksi</th>
+                <th>Nomor nota</th>
+                <th>Pembeli</th>
+                <th>Status</th>
+                <th>Total bayar</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {transactions.map((trx) => {
-                const { subtotal, totalBayar } = computeTransactionTotals(trx);
-                const nilai = trx.status === "Selesai" ? totalBayar : subtotal;
-                return (
-                  <tr key={trx.nomor_nota}>
-                    <td><strong>{trx.nomor_nota}</strong></td>
-                    <td>{trx.pembeli}</td>
-                    <td><Status value={trx.status} /></td>
-                    <td>{formatRupiah(nilai)}</td>
-                    <td>{trx.created_by}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="button button-outline"
-                        onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
-                      >
-                        {trx.status === "Draft" ? "Lanjutkan" : "Lihat detail"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+              {transactions.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="muted">
+                    Belum ada nota dibuka pada sesi ini. Buat nota baru atau
+                    buka nota di menu Daftar nota.
+                  </td>
+                </tr>
+              ) : (
+                transactions.slice(0, 6).map((trx) => {
+                  const namaPembeli = trx.pelanggan
+                    ? `${trx.pelanggan.nama_pelanggan} (${trx.pelanggan.nomor_member})`
+                    : "Nonmember";
+                  const total =
+                    trx.pembayaran?.jumlah_pembayaran ??
+                    trx.ringkasan?.total_bayar ??
+                    0;
+                  return (
+                    <tr key={trx.id_transaksi}>
+                      <td>
+                        <strong>{trx.nomor_nota}</strong>
+                      </td>
+                      <td>{namaPembeli}</td>
+                      <td>
+                        <StatusBadge value={trx.status_transaksi} />
+                      </td>
+                      <td>{formatRupiah(total)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="button button-outline"
+                          onClick={() =>
+                            go(
+                              `/internal/karyawan/transaksi/${trx.id_transaksi}`,
+                            )
+                          }
+                        >
+                          {trx.status_transaksi === "draft"
+                            ? "Lanjutkan"
+                            : "Lihat detail"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
-
-        <div className="dashboard-mobile-cards">
-          {transactions.map((trx) => {
-            const { subtotal, totalBayar } = computeTransactionTotals(trx);
-            const nilai = trx.status === "Selesai" ? totalBayar : subtotal;
-            return (
-              <article key={trx.nomor_nota}>
-                <h3>{trx.nomor_nota}</h3>
-                <p>Pembeli: {trx.pembeli}</p>
-                <p><Status value={trx.status} /></p>
-                <p>Nilai nota: {formatRupiah(nilai)}</p>
-                <p>Pembuat: {trx.created_by}</p>
-                <button
-                  type="button"
-                  className="button button-outline"
-                  onClick={() => go(`/internal/karyawan/transaksi/${trx.nomor_nota}`)}
-                >
-                  {trx.status === "Draft" ? "Lanjutkan" : "Lihat detail"}
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      </>
+      </div>
     );
   }
 
   return (
-    <InternalLayout design={design} onAction={handleAction} activeNav={activeNav}>
+    <InternalLayout
+      design={design}
+      onAction={handleAction}
+      activeNav={activeNav}
+    >
       {content}
-      <a className="button button-outline mobile-logout" href="#/internal/login" onClick={keluarDariPortal}>
+      <a
+        className="button button-outline mobile-logout"
+        href="#/internal/login"
+        onClick={keluarDariPortal}
+      >
         Keluar
       </a>
       <footer className="workspace-footer">
-        Kidz Station · Operasional toko · Data simulasi
+        Kidz Station · Portal Kasir · {locationLabel}
       </footer>
     </InternalLayout>
   );
