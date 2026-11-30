@@ -7,7 +7,7 @@ export default function InternalLayout({
   onAction,
   activeNav,
   onLogout,
-  status = "Data simulasi",
+  status,
   children,
 }) {
   const current = activeNav || design.nav[0];

@@ -102,7 +102,11 @@ export default function AppRouter() {
       </main>
     );
   return (
-    <PageBoundary key={hash}>
+   <PageBoundary
+  key={hash.replace(
+    /^(\/internal\/karyawan\/transaksi\/\d+)\/selesai(?=\?|$)/,
+    "$1",
+  )}>
       <Suspense fallback={<LoadingState />}>{page}</Suspense>
     </PageBoundary>
   );

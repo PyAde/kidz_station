@@ -1484,7 +1484,7 @@ export function EmployeeTransactionDetailView({
               <input
                 type="number"
                 min={previewTotalBayar}
-                step="500"
+                step="0.01"
                 placeholder={`Minimal ${previewTotalBayar}`}
                 value={uangDiterima}
                 onChange={(e) => {

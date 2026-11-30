@@ -2,7 +2,7 @@
 
 Jalankan dari backend: python -m app.checks.api.check_api_staff
 """
-
+from __future__ import annotations
 from getpass import GetPassWarning
 from importlib.util import find_spec
 from typing import TYPE_CHECKING
