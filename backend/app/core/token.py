@@ -8,12 +8,10 @@ ALGORITMA = "HS256"
 MASA_BERLAKU = timedelta(hours=8)   
 
 class TokenTidakSah(Exception):
-    """Token rusak, dipalsukan, atau sudah kedaluwarsa."""
+    pass
 
 
 def _kunci() -> str:
-    # Dibaca lewat Settings, bukan os.getenv: pydantic-settings membaca .env
-    # ke objek Settings saja, tidak memasukkannya ke os.environ.
     kunci = get_settings().secret_key
     if kunci is None:
         raise RuntimeError("SECRET_KEY belum diisi di .env")
@@ -34,5 +32,5 @@ def buat_token(id_pengguna: int, peran_akses: str) -> str:
 def baca_token(token: str) -> dict:
     try:
         return jwt.decode(token, _kunci(), algorithms=[ALGORITMA])
-    except jwt.InvalidTokenError as e:   # termasuk token kedaluwarsa
+    except jwt.InvalidTokenError as e:
         raise TokenTidakSah() from e

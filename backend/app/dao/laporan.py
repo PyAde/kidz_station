@@ -13,7 +13,6 @@ def _filter_transaksi(dari: date | None, sampai: date | None, id_lokasi: int | N
     kondisi = [Transaksi.status_transaksi == "selesai", Transaksi.deleted_at.is_(None)]
     if dari is not None:
         kondisi.append(Transaksi.tanggal_pembayaran >= datetime.combine(dari, time.min))
-    # DATE/DATETIME MariaDB berhenti pada tahun 9999.
     if sampai is not None and sampai < date.max:
         batas_akhir = datetime.combine(sampai + timedelta(days=1), time.min)
         kondisi.append(Transaksi.tanggal_pembayaran < batas_akhir)

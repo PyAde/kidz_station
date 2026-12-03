@@ -368,7 +368,7 @@ export function EmployeeCreateDraftView({
 
   const [productQuery, setProductQuery] = useState("");
   const [qtyInput, setQtyInput] = useState("1");
-  const [ageInput, setAgeInput] = useState("8");
+  const [ageInput, setAgeInput] = useState("");
   const [discInput, setDiscInput] = useState("0");
   const [stagedItems, setStagedItems] = useState([]);
   const [warning, setWarning] = useState("");
@@ -411,7 +411,8 @@ export function EmployeeCreateDraftView({
   function addItemFromStock(stock) {
     setWarning("");
     const qty = parseInt(qtyInput, 10);
-    const usia = parseInt(ageInput, 10);
+    // Usia opsional: kosong berarti backend memakai usia_awal rentang produk.
+    const usia = ageInput.trim() === "" ? null : parseInt(ageInput, 10);
     const potongan = Number(discInput || 0);
     const harga = Number(stock.harga_jual);
 
@@ -431,12 +432,12 @@ export function EmployeeCreateDraftView({
       return;
     }
 
-    if (!Number.isInteger(usia) || usia < 0) {
-      setWarning("Usia pengguna wajib berupa angka 0 atau lebih.");
+    if (usia !== null && (!Number.isInteger(usia) || usia < 0)) {
+      setWarning("Usia pengguna harus berupa angka 0 atau lebih.");
       return;
     }
 
-    if (!usiaSesuaiRentang(usia, stock.rentang_usia)) {
+    if (usia !== null && !usiaSesuaiRentang(usia, stock.rentang_usia)) {
       setWarning(
         `Usia pengguna ${usia} tahun di luar rentang usia produk (${formatRentangUsia(stock.rentang_usia)}).`,
       );
@@ -700,7 +701,9 @@ export function EmployeeCreateDraftView({
                   </strong>
                   <p className="small muted" style={{ margin: "4px 0" }}>
                     Rak {item.kode_rak} · Jumlah {item.jumlah} · Usia pengguna{" "}
-                    {item.usia_pengguna} tahun
+                    {item.usia_pengguna === null
+                      ? "otomatis"
+                      : `${item.usia_pengguna} tahun`}
                     {item.potongan_per_produk > 0
                       ? ` · Potongan ${formatRupiah(item.potongan_per_produk)}/unit`
                       : ""}
@@ -772,7 +775,7 @@ export function EmployeeTransactionDetailView({
   // Tambah barang baru pada draft
   const [addProdId, setAddProdId] = useState("");
   const [addQty, setAddQty] = useState("1");
-  const [addAge, setAddAge] = useState("8");
+  const [addAge, setAddAge] = useState("");
   const [addDisc, setAddDisc] = useState("0");
 
   // Finalisasi pembayaran & poin
@@ -1046,13 +1049,17 @@ export function EmployeeTransactionDetailView({
       return;
     }
     const qty = parseInt(addQty, 10);
-    const usia = parseInt(addAge, 10);
+    const usia = addAge.trim() === "" ? null : parseInt(addAge, 10);
     const disc = Number(addDisc || 0);
     if (!Number.isInteger(qty) || qty < 1) {
       setActionError("Jumlah minimal 1 unit.");
       return;
     }
-    if (!usiaSesuaiRentang(usia, stock.rentang_usia)) {
+    if (usia !== null && (!Number.isInteger(usia) || usia < 0)) {
+      setActionError("Usia harus berupa angka 0 atau lebih.");
+      return;
+    }
+    if (usia !== null && !usiaSesuaiRentang(usia, stock.rentang_usia)) {
       setActionError(
         `Usia ${usia} tahun tidak sesuai rentang produk (${formatRentangUsia(stock.rentang_usia)}).`,
       );

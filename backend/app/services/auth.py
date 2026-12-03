@@ -43,5 +43,4 @@ def autentikasi(session: Session, nama_login: str, password: str) -> PenggunaInt
 
 
 def profil(pengguna: PenggunaInternal) -> PenggunaSayaOut:
-    """Data pengguna yang aman dikirim ke klien (tanpa password_hash)."""
     return PenggunaSayaOut.model_validate(pengguna)

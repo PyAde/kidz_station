@@ -1,13 +1,3 @@
-"""Cek fungsi baca di app/dao/persediaan.py terhadap database lokal.
-
-Jalankan dari folder backend:
-    python -m app.checks.dao.check_persediaan_dao
-
-Skrip ini hanya membaca. Bagian kunci_persediaan memakai SELECT ... FOR UPDATE,
-lalu transaksi di-rollback sehingga kunci baris langsung dilepas tanpa perubahan data.
-Hasil DAO dibandingkan dengan perhitungan ulang di Python dari semua baris persediaan.
-"""
-
 from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
@@ -42,7 +32,6 @@ def _baris(p: Persediaan) -> str:
 
 
 def _sudah_dimuat(objek: object, relasi: str) -> bool:
-    """True jika relasi sudah dimuat (selectinload), bukan menunggu lazy load."""
     return relasi not in inspect(objek).unloaded
 
 

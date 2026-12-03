@@ -26,7 +26,6 @@ def ambil_nota_lengkap(session: Session, id_transaksi: int) -> Transaksi | None:
 
 
 def cari_by_nomor_nota(session: Session, nomor_nota: str) -> Transaksi | None:
-    """Satu nota menurut nomor nota (tanpa detail), atau None."""
     query = select(Transaksi).where(Transaksi.nomor_nota == nomor_nota, BELUM_DIHAPUS)
     return session.scalars(query).first()
 
@@ -78,7 +77,6 @@ def nomor_nota_terakhir(session: Session, awalan: str) -> str | None:
 
 def nomor_baris_berikutnya(session: Session, id_transaksi: int, *, terkunci: bool = False) -> int:
     if terkunci:
-        # Baca versi terbaru setelah memperoleh kunci nota, di luar snapshot lama.
         query = (
             select(DetailTransaksi.no_baris)
             .where(DetailTransaksi.id_transaksi == id_transaksi)

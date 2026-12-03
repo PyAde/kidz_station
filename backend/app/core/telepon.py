@@ -4,15 +4,6 @@ POLA_TELEPON = re.compile(r"08[0-9]{8,11}")
 PEMISAH = re.compile(r"[\s\-.()]")
 
 def normalisasi_telepon(teks: str) -> str:
-    """Ubah masukan menjadi format simpan, misalnya 081234567890.
-
-    Contoh yang diterima:
-    - "0812-3456-7890"   -> "081234567890"
-    - "0812 3456 7890"   -> "081234567890"
-    - "+62 812 3456 7890" -> "081234567890"
-
-    Memunculkan ValueError jika hasilnya bukan nomor yang diawali 08.
-    """
     angka = PEMISAH.sub("", teks.strip())
 
     if angka.startswith("+62"):
@@ -28,8 +19,6 @@ def normalisasi_telepon(teks: str) -> str:
     return angka
 
 
-
-#  Test 
 if __name__ == "__main__":
     contoh = [
         "081234567890",

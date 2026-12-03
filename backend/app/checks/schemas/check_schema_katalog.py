@@ -1,9 +1,3 @@
-"""Uji schema katalog publik terhadap data asli. Hanya membaca database.
-
-Jalankan dari folder backend:
-    python -m app.checks.schemas.check_schema_katalog
-"""
-
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -25,16 +19,11 @@ def main() -> None:
 
             p = daftar[0]
 
-            # Tingkat 1: kolom yang langsung ada di objek ORM.
             dasar = ProdukDasarOut.model_validate(p)
 
-            # Tingkat 2: tambah total stok dari semua toko aktif.
             stok_total = total_stok_toko(session, [p.id_produk])[p.id_produk]
             katalog = ProdukKatalogOut(**dasar.model_dump(), stok_tersedia=stok_total)
 
-            # Tingkat 3: tambah stok per toko.
-            # Baris stok_per_toko tidak membawa no_telepon, jadi data toko diambil
-            # dari objek Lokasi (daftar_toko_aktif) dan dipasangkan lewat id_lokasi.
             toko_per_id = {lokasi.id_lokasi: lokasi for lokasi in daftar_toko_aktif(session)}
             rincian = [
                 StokTokoOut(

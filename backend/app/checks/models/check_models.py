@@ -1,5 +1,3 @@
-"""Bandingkan kolom, primary key, dan nama constraint tanpa mengubah database."""
-
 import re
 from typing import Any
 
@@ -20,14 +18,12 @@ from app.models import Base
 
 
 def ringkas_tipe(tipe: TypeEngine[Any]) -> str:
-    """Samakan alias tipe MySQL tanpa menghilangkan ukuran dan presisinya."""
     if isinstance(tipe, Boolean):
-        return "TINYINT"  # Boolean di model dipetakan ke kolom TINYINT 0/1
+        return "TINYINT"
 
     nama = str(tipe.compile(dialect=mysql.dialect()))
     nama = re.sub(r"^INTEGER\b", "INT", nama)
     nama = re.sub(r"^NUMERIC\b", "DECIMAL", nama)
-    # Lebar tampilan integer hasil refleksi, misalnya INT(11), bukan kapasitas.
     nama = re.sub(r"^(TINYINT|SMALLINT|MEDIUMINT|INT|BIGINT)\(\d+\)", r"\1", nama)
     if isinstance(tipe, Numeric):
         nama = nama.replace(", ", ",")
@@ -35,7 +31,6 @@ def ringkas_tipe(tipe: TypeEngine[Any]) -> str:
 
 
 def ringkas_ekspresi(ekspresi: str) -> list[str]:
-    """Abaikan format SQL, tetapi pertahankan isi literal seperti 'tidak ada'."""
     token = re.findall(
         r"'(?:''|\\.|[^'\\])*'|\"(?:\"\"|\\.|[^\"\\])*\"|`(?:``|[^`])*`"
         r"|[a-zA-Z_][a-zA-Z_0-9]*|\d+|[^\s]",
@@ -45,8 +40,6 @@ def ringkas_ekspresi(ekspresi: str) -> list[str]:
         bagian if bagian.startswith(("'", '"')) else bagian.strip("`").lower()
         for bagian in token
     ]
-    # MySQL menambahkan charset pada CAST AS CHAR saat merefleksikan ekspresi.
-    # Koneksi proyek memakai utf8mb4; charset lain tetap dianggap berbeda.
     indeks = 0
     while indeks < len(token) - 1:
         if token[indeks:indeks + 2] == ["charset", "utf8mb4"]:
@@ -54,7 +47,6 @@ def ringkas_ekspresi(ekspresi: str) -> list[str]:
         else:
             indeks += 1
 
-    # Hapus hanya kurung yang membungkus seluruh ekspresi.
     while token and token[0] == "(" and token[-1] == ")":
         kedalaman = 0
         for indeks, bagian in enumerate(token):
@@ -81,7 +73,6 @@ def periksa_tabel(insp: Inspector, tabel: Table) -> list[str]:
     beda: list[str] = []
     nama = tabel.name
 
-    # 1. Kolom: nama, urutan, tipe, nullable, autoincrement, dan generated column
     kolom_db = {k["name"]: k for k in insp.get_columns(nama)}
     nama_model = [k.name for k in tabel.columns]
     if nama_model != list(kolom_db):
@@ -122,7 +113,6 @@ def periksa_tabel(insp: Inspector, tabel: Table) -> list[str]:
                     f"vs database {ekspresi_db!r}"
                 )
             if "persisted" in computed_db:
-                # MySQL memakai VIRTUAL jika persisted tidak ditentukan.
                 tersimpan_model = bool(computed_model.persisted)
                 if tersimpan_model != computed_db["persisted"]:
                     beda.append(
@@ -130,13 +120,11 @@ def periksa_tabel(insp: Inspector, tabel: Table) -> list[str]:
                         f"vs database {computed_db['persisted']}"
                     )
 
-    # 2. Primary key
     pk_model = [k.name for k in tabel.primary_key.columns]
     pk_db = insp.get_pk_constraint(nama)["constrained_columns"]
     if pk_model != pk_db:
         beda.append(f"Primary key: model {pk_model} vs database {pk_db}")
 
-    # 3. Nama constraint: UNIQUE, FOREIGN KEY, dan CHECK
     bandingkan_himpunan(
         "UNIQUE",
         {
@@ -183,7 +171,6 @@ def main() -> None:
         insp = inspect(engine)
         tabel_db = set(insp.get_table_names())
 
-        # Inspeksi tidak membutuhkan pengurutan dependensi foreign key.
         for tabel in sorted(Base.metadata.tables.values(), key=lambda tabel: tabel.name):
             if tabel.name not in tabel_db:
                 print(f"[TIDAK ADA] {tabel.name}: tabel tidak ditemukan di database")

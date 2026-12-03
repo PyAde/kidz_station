@@ -22,7 +22,6 @@ class PersediaanBaruIn(BaseModel):
 class PersediaanUbahIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    # Default dipakai untuk field yang absen. Null eksplisit tetap ditolak.
     stok_total: JumlahStok = Field(default=None)
     stok_disisihkan: JumlahStok = Field(default=None)
     batas_stok_minimum: JumlahStok = Field(default=None)

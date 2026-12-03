@@ -1,15 +1,3 @@
-"""Pengecekan service login (app/services/auth.py).
-
-Jalankan dari folder backend:
-
-    python -m app.checks.services.check_auth            # hanya membaca
-    python -m app.checks.services.check_auth --uji-login
-
-Mode bawaan hanya membaca. Flag --uji-login memasang hash argon2 sementara pada
-satu akun, menguji login berhasil, password salah, dan akun nonaktif, lalu
-selalu rollback sehingga data tidak berubah. Password dan hash tidak dicetak.
-"""
-
 import sys
 
 from sqlalchemy import select

@@ -44,7 +44,7 @@ def main() -> None:
                         tanggal_lahir=date.today() + timedelta(days=1))),
                     TanggalLahirTidakValid)
 
-        session.commit = session.flush          # jangan simpan permanen
+        session.commit = session.flush
         baru = daftar_member_baru(session, MemberBaruIn(
             nama_pelanggan="Uji Coba", no_telepon="081299990000"))
         print("member baru       :", baru.nomor_member, baru.no_telepon, baru.status_member)

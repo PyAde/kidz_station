@@ -66,7 +66,6 @@ class ProdukBaruIn(BaseModel):
 class ProdukUbahIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
-    # Default dipakai untuk field yang absen. Null eksplisit tetap ditolak.
     nama_produk: NamaProduk = Field(default=None)
     merek: NamaSingkat = Field(default=None)
     nama_kategori: NamaSingkat = Field(default=None)

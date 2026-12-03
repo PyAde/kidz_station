@@ -106,8 +106,6 @@ def _hitung_ulang_promo(rincian: RincianNota) -> None:
         nominal = promo_master.nilai_diskon
         if promo_master.jenis_diskon == "persen":
             nominal = dasar * nominal / 100
-        # Alokasi mengikuti selisih total kumulatif agar pembulatan tidak
-        # membuat jumlah snapshot promo berbeda dari potongan nota.
         berikutnya = min(dasar, kumulatif + nominal)
         potongan = _rupiah(berikutnya) - _rupiah(kumulatif)
         if potongan > BATAS_UANG_DB:
@@ -130,7 +128,6 @@ def _ringkasan(rincian: RincianNota) -> RingkasanNotaOut:
     potongan_promo = sum((item.nominal_potongan for item in rincian.promo), NOL)
     sisa = subtotal - potongan_barang - potongan_promo
     if nota.status_transaksi == "selesai":
-        # Gunakan pembayaran dan poin yang tersimpan, termasuk untuk nota lama.
         saldo = nota.saldo_poin_sebelum or 0
         potongan_poin = nota.potongan_poin
         total = nota.jumlah_pembayaran
@@ -256,8 +253,6 @@ def ambil_nota(session: Session, pengguna: PenggunaInternal, id_transaksi: int) 
 def _ubah_nota(
     session: Session, pengguna: PenggunaInternal, id_transaksi: int, *, finalisasi: bool = False,
 ) -> Iterator[RincianNota]:
-    # Savepoint memisahkan satu operasi dari pekerjaan lain pada Session yang
-    # sama. Rollback mencakup stok, promo, member, serta pembayaran operasi ini.
     with session.begin_nested():
         wajib_karyawan(pengguna)
         nota = transaksi.kunci_transaksi(session, id_transaksi, termasuk_dihapus=True)
@@ -313,16 +308,22 @@ def _cek_potongan(potongan: Decimal, harga: Decimal) -> None:
         raise InputKasirTidakValid("potongan_per_produk", "Potongan tidak boleh melebihi harga satuan")
 
 
+def _usia_baris(produk: Produk, usia: int | None) -> int:
+    rentang = produk.rentang_usia
+    if usia is None:
+        return rentang.usia_awal
+    if usia < rentang.usia_awal or (rentang.usia_akhir is not None and usia > rentang.usia_akhir):
+        label = f"{rentang.usia_awal}+" if rentang.usia_akhir is None else f"{rentang.usia_awal}–{rentang.usia_akhir}"
+        raise InputKasirTidakValid("usia_pengguna", f"Usia pengguna harus dalam rentang {label} tahun")
+    return usia
+
+
 def tambah_baris(
     session: Session, pengguna: PenggunaInternal, id_transaksi: int, data: BarisBaruIn
 ) -> NotaOut:
     with _ubah_nota(session, pengguna, id_transaksi) as rincian:
         barang, produk = _barang_untuk_nota(session, rincian, data.id_persediaan)
-        rentang = produk.rentang_usia
-        usia = data.usia_pengguna
-        if usia < rentang.usia_awal or (rentang.usia_akhir is not None and usia > rentang.usia_akhir):
-            label = f"{rentang.usia_awal}+" if rentang.usia_akhir is None else f"{rentang.usia_awal}–{rentang.usia_akhir}"
-            raise InputKasirTidakValid("usia_pengguna", f"Usia pengguna harus dalam rentang {label} tahun")
+        usia = _usia_baris(produk, data.usia_pengguna)
         harga = produk.harga_jual
         _cek_potongan(data.potongan_per_produk, harga)
         serak = [item for item in rincian.baris if item.id_persediaan == barang.id_persediaan]
@@ -360,17 +361,19 @@ def ubah_baris(
 ) -> NotaOut:
     with _ubah_nota(session, pengguna, id_transaksi) as rincian:
         item = _baris(rincian, no_baris)
-        barang, _ = _barang_untuk_nota(session, rincian, item.id_persediaan)
+        barang, produk = _barang_untuk_nota(session, rincian, item.id_persediaan)
         perubahan = data.model_dump(exclude_unset=True)
         jumlah = perubahan.get("jumlah", item.jumlah)
         potongan = perubahan.get("potongan_per_produk", item.potongan_per_produk)
+        usia = (_usia_baris(produk, perubahan["usia_pengguna"])
+                if "usia_pengguna" in perubahan else item.usia_pengguna)
         _cek_potongan(potongan, item.harga_satuan)
         lain = sum(
             baris.jumlah for baris in rincian.baris
             if baris.id_persediaan == item.id_persediaan and baris.no_baris != no_baris
         )
         _cek_jumlah_tersedia(barang, jumlah + lain)
-        item.jumlah, item.potongan_per_produk = jumlah, potongan
+        item.jumlah, item.potongan_per_produk, item.usia_pengguna = jumlah, potongan, usia
         _hitung_ulang_promo(rincian)
         return _keluaran(rincian)
 

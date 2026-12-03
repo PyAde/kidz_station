@@ -1,5 +1,3 @@
-"""Cek laporan melalui TestClient. Siapkan password akun dummy pada terminal."""
-
 from getpass import GetPassWarning
 
 from fastapi.testclient import TestClient

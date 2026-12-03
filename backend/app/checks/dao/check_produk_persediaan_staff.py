@@ -1,5 +1,3 @@
-"""Cek query internal dengan database lokal. Operasi tulis diuji dengan mock Session."""
-
 from unittest.mock import call, create_autospec
 
 from sqlalchemy import event, inspect, select

@@ -274,7 +274,7 @@ Ketentuan implementasi:
 - Relasi “mencatat” pada ERD Chen dapat dipetakan ke `created_by`. Jangan menambah `id_pengguna` kedua di transaksi dengan arti yang sama. Jika benar-benar diperlukan kasir penanggung jawab yang berbeda dari pembuat data, tetapkan kebutuhan itu terlebih dahulu.
 - Jangan menduplikasi pembuat transaksi dengan kolom lain yang maknanya sama. Penanggung jawab kasir yang berbeda harus memiliki kebutuhan bisnis tersendiri.
 - Validasi `no_baris > 0`, `jumlah > 0`, harga/biaya tidak negatif, dan potongan per produk tidak melebihi harga satuan.
-- `usia_pengguna` masih wajib pada SQL acuan. Jangan menggantinya dengan umur pemilik akun/member atau angka acak. Masukan kasir harus sesuai dengan rentang usia produk.
+- `usia_pengguna` masih wajib (NOT NULL) pada SQL acuan, tetapi opsional di request kasir sejak 3 Desember 2026: jika kosong, backend mengisi `usia_awal` rentang produk tanpa cek rentang; jika dikirim, harus sesuai rentang usia produk. Jangan menggantinya dengan umur pemilik akun/member atau angka acak. Lihat [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md#barang-dan-stok).
 - Snapshot harga satuan, biaya per produk, dan potongan disimpan pada detail. Perubahan harga master tidak boleh menulis ulang nilai transaksi selesai.
 - Transaksi selesai memerlukan setidaknya satu baris barang dan data pembayaran yang sesuai.
 - `dikonfirmasi_pada` boleh NULL pada draft; harus terisi saat selesai.

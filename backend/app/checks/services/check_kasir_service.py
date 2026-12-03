@@ -1,5 +1,3 @@
-"""Uji kasir di MariaDB lokal. Semua perubahan data di-rollback."""
-
 from decimal import Decimal, ROUND_HALF_UP
 from unittest.mock import patch
 
@@ -74,6 +72,29 @@ def rupiah(angka):
     return angka.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
 
 
+def uji_usia_otomatis(session, pegawai, stok):
+    rentang = stok.produk.rentang_usia
+    id_nota = kasir.buat_nota(session, pegawai, None).id_transaksi
+    otomatis = kasir.tambah_baris(session, pegawai, id_nota, BarisBaruIn(id_persediaan=stok.id_persediaan, jumlah=1))
+    no_baris = otomatis.baris[0].no_baris
+    catat("Tambah baris tanpa usia diisi usia_awal produk",
+          len(otomatis.baris) == 1 and otomatis.baris[0].usia_pengguna == rentang.usia_awal
+          and session.get(DetailTransaksi, (id_nota, no_baris)).usia_pengguna == rentang.usia_awal)
+    gabung = kasir.tambah_baris(session, pegawai, id_nota, input_baris(stok))
+    catat("Baris usia otomatis bergabung dengan usia yang sama",
+          len(gabung.baris) == 1 and gabung.baris[0].jumlah == 2)
+    usia_salah = rentang.usia_akhir + 1 if rentang.usia_akhir is not None else rentang.usia_awal - 1
+    if usia_salah >= 0:
+        ditolak("PATCH usia di luar rentang", kasir.InputKasirTidakValid,
+                lambda: kasir.ubah_baris(session, pegawai, id_nota, no_baris, BarisUbahIn(usia_pengguna=usia_salah)),
+                field="usia_pengguna", pesan="rentang")
+    if rentang.usia_akhir is None or rentang.usia_akhir > rentang.usia_awal:
+        kasir.ubah_baris(session, pegawai, id_nota, no_baris, BarisUbahIn(usia_pengguna=rentang.usia_awal + 1))
+    ulang = kasir.ubah_baris(session, pegawai, id_nota, no_baris, BarisUbahIn(usia_pengguna=None))
+    catat("PATCH usia null diisi ulang usia_awal", ulang.baris[0].usia_pengguna == rentang.usia_awal)
+    kasir.batalkan_nota(session, pegawai, id_nota)
+
+
 def uji(session: Session):
     pegawai, a, b = cari_persiapan(session)
     stok_lain = session.scalar(select(Persediaan).where(Persediaan.id_lokasi != pegawai.id_lokasi).limit(1))
@@ -131,6 +152,7 @@ def uji(session: Session):
         target = a
     ditolak("Usia di luar rentang", kasir.InputKasirTidakValid,
             lambda: tambah(input_baris(target, usia=usia_salah)), field="usia_pengguna", pesan="rentang")
+    uji_usia_otomatis(session, pegawai, a)
     ditolak("Persediaan beda lokasi", kasir.InputKasirTidakValid,
             lambda: tambah(input_baris(stok_lain)), field="id_persediaan")
     ditolak("Potongan per unit melebihi harga", kasir.InputKasirTidakValid,

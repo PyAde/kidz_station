@@ -1,14 +1,3 @@
-"""Akses produk untuk katalog publik dan pengelolaan internal.
-
-Repository hanya mengambil data. Ia tidak melakukan commit dan tidak memutuskan
-respons HTTP; keputusan "produk tidak ditemukan -> 404" ada di lapisan API.
-
-Aturan data publik yang dijaga di sini:
-- hanya produk berstatus 'Dijual';
-- stok yang dihitung hanya dari lokasi berjenis 'Toko' yang aktif (gudang tidak ikut);
-- stok tersedia = stok_total - stok_disisihkan, dijumlahkan dari semua rak di toko yang sama.
-"""
-
 from collections.abc import Sequence
 
 from sqlalchemy import Integer, Row, and_, cast, exists, func, or_, select
@@ -25,7 +14,6 @@ LOKASI_TOKO_AKTIF = and_(Lokasi.jenis_lokasi == "Toko", Lokasi.aktif.is_(True))
 
 
 def daftar_produk_dijual(session: Session) -> list[Produk]:
-    """Semua produk berstatus Dijual, urut nama, beserta rentang usianya."""
     query = (
         select(Produk)
         .where(Produk.status_produk == STATUS_DIJUAL)
@@ -74,9 +62,6 @@ def total_stok_toko(
 def stok_per_toko(
     session: Session, id_produk: int
 ) -> Sequence[Row[tuple[int, str, str, str, int]]]:
-    """Stok tersedia satu produk di setiap toko aktif, termasuk toko yang stoknya 0."""
-
-    # Kolom toko yang ingin ditampilkan.
     kolom_toko = (
         Lokasi.id_lokasi,
         Lokasi.kode_lokasi,
@@ -84,12 +69,8 @@ def stok_per_toko(
         Lokasi.alamat_lokasi,
     )
 
-    # Jumlah stok tersedia dari semua rak di satu toko.
-    # SUM menghasilkan NULL bila toko tidak punya baris persediaan,
-    # COALESCE mengubahnya menjadi 0, CAST membuat hasilnya int (bukan Decimal).
     jumlah_stok = cast(func.coalesce(func.sum(STOK_TERSEDIA), 0), Integer)
 
-    # Pasangkan toko dengan baris persediaan produk ini saja.
     syarat_gabung = and_(
         Persediaan.id_lokasi == Lokasi.id_lokasi,
         Persediaan.id_produk == id_produk,
@@ -97,7 +78,6 @@ def stok_per_toko(
 
     query = (
         select(*kolom_toko, jumlah_stok.label("stok_tersedia"))
-        # LEFT JOIN: toko tetap muncul walaupun tidak punya stok produk ini.
         .outerjoin(Persediaan, syarat_gabung)
         .where(LOKASI_TOKO_AKTIF)
         .group_by(*kolom_toko)

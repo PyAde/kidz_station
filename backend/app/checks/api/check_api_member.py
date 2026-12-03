@@ -1,9 +1,3 @@
-"""Uji endpoint member dengan FastAPI TestClient dan rollback.
-
-Jalankan dari folder backend dengan virtual environment aktif.
-    python -m app.checks.api.check_api_member
-"""
-
 from __future__ import annotations
 
 import re
@@ -54,7 +48,6 @@ def login(client: TestClient, nama_login: str) -> dict[str, str]:
         "/api/auth/login", json={"nama_login": nama_login, "password": password}
     )
     if respons.status_code != 200:
-        # Detail validasi login bisa memuat kembali input password.
         raise SystemExit(f"Login {nama_login} gagal (HTTP {respons.status_code}).")
     token = objek_json(respons).get("access_token")
     if not isinstance(token, str) or not token:

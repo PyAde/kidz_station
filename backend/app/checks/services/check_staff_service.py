@@ -1,5 +1,3 @@
-"""Cek service produk dan persediaan dalam transaksi yang selalu di-rollback."""
-
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -210,7 +208,6 @@ def uji_service(session: Session) -> None:
 
 
 def uji_bentrok_database(session: Session) -> None:
-    """Lewati pengecekan awal supaya constraint DB menjadi lapisan terakhir."""
     contoh = session.scalar(select(Produk).order_by(Produk.id_produk))
     data = data_produk_baru(session, contoh.id_rentang_usia) | {"sku": contoh.sku}
     with patch("app.dao.produk.cari_by_sku", return_value=None):

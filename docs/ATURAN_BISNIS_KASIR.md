@@ -9,9 +9,13 @@
 
 ## Barang dan stok
 
-- Barang harus berstatus `Dijual` dan berasal dari persediaan di lokasi nota. Jumlah harus positif dan usia pengguna wajib berada dalam rentang produk, termasuk kedua batasnya. Jika batas usia akhir kosong, usia dapat melebihi batas awal. Usia di luar rentang mendapat 422 dengan pesan yang menyebutkan rentangnya.
+- Barang harus berstatus `Dijual` dan berasal dari persediaan di lokasi nota. Jumlah harus positif.
+- Usia pengguna bersifat opsional pada request tambah dan ubah baris (revisi 3 Desember 2026). Kolom `detail_transaksi.usia_pengguna` tetap `NOT NULL` dengan CHECK `>= 0`; struktur database tidak berubah.
+  - Jika usia tidak dikirim atau `null`, backend mengisi kolom dengan `usia_awal` rentang usia produk pada persediaan yang dipilih, tanpa pengecekan rentang. Nilai ini adalah isian bawaan, bukan usia anak yang sebenarnya.
+  - Jika usia dikirim, nilainya harus `>= 0` dan berada dalam rentang produk, termasuk kedua batasnya. Jika batas usia akhir kosong, usia dapat melebihi batas awal. Usia di luar rentang mendapat 422 dengan pesan yang menyebutkan rentangnya.
+  - Pada ubah baris, field usia yang tidak dikirim mempertahankan nilai lama, `null` mengisi ulang dengan `usia_awal`, dan angka diperiksa terhadap rentang seperti di atas.
 - Saat menambah baris, simpan `produk.harga_jual` sebagai `harga_satuan` dan `persediaan.biaya_rata_rata` sebagai `biaya_per_produk`. Potongan satuan harus berada di antara nol dan harga satuan.
-- Tambahan dengan persediaan, usia, harga satuan, dan potongan satuan yang sama menambah kuantitas baris yang sudah ada. Baris berbeda memakai nomor baris berikutnya.
+- Tambahan dengan persediaan, usia, harga satuan, dan potongan satuan yang sama menambah kuantitas baris yang sudah ada. Usia yang dibandingkan adalah nilai yang tersimpan, termasuk hasil isian otomatis, sehingga baris tanpa usia bergabung dengan baris yang usianya sama dengan `usia_awal` produk. Baris berbeda memakai nomor baris berikutnya.
 - Total unit dari satu persediaan pada nota harus muat dalam `stok_total - stok_disisihkan`. Jika jumlah melebihi stok yang tersedia ketika menambah atau mengubah barang, kembalikan 409. Draft tidak mengurangi atau menyisihkan stok.
 
 ## Ringkasan dan promo

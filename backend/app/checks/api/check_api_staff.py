@@ -1,7 +1,3 @@
-"""Cek API staff dan owner dengan akun lokal, tanpa commit data.
-
-Jalankan dari backend: python -m app.checks.api.check_api_staff
-"""
 from __future__ import annotations
 from getpass import GetPassWarning
 from importlib.util import find_spec

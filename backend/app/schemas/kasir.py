@@ -27,14 +27,14 @@ class NotaUbahIn(InputKasir):
 class BarisBaruIn(InputKasir):
     id_persediaan: Id
     jumlah: Id
-    usia_pengguna: Usia
+    usia_pengguna: Usia | None = None
     potongan_per_produk: UangSatuan = Decimal("0.00")
 
 
 class BarisUbahIn(InputKasir):
-    # Field yang absen memakai nilai lama, sedangkan null eksplisit ditolak.
     jumlah: Id = Field(default=None)
     potongan_per_produk: UangSatuan = Field(default=None)
+    usia_pengguna: Usia | None = Field(default=None)
 
 
 class SelesaikanNotaIn(InputKasir):

@@ -386,8 +386,8 @@ Karyawan dapat membuat dan mengubah nota pada toko aktif penempatannya. Karyawan
 | `POST /api/internal/transaksi` | `{ "id_pelanggan": null }` | Buat nota draft. 201 |
 | `GET /api/internal/transaksi/{id}` | – | Lihat nota |
 | `PATCH /api/internal/transaksi/{id}` | `{ "id_pelanggan": 1 }` | Pasang/lepas member (`null` = nonmember) |
-| `POST /api/internal/transaksi/{id}/baris` | `{ "id_persediaan": 2, "jumlah": 1, "usia_pengguna": 14, "potongan_per_produk": "0.00" }` | Tambah barang atau gabungkan baris identik. 201 |
-| `PATCH /api/internal/transaksi/{id}/baris/{no_baris}` | `{ "jumlah": 2 }` | Ubah jumlah/potongan |
+| `POST /api/internal/transaksi/{id}/baris` | `{ "id_persediaan": 2, "jumlah": 1, "potongan_per_produk": "0.00" }`; `usia_pengguna` opsional, misalnya `14` | Tambah barang atau gabungkan baris identik. 201 |
+| `PATCH /api/internal/transaksi/{id}/baris/{no_baris}` | `{ "jumlah": 2 }`; opsional `potongan_per_produk` dan `usia_pengguna` | Ubah jumlah/potongan/usia |
 | `DELETE /api/internal/transaksi/{id}/baris/{no_baris}` | – | Hapus barang |
 | `PUT /api/internal/transaksi/{id}/promo/{id_promo}` | – | Pasang promo. Pengulangan tetap menghasilkan satu pemakaian promo. |
 | `DELETE /api/internal/transaksi/{id}/promo/{id_promo}` | – | Lepas promo |
@@ -411,5 +411,12 @@ Request `selesaikan`:
 - 200: objek Nota dengan `status_transaksi: "selesai"`.
 - 409: `"Stok tidak cukup untuk GP-078"`, `"Nota sudah selesai"`, `"Nota belum berisi barang"`.
 - 422: poin melebihi saldo atau batas, uang kurang dari total, referensi kosong untuk non-tunai.
+
+Aturan `usia_pengguna` pada tambah dan ubah baris:
+
+- Tidak dikirim atau `null` pada tambah baris: backend menyimpan `usia_awal` rentang usia produk tanpa pengecekan rentang. Respons tetap memuat `usia_pengguna` berisi nilai yang tersimpan.
+- Dikirim: harus bilangan bulat `>= 0` dan berada dalam rentang produk; selain itu 422 dengan `loc` berakhir `usia_pengguna`.
+- Pada `PATCH` baris: field tidak dikirim berarti nilai lama tetap, `null` mengisi ulang dengan `usia_awal`, dan angka diperiksa terhadap rentang.
+- Penggabungan baris identik membandingkan usia yang tersimpan, termasuk hasil isian otomatis.
 
 Error umum kasir mencakup 404 untuk nota, baris, atau promo yang tidak ditemukan, 403 untuk akses nota di lokasi lain, 409 untuk perubahan pada nota yang sudah tidak berstatus draft, dan 422 untuk usia di luar rentang produk, barang dari lokasi lain, atau masukan lain yang tidak valid.

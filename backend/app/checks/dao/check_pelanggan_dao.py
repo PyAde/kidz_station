@@ -25,7 +25,6 @@ def _tanda(benar: bool) -> str:
 
 
 def _format_dengan_pemisah(telepon: str) -> str:
-    """081200000001 -> 0812-0000-0001, meniru ketikan kasir."""
     return f"{telepon[:4]}-{telepon[4:8]}-{telepon[8:]}"
 
 
@@ -70,7 +69,6 @@ def cek_baca(session: Session, semua: list[Pelanggan]) -> None:
 
 
 def cek_tambah(session: Session, contoh: Pelanggan) -> None:
-    """Uji tambah_pelanggan. Pemanggil WAJIB rollback sesudahnya."""
     print("\n4. tambah_pelanggan (di dalam transaksi yang akan di-rollback):")
 
     if cari_by_nomor_member(session, MEMBER_UJI) or cari_by_telepon(session, TELEPON_UJI):

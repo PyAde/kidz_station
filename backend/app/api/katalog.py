@@ -44,11 +44,9 @@ def detail_produk(
 
 @router.get("/lokasi", response_model=list[TokoOut])
 def daftar_lokasi(db: SesiDb) -> list[TokoOut]:
-    """Daftar toko aktif untuk halaman lokasi."""
     return service.daftar_toko(db)
 
 
 @router.get("/rentang-usia", response_model=list[RentangUsiaOut])
 def daftar_rentang_usia(db: SesiDb) -> list[RentangUsiaOut]:
-    """Semua rentang usia untuk pilihan filter katalog."""
     return service.daftar_rentang(db)

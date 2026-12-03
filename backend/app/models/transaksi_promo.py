@@ -12,19 +12,12 @@ if TYPE_CHECKING:
 
 
 class TransaksiPromo(Base):
-    """Association object: promo yang dipakai di satu transaksi beserta potongan aktualnya.
-
-    Bukan many-to-many sederhana, karena `nominal_potongan` adalah hasil hitung
-    saat transaksi itu terjadi dan tidak boleh dihitung ulang dari definisi promo.
-    """
-
     __tablename__ = "transaksi_promo"
     __table_args__ = (
         CheckConstraint("nominal_potongan >= 0", name="ck_transaksi_promo_potongan"),
         {"mysql_engine": "InnoDB"},
     )
 
-    # PK gabungan (id_transaksi, id_promo): satu promo paling banyak sekali per transaksi.
     id_transaksi: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("transaksi.id_transaksi", name="fk_transaksi_promo_transaksi"),

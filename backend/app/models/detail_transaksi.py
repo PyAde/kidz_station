@@ -34,7 +34,6 @@ class DetailTransaksi(Base):
         {"mysql_engine": "InnoDB"},
     )
 
-    # PK gabungan (id_transaksi, no_baris): keduanya diisi aplikasi, bukan AUTO_INCREMENT.
     id_transaksi: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("transaksi.id_transaksi", name="fk_detail_transaksi"),

@@ -1,4 +1,3 @@
-"""Uji kasir melalui TestClient. Input password tersembunyi dan rollback di akhir."""
 
 from decimal import Decimal
 from getpass import GetPassWarning
@@ -116,7 +115,17 @@ def uji(client: TestClient, session: Session):
     assert draft.baris[0].jumlah == 1
     draft = nota("Hapus baris", client.delete(url_baris, headers=pegawai))
     assert not draft.baris
-    nota("Tambahkan baris kembali", client.post(f"{url}/baris", headers=pegawai, json=baris), 201)
+    tanpa_usia = {key: nilai for key, nilai in baris.items() if key != "usia_pengguna"}
+    draft = nota("Tambah baris tanpa usia", client.post(f"{url}/baris", headers=pegawai, json=tanpa_usia), 201)
+    assert len(draft.baris) == 1 and draft.baris[0].usia_pengguna == usia["usia_awal"], "Usia otomatis bukan usia_awal"
+    draft = nota("Tambahkan baris kembali", client.post(f"{url}/baris", headers=pegawai, json=baris), 201)
+    assert len(draft.baris) == 1 and draft.baris[0].jumlah == 2, "Usia otomatis tidak bergabung dengan usia yang sama"
+    url_baris = f"{url}/baris/{draft.baris[0].no_baris}"
+    catat("Ubah usia di luar rentang", client.patch(
+        url_baris, headers=pegawai, json={"usia_pengguna": usia_salah},
+    ), 422, field="usia_pengguna")
+    draft = nota("Ubah usia null diisi usia awal", client.patch(url_baris, headers=pegawai, json={"usia_pengguna": None}))
+    assert draft.baris[0].usia_pengguna == usia["usia_awal"]
     url_promo = f"{url}/promo/{id_promo}"
     draft = nota("Pasang promo", client.put(url_promo, headers=pegawai))
     assert len(draft.promo) == 1

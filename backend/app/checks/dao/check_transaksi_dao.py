@@ -1,13 +1,3 @@
-"""Cek fungsi di app/dao/transaksi.py terhadap database lokal.
-
-Jalankan dari folder backend:
-    python -m app.checks.dao.check_transaksi_dao
-
-Skrip ini hanya membaca. Bagian kunci_transaksi memakai SELECT ... FOR UPDATE,
-lalu transaksi di-rollback sehingga kunci baris langsung dilepas tanpa perubahan data.
-Hasil DAO dibandingkan dengan perhitungan ulang di Python dari semua baris transaksi.
-"""
-
 from collections import defaultdict
 from datetime import timedelta
 
@@ -41,18 +31,14 @@ def _ids(daftar: list[Transaksi]) -> list[int]:
 
 
 def _urut_terbaru(daftar: list[Transaksi]) -> list[Transaksi]:
-    """Urutan yang diharapkan dari daftar_transaksi: tanggal terbaru, lalu id terbesar."""
     return sorted(daftar, key=lambda t: (t.tanggal_transaksi, t.id_transaksi), reverse=True)
 
 
 def _awalan(nomor_nota: str) -> str:
-    """TK01-20261110-0001 -> TK01-20261110-"""
     return nomor_nota.rsplit("-", 1)[0] + "-"
 
 
 class PenghitungQuery:
-    """Menghitung query SQL yang dikirim engine, untuk mendeteksi N+1."""
-
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
         self.jumlah = 0

@@ -1,5 +1,3 @@
-"""Bandingkan kelima laporan Python dan SQL. Pemeriksaan hanya menjalankan SELECT."""
-
 from datetime import date
 from pathlib import Path
 import re

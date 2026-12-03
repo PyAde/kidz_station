@@ -1,11 +1,3 @@
-"""Pintu masuk aplikasi FastAPI Kidz Station.
-
-Jalankan dari folder backend:
-    uvicorn app.main:app --reload
-
-Tidak ada create_all/drop_all di sini: tabel sudah ada di database.
-"""
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,7 +12,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allow_headers=["*"],  # termasuk Authorization: Bearer <token>
+    allow_headers=["*"],  
 )
 
 app.include_router(katalog.router)

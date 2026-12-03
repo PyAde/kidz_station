@@ -1,10 +1,3 @@
-"""Membaca isi transaksi_promo lewat ORM. Hanya SELECT, tidak mengubah data.
-
-Aturan basis, urutan, dan kombinasi promo belum disepakati, jadi skrip ini
-tidak menghitung ulang potongan dari definisi promo. Yang diperiksa hanya hal
-yang pasti salah: total potongan promo melebihi subtotal barang notanya.
-"""
-
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -37,8 +30,6 @@ def main() -> None:
                 print("Tabel transaksi_promo belum berisi data.")
                 return
 
-            # Subtotal barang per transaksi dihitung terpisah agar tidak
-            # tergandakan oleh join dengan beberapa promo.
             subtotal_query = select(
                 DetailTransaksi.id_transaksi,
                 func.sum(

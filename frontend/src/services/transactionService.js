@@ -88,14 +88,18 @@ export async function tambahBarisNota(
   idTransaksi,
   { id_persediaan, jumlah, usia_pengguna, potongan_per_produk = 0 },
 ) {
+  const body = {
+    id_persediaan: Number(id_persediaan),
+    jumlah: Number(jumlah),
+    potongan_per_produk: Number(potongan_per_produk || 0).toFixed(2),
+  };
+  // Usia opsional: jika kosong, backend mengisi usia_awal rentang produk.
+  if (usia_pengguna !== null && usia_pengguna !== undefined && usia_pengguna !== "") {
+    body.usia_pengguna = Number(usia_pengguna);
+  }
   return ambilJson(`/api/internal/transaksi/${idTransaksi}/baris`, {
     method: "POST",
-    json: {
-      id_persediaan: Number(id_persediaan),
-      jumlah: Number(jumlah),
-      usia_pengguna: Number(usia_pengguna),
-      potongan_per_produk: Number(potongan_per_produk || 0).toFixed(2),
-    },
+    json: body,
   });
 }
 

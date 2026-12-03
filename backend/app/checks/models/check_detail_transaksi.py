@@ -1,5 +1,3 @@
-"""Membaca isi detail_transaksi lewat ORM. Hanya SELECT, tidak mengubah data."""
-
 from decimal import Decimal
 
 from sqlalchemy import select

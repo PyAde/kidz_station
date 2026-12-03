@@ -1,13 +1,3 @@
-"""Atur password satu akun internal (MENGUBAH DATA).
-
-Jalankan dari folder backend:
-    python -m app.scripts.atur_password <nama_login>            # uji coba, di-rollback
-    python -m app.scripts.atur_password <nama_login> --simpan   # disimpan permanen
-
-Password diketik lewat getpass, jadi tidak tampil di layar dan tidak masuk
-riwayat terminal. Password maupun hash tidak pernah dicetak.
-"""
-
 import argparse
 from getpass import getpass
 
@@ -51,10 +41,8 @@ def main() -> None:
         password = minta_password()
 
         pengguna.password_hash = buat_hash_password(password)
-        session.flush()  # UPDATE dikirim ke database, tetapi belum permanen
+        session.flush()
 
-        # Pemeriksaan eksplisit (bukan assert, karena assert hilang bila Python
-        # dijalankan dengan -O).
         if not cocokkan_password(password, pengguna.password_hash) or cocokkan_password(
             password + "x", pengguna.password_hash
         ):

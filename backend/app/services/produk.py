@@ -60,9 +60,9 @@ def tambah_produk(session: Session, data: ProdukBaruIn) -> Produk:
     except IntegrityError as error:
         session.rollback()
         kode = error.orig.args[0]
-        if kode == 1062:  # MySQL/MariaDB: unique key duplikat.
+        if kode == 1062:
             raise SKUSudahDipakai() from error
-        if kode == 1452:  # FK rentang usia sudah tidak ada saat INSERT.
+        if kode == 1452:
             raise RentangUsiaTidakDitemukan() from error
         raise
     return produk
@@ -101,6 +101,5 @@ def hapus_produk(session: Session, id_produk: int) -> None:
     except IntegrityError as error:
         session.rollback()
         if error.orig.args[0] in (1048, 1451):
-            # Stok ditambahkan setelah pengecekan. FK mencegah penghapusan.
             raise ProdukPunyaStok() from error
         raise

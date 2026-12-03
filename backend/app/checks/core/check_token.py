@@ -1,7 +1,3 @@
-"""Cek app/core/token.py (tanpa database).
-
-python -m app.checks.core.check_token
-"""
 from datetime import datetime, timedelta, timezone
 
 import jwt

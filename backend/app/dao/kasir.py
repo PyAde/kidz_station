@@ -13,7 +13,6 @@ def waktu_server(session: Session) -> datetime:
 
 
 def toko_aktif(session: Session, id_lokasi: int) -> Lokasi | None:
-    # Baca status saat ini meskipun autentikasi sudah membuka snapshot.
     query = (
         select(Lokasi)
         .where(Lokasi.id_lokasi == id_lokasi, Lokasi.jenis_lokasi == "Toko", Lokasi.aktif.is_(True))

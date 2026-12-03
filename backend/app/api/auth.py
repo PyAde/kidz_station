@@ -45,5 +45,4 @@ def login(db: SesiDb, data: LoginIn) -> TokenOut:
 
 @router.get("/saya", response_model=PenggunaSayaOut)
 def saya(pengguna: Annotated[PenggunaInternal, Depends(pengguna_saat_ini)]) -> PenggunaSayaOut:
-    """Data akun yang sedang login, dibaca dari token."""
     return service.profil(pengguna)
