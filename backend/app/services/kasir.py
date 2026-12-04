@@ -14,8 +14,9 @@ from app.models import (
     Transaksi, TransaksiPromo,
 )
 from app.schemas.kasir import (
-    BarangKasirOut, BarisBaruIn, BarisNotaOut, BarisUbahIn, MetodePembayaranOut,
-    NotaOut, PembayaranNotaOut, PromoNotaOut, PromoOut, RingkasanNotaOut, SelesaikanNotaIn,
+    BarangKasirOut, BarisBaruIn, BarisNotaOut, BarisUbahIn, DaftarNotaOut, MetodePembayaranOut,
+    NotaOut, NotaRingkasOut, PembayaranNotaOut, PromoNotaOut, PromoOut, RingkasanNotaOut,
+    SelesaikanNotaIn,
 )
 from app.schemas.member import MemberOut
 
@@ -247,6 +248,54 @@ def ambil_nota(session: Session, pengguna: PenggunaInternal, id_transaksi: int) 
         raise DataKasirTidakDitemukan("Nota tidak ditemukan")
     _pastikan_akses(pengguna, nota)
     return _keluaran(RincianNota(nota, nota.daftar_detail, nota.daftar_promo))
+
+
+def daftar_nota(
+    session: Session,
+    pengguna: PenggunaInternal,
+    *,
+    id_lokasi: int | None,
+    status: str | None,
+    cari: str | None,
+    batas: int,
+    offset: int,
+) -> DaftarNotaOut:
+    # Karyawan selalu dibatasi ke toko penempatannya; id_lokasi dari request diabaikan.
+    # Owner boleh semua lokasi atau memilih satu lokasi.
+    if pengguna.peran_akses == "karyawan":
+        if pengguna.id_lokasi is None:
+            raise AksesKasirDitolak("Akun karyawan belum memiliki toko penempatan")
+        id_lokasi = pengguna.id_lokasi
+    elif pengguna.peran_akses != "owner":
+        raise AksesKasirDitolak("Akses ditolak untuk peran ini")
+
+    cari = cari.strip() if cari else None
+    filter_ = {"id_lokasi": id_lokasi, "status": status, "cari": cari}
+    daftar = transaksi.daftar_transaksi(session, batas=batas, lewati=offset, **filter_)
+    total = transaksi.hitung_transaksi(session, **filter_)
+
+    id_nota = [nota.id_transaksi for nota in daftar]
+    nilai_barang = transaksi.nilai_barang_per_nota(session, id_nota)
+    potongan_promo = transaksi.potongan_promo_per_nota(session, id_nota)
+
+    data = []
+    for nota in daftar:
+        jumlah_baris, subtotal, potongan_barang = nilai_barang.get(nota.id_transaksi, (0, NOL, NOL))
+        if nota.status_transaksi == "selesai" and nota.jumlah_pembayaran is not None:
+            total_bayar = nota.jumlah_pembayaran
+        else:
+            sisa = subtotal - potongan_barang - potongan_promo.get(nota.id_transaksi, NOL)
+            total_bayar = _rupiah(sisa)  # sama dengan _ringkasan(...).sisa_tagihan
+        data.append(NotaRingkasOut(
+            id_transaksi=nota.id_transaksi, nomor_nota=nota.nomor_nota,
+            status_transaksi=nota.status_transaksi, tanggal_transaksi=nota.tanggal_transaksi,
+            id_lokasi=nota.id_lokasi, kode_lokasi=nota.lokasi.kode_lokasi,
+            nama_lokasi=nota.lokasi.nama_lokasi,
+            pelanggan=MemberOut.model_validate(nota.pelanggan) if nota.pelanggan else None,
+            nama_pembuat=nota.pembuat.nama_lengkap, jumlah_baris=jumlah_baris,
+            total_bayar=total_bayar,
+        ))
+    return DaftarNotaOut(data=data, total=total)
 
 
 @contextmanager

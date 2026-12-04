@@ -9,9 +9,13 @@ from app.dao.pelanggan import (
     cari_by_nomor_member,
     cari_by_telepon,
     daftar_pelanggan,
+    hapus_pelanggan,
     hitung_pelanggan,
+    kunci_pelanggan,
     nomor_member_terakhir,
+    pelanggan_punya_transaksi,
     tambah_pelanggan,
+    ubah_status_pelanggan,
 )
 from app.models.pelanggan import Pelanggan  
 from app.schemas.member import MemberBaruIn
@@ -34,6 +38,10 @@ class TeleponSudahTerdaftar(Exception):
 
 
 class TanggalLahirTidakValid(Exception):
+    pass
+
+
+class MemberPunyaTransaksi(Exception):
     pass
 
 
@@ -99,3 +107,34 @@ def daftar_member_baru(session: Session, data: MemberBaruIn) -> Pelanggan:
             
 
     raise RuntimeError("Gagal membuat nomor member setelah beberapa percobaan")
+
+
+def ubah_status_member(session: Session, id_pelanggan: int, status_member: str) -> Pelanggan:
+    # Kunci baris yang sama dengan finalisasi nota, supaya status tidak berubah
+    # di tengah perhitungan poin. Saldo poin tidak diubah: member yang diaktifkan
+    # lagi memakai saldo lamanya.
+    pelanggan = kunci_pelanggan(session, id_pelanggan)
+    if pelanggan is None:
+        raise MemberTidakDitemukan()
+    if pelanggan.status_member != status_member:
+        ubah_status_pelanggan(session, pelanggan, status_member)
+    session.commit()
+    return pelanggan
+
+
+def hapus_member(session: Session, id_pelanggan: int) -> None:
+    # Kunci baris member agar nota lain tidak bisa memasang member ini di antara
+    # pemeriksaan riwayat transaksi dan penghapusan.
+    if kunci_pelanggan(session, id_pelanggan) is None:
+        raise MemberTidakDitemukan()
+    if pelanggan_punya_transaksi(session, id_pelanggan):
+        raise MemberPunyaTransaksi()
+
+    try:
+        hapus_pelanggan(session, id_pelanggan)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if error.orig.args[0] == 1451:
+            raise MemberPunyaTransaksi() from error
+        raise
