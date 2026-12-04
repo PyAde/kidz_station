@@ -7,10 +7,12 @@ from getpass import GetPassWarning, getpass
 from importlib.util import find_spec
 from typing import TYPE_CHECKING
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.dao.pelanggan import hitung_pelanggan
+from app.models.transaksi import Transaksi
 from app.models.session import get_db
 from app.schemas.member import DaftarMemberOut, MemberOut
 
@@ -55,7 +57,9 @@ def login(client: TestClient, nama_login: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def uji_member(client: TestClient, jumlah_awal: int) -> list[Hasil]:
+def uji_member(
+    client: TestClient, jumlah_awal: int, id_bertransaksi: int | None = None
+) -> list[Hasil]:
     hasil = []
 
     def catat(
@@ -172,6 +176,40 @@ def uji_member(client: TestClient, jumlah_awal: int) -> list[Hasil]:
             },
         )
     )
+
+    id_baru = baru.get("id_pelanggan")
+    url_baru = f"{URL_MEMBER}/{id_baru}"
+    url_status = f"{url_baru}/status"
+    catat("Ubah status sebagai staff",
+          client.patch(url_status, headers=staff, json={"status_member": "nonaktif"}), 403)
+    respons = client.patch(url_status, headers=karyawan, json={"status_member": "nonaktif"})
+    catat("Nonaktifkan member", respons, 200, ", status nonaktif",
+          objek_json(respons).get("status_member") == "nonaktif")
+    respons = client.patch(url_status, headers=karyawan, json={"status_member": "nonaktif"})
+    catat("Nonaktifkan lagi (tanpa perubahan)", respons, 200, ", status nonaktif",
+          objek_json(respons).get("status_member") == "nonaktif")
+    respons = client.patch(url_status, headers=karyawan, json={"status_member": "aktif"})
+    catat("Aktifkan member lagi", respons, 200, ", status aktif",
+          objek_json(respons).get("status_member") == "aktif")
+    catat("Status tidak dikenal",
+          client.patch(url_status, headers=karyawan, json={"status_member": "beku"}), 422)
+    catat("Field selain status ditolak", client.patch(
+        url_status, headers=karyawan, json={"status_member": "aktif", "saldo_poin": 999}), 422)
+    catat("Ubah status member tidak ada", client.patch(
+        f"{URL_MEMBER}/999999/status", headers=karyawan, json={"status_member": "aktif"}), 404)
+    catat("Hapus member sebagai staff", client.delete(url_baru, headers=staff), 403)
+    respons_hapus = client.delete(url_baru, headers=karyawan)
+    catat("Hapus member tanpa transaksi", respons_hapus, 204, ", isi kosong",
+          not respons_hapus.content)
+    catat("Hapus member yang sudah dihapus", client.delete(url_baru, headers=karyawan), 404)
+    catat("Hapus member id 0", client.delete(f"{URL_MEMBER}/0", headers=karyawan), 422)
+    if id_bertransaksi is None:
+        print("Catatan: belum ada nota bermember, kasus hapus member bertransaksi dilewati.")
+    else:
+        respons = client.delete(f"{URL_MEMBER}/{id_bertransaksi}", headers=karyawan)
+        pesan = "Member sudah punya riwayat transaksi sehingga tidak dapat dihapus; nonaktifkan saja"
+        catat("Hapus member yang punya transaksi", respons, 409, ", pesan riwayat",
+              objek_json(respons).get("detail") == pesan)
     return hasil
 
 
@@ -203,11 +241,14 @@ def main() -> int:
     try:
         with Session(engine) as session:
             awal = hitung_pelanggan(session)
+            id_bertransaksi = session.scalar(
+                select(Transaksi.id_pelanggan).where(Transaksi.id_pelanggan.is_not(None)).limit(1)
+            )
             session.commit = session.flush
             app.dependency_overrides[get_db] = lambda: session
             try:
                 with TestClient(app, raise_server_exceptions=False) as client:
-                    hasil = uji_member(client, awal)
+                    hasil = uji_member(client, awal, id_bertransaksi)
             finally:
                 session.rollback()
     finally:

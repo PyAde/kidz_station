@@ -67,7 +67,7 @@ def ubah(id_produk: int, data: ProdukUbahIn, session: Session = Depends(get_db))
     "/{id_produk}",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    dependencies=[Depends(wajib_peran("owner"))],
+    dependencies=[staff_atau_owner],
 )
 def hapus(id_produk: int, session: Session = Depends(get_db)):
     try:

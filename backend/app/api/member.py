@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import wajib_peran
 from app.models.session import get_db
-from app.schemas.member import DaftarMemberOut, MemberBaruIn, MemberOut
+from app.schemas.member import DaftarMemberOut, MemberBaruIn, MemberOut, MemberStatusIn
 from app.services.member import (
+    MemberPunyaTransaksi,
     MemberTidakDitemukan,
     TanggalLahirTidakValid,
     TeleponSudahTerdaftar,
@@ -12,6 +13,8 @@ from app.services.member import (
     cari_member,
     daftar_member,
     daftar_member_baru,
+    hapus_member,
+    ubah_status_member,
 )
 
 router = APIRouter(
@@ -56,3 +59,35 @@ def daftar_baru(data: MemberBaruIn, session: Session = Depends(get_db)):
     except TeleponSudahTerdaftar:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,
                             detail="Nomor telepon sudah terdaftar")
+
+
+@router.patch("/{id_pelanggan}/status", response_model=MemberOut)
+def ubah_status(
+    data: MemberStatusIn,
+    id_pelanggan: int = Path(gt=0),
+    session: Session = Depends(get_db),
+):
+    try:
+        return ubah_status_member(session, id_pelanggan, data.status_member)
+    except MemberTidakDitemukan:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Member tidak ditemukan") from None
+
+
+@router.delete(
+    "/{id_pelanggan}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+def hapus(id_pelanggan: int = Path(gt=0), session: Session = Depends(get_db)):
+    try:
+        hapus_member(session, id_pelanggan)
+    except MemberTidakDitemukan:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Member tidak ditemukan") from None
+    except MemberPunyaTransaksi:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Member sudah punya riwayat transaksi sehingga tidak dapat dihapus; nonaktifkan saja",
+        ) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

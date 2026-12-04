@@ -144,13 +144,16 @@ def uji_staff(client: TestClient, session: Session) -> list[Hasil]:
                  and all(p.get("status_produk") == "Tidak Dijual" for p in disaring),
                  "hanya Tidak Dijual", respons_produk)
     catat("PATCH dengan SKU", client.patch(url_baru, headers=staff, json={"sku": "AB-123"}), 422)
-    catat("Staff menghapus produk", client.delete(url_baru, headers=staff), 403)
-    respons = client.delete(url_baru, headers=owner)
-    catat("Owner menghapus produk tanpa persediaan", respons, 204, not respons.content, "isi kosong")
-    respons = client.delete(f"{URL_PRODUK}/{stok_lokasi_2.id_produk}", headers=owner)
-    catat("Owner menghapus produk dengan persediaan", respons, 409,
-          objek_json(respons).get("detail") == "Produk sudah punya stok atau transaksi; nonaktifkan saja",
-          "pesan stok")
+    catat("Karyawan menghapus produk", client.delete(url_baru, headers=karyawan), 403)
+    respons = client.delete(url_baru, headers=staff)
+    catat("Staff menghapus produk tanpa persediaan", respons, 204, not respons.content, "isi kosong")
+    catat("Staff menghapus produk yang sudah dihapus", client.delete(url_baru, headers=staff), 404)
+    pesan_stok = "Produk sudah punya stok atau transaksi; nonaktifkan saja"
+    url_berstok = f"{URL_PRODUK}/{stok_lokasi_2.id_produk}"
+    for nama, header in (("Staff", staff), ("Owner", owner)):
+        respons = client.delete(url_berstok, headers=header)
+        catat(f"{nama} menghapus produk dengan persediaan", respons, 409,
+              objek_json(respons).get("detail") == pesan_stok, "pesan stok")
 
     def daftar_stok_lokasi(kasus: str, header: dict, lokasi: int, pilihan: int) -> None:
         respons = client.get(URL_STOK, headers=header, params={"id_lokasi": pilihan})

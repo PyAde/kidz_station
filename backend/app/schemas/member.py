@@ -1,4 +1,5 @@
-from datetime import date 
+from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,6 +22,13 @@ class MemberBaruIn(BaseModel):
     no_telepon : str  = Field(min_length= 8, max_length=20)
     tanggal_lahir : date | None = None
     
+class MemberStatusIn(BaseModel):
+    # Hanya status yang boleh diubah lewat endpoint ini; saldo poin dan data lain tidak.
+    model_config = ConfigDict(extra="forbid")
+
+    status_member: Literal["aktif", "nonaktif"]
+
+
 class DaftarMemberOut(BaseModel):
     data:list[MemberOut]
     total: int 

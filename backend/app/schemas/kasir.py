@@ -110,6 +110,29 @@ class PembayaranNotaOut(BaseModel):
     referensi_pembayaran: str | None
 
 
+class NotaRingkasOut(BaseModel):
+    """Satu baris pada daftar nota. Detail lengkap tetap lewat GET /transaksi/{id}."""
+
+    id_transaksi: int
+    nomor_nota: str
+    status_transaksi: Literal["draft", "selesai", "dibatalkan"]
+    tanggal_transaksi: datetime
+    id_lokasi: int
+    kode_lokasi: str
+    nama_lokasi: str
+    pelanggan: MemberOut | None
+    nama_pembuat: str
+    jumlah_baris: int
+    # Nota selesai: jumlah_pembayaran tersimpan. Draft/dibatalkan: sisa tagihan
+    # (subtotal - potongan barang - potongan promo), sebelum potongan poin.
+    total_bayar: Decimal
+
+
+class DaftarNotaOut(BaseModel):
+    data: list[NotaRingkasOut]
+    total: int
+
+
 class NotaOut(BaseModel):
     id_transaksi: int
     nomor_nota: str

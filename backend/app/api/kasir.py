@@ -1,14 +1,14 @@
 from contextlib import contextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import wajib_peran
 from app.models import PenggunaInternal
 from app.models.session import get_db
 from app.schemas.kasir import (
-    BarangKasirOut, BarisBaruIn, BarisUbahIn, MetodePembayaranOut, NotaBaruIn,
+    BarangKasirOut, BarisBaruIn, BarisUbahIn, DaftarNotaOut, MetodePembayaranOut, NotaBaruIn,
     NotaOut, NotaUbahIn, PromoOut, SelesaikanNotaIn,
 )
 from app.services import kasir as layanan
@@ -62,6 +62,25 @@ def daftar_promo(db: SesiDb):
 )
 def daftar_metode(db: SesiDb):
     return layanan.daftar_metode(db)
+
+
+@router.get("/transaksi", response_model=DaftarNotaOut)
+def daftar_nota(
+    db: SesiDb,
+    pengguna: PenggunaKasir,
+    status_transaksi: Annotated[
+        Literal["draft", "selesai", "dibatalkan"] | None, Query(alias="status")
+    ] = None,
+    id_lokasi: Annotated[int | None, Query(gt=0, le=2_147_483_647)] = None,
+    cari: Annotated[str | None, Query(max_length=30)] = None,
+    batas: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    with _terjemahkan_error("query"):
+        return layanan.daftar_nota(
+            db, pengguna, id_lokasi=id_lokasi, status=status_transaksi,
+            cari=cari, batas=batas, offset=offset,
+        )
 
 
 @router.post("/transaksi", response_model=NotaOut, status_code=status.HTTP_201_CREATED)

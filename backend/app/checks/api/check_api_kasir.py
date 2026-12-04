@@ -89,6 +89,22 @@ def uji(client: TestClient, session: Session):
     assert nota("Owner membaca nota", client.get(url, headers=owner)) == draft
     catat("Owner tidak bisa mengubah nota", client.patch(url, headers=owner, json={}), 403, detail=pesan_owner)
 
+    catat("Staff ditolak dari daftar nota", client.get(NOTA, headers=staff), 403)
+    def id_daftar(header, **params):
+        isi = catat(f"Daftar nota {params}", client.get(NOTA, headers=header, params=params), 200)
+        return {baris["id_transaksi"]: baris for baris in isi["data"]}, isi["total"]
+    milik_toko, _ = id_daftar(pegawai, status="draft", batas=100)
+    assert draft.id_transaksi in milik_toko, "Draft baru tidak muncul di daftar toko sendiri"
+    assert all(b["id_lokasi"] == lokasi for b in milik_toko.values()), "Daftar karyawan memuat lokasi lain"
+    toko_lain, _ = id_daftar(pegawai_lain, id_lokasi=lokasi, batas=100)
+    assert draft.id_transaksi not in toko_lain, "Karyawan toko lain melihat draft toko ini"
+    semua_owner, total_owner = id_daftar(owner, id_lokasi=lokasi, batas=100)
+    ringkas = semua_owner.get(draft.id_transaksi)
+    assert ringkas and ringkas["jumlah_baris"] == 0 and Decimal(ringkas["total_bayar"]) == 0, \
+        "Ringkasan draft kosong di daftar owner tidak sesuai"
+    assert total_owner == len(semua_owner) or len(semua_owner) == 100, \
+        "Total daftar owner tidak sama dengan jumlah data"
+
     tunai_cukup = {"id_metode_pembayaran": tunai["id_metode_pembayaran"], "uang_diterima": "9999999999.99"}
     catat("Tidak bisa menyelesaikan nota kosong", client.post(
         f"{url}/selesaikan", headers=pegawai, json=tunai_cukup,
