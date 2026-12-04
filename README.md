@@ -127,11 +127,9 @@ Website bisa dibuka di [127.0.0.1:5173](http://127.0.0.1:5173/), sedangkan halam
 Jalankan dari folder `backend/` dengan venv aktif. Skrip ini tidak menyimpan perubahan data: ada yang hanya membaca, dan yang menguji perubahan akan melakukan rollback di akhir. Rollback tidak mengembalikan nilai `AUTO_INCREMENT`, jadi nomor id berikutnya bisa melompat.
 
 ```powershell
-# Koneksi database dan kecocokan model ORM
 python -m app.checks.core.check_database
 python -m app.checks.models.check_models
 
-# Pengujian API (akan meminta password akun uji)
 python -m app.checks.api.check_api_kasir
 python -m app.checks.api.check_api_laporan
 python -m app.checks.api.check_api_member
