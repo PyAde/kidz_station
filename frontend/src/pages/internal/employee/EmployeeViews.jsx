@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import NotaListSection from "../../../components/internal/NotaListSection.jsx";
 import { ambilJson } from "../../../services/apiClient.js";
 import {
   ambilNota,
@@ -84,40 +85,10 @@ function usiaSesuaiRentang(usia, rentang) {
 }
 
 /* 1. DAFTAR NOTA / MEJA KASIR */
-export function EmployeeTransactionsView({
-  transactions,
-  locationLabel,
-  onOpenById,
-  go,
-}) {
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Semua");
+export function EmployeeTransactionsView({ locationLabel, onOpenById, go }) {
   const [openIdInput, setOpenIdInput] = useState("");
   const [openLoading, setOpenLoading] = useState(false);
   const [openError, setOpenError] = useState("");
-
-  const draftCount = transactions.filter(
-    (t) => t.status_transaksi === "draft",
-  ).length;
-  const doneCount = transactions.filter(
-    (t) => t.status_transaksi === "selesai",
-  ).length;
-  const memberCount = transactions.filter((t) => t.pelanggan !== null).length;
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return transactions.filter((trx) => {
-      const matchStatus =
-        statusFilter === "Semua" || trx.status_transaksi === statusFilter;
-      const namaPembeli = trx.pelanggan?.nama_pelanggan || "Nonmember";
-      const matchQuery =
-        !q ||
-        String(trx.id_transaksi).includes(q) ||
-        trx.nomor_nota.toLowerCase().includes(q) ||
-        namaPembeli.toLowerCase().includes(q);
-      return matchStatus && matchQuery;
-    });
-  }, [transactions, query, statusFilter]);
 
   async function handleOpenIdSubmit(e) {
     e.preventDefault();
@@ -149,206 +120,55 @@ export function EmployeeTransactionsView({
         </p>
         <h1>Meja kasir</h1>
         <p className="muted">
-          Buat nota baru atau lanjutkan draft nota di toko tempatmu bertugas.
+          Semua nota di toko tempatmu bertugas, termasuk draft buatan kasir
+          lain yang bisa kamu lanjutkan.
         </p>
       </div>
 
-      <div className="metric-grid">
-        <section className="metric">
-          <p>Nota draft (sesi ini)</p>
-          <h2>{draftCount} draft</h2>
-          <p className="small">Dapat dilanjutkan atau dibatalkan</p>
-        </section>
-        <section className="metric">
-          <p>Transaksi selesai (sesi ini)</p>
-          <h2>{doneCount} nota</h2>
-          <p className="small">Sudah dibayar di toko</p>
-        </section>
-        <section className="metric">
-          <p>Pembeli member</p>
-          <h2>{memberCount} nota</h2>
-          <p className="small">Dari nota yang dibuka sesi ini</p>
-        </section>
-      </div>
-
-      <form className="owner-card" onSubmit={handleOpenIdSubmit}>
-        <h2 className="workspace-heading" style={{ marginTop: 0 }}>
-          Lanjutkan atau lihat nota berdasarkan ID transaksi
-        </h2>
-        <div className="owner-toolbar" style={{ marginBottom: 0 }}>
-          <label className="owner-field" style={{ maxWidth: "280px" }}>
-            ID Transaksi
-            <input
-              type="number"
-              min="1"
-              step="1"
-              placeholder="Contoh: 1"
-              value={openIdInput}
-              onChange={(e) => {
-                setOpenIdInput(e.target.value);
-                setOpenError("");
-              }}
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            className="button button-outline"
-            disabled={openLoading}
-          >
-            {openLoading ? "Mencari..." : "Buka nota"}
-          </button>
-          <button
-            type="button"
-            className="button"
-            onClick={() => go("/internal/karyawan/transaksi/baru")}
-          >
-            + Buat nota baru
-          </button>
-        </div>
-        {openError && (
-          <div
-            className="login-error-box"
-            role="alert"
-            style={{ marginTop: "12px" }}
-          >
-            {openError}
-          </div>
-        )}
-        <p
-          className="small muted"
-          style={{ marginTop: "10px", marginBottom: 0 }}
-        >
-          Draft buatan kasir lain pada toko yang sama bisa dilanjutkan dengan
-          memasukkan ID transaksinya di sini.
-        </p>
-      </form>
-
-      <div className="owner-toolbar">
-        <div className="owner-field">
-          <label htmlFor="emp-search-trx">Filter nota sesi ini</label>
+      <form className="owner-toolbar" onSubmit={handleOpenIdSubmit}>
+        <label className="owner-field" style={{ maxWidth: "220px" }}>
+          Buka berdasarkan ID transaksi
           <input
-            id="emp-search-trx"
-            type="search"
-            placeholder="Nomor nota, ID, atau nama pembeli"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            type="number"
+            min="1"
+            step="1"
+            placeholder="Contoh: 1"
+            value={openIdInput}
+            onChange={(e) => {
+              setOpenIdInput(e.target.value);
+              setOpenError("");
+            }}
+            required
           />
+        </label>
+        <button
+          type="submit"
+          className="button button-outline"
+          disabled={openLoading}
+        >
+          {openLoading ? "Mencari..." : "Buka nota"}
+        </button>
+        <button
+          type="button"
+          className="button"
+          onClick={() => go("/internal/karyawan/transaksi/baru")}
+        >
+          + Buat nota baru
+        </button>
+      </form>
+      {openError && (
+        <div className="login-error-box" role="alert">
+          {openError}
         </div>
-        <div className="owner-field" style={{ maxWidth: "200px" }}>
-          <label htmlFor="emp-filter-status">Status</label>
-          <select
-            id="emp-filter-status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="Semua">Semua status</option>
-            <option value="draft">Draft</option>
-            <option value="selesai">Selesai</option>
-            <option value="dibatalkan">Dibatalkan</option>
-          </select>
-        </div>
-      </div>
+      )}
 
-      <div className="dashboard-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Nomor nota</th>
-              <th>Pembeli</th>
-              <th>Barang</th>
-              <th>Total bayar</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="muted">
-                  Belum ada nota pada daftar sesi ini. Klik &ldquo;+ Buat nota
-                  baru&rdquo; atau buka nota yang sudah ada dengan ID transaksi.
-                </td>
-              </tr>
-            ) : (
-              filtered.map((trx) => {
-                const namaPembeli = trx.pelanggan
-                  ? `${trx.pelanggan.nama_pelanggan} (${trx.pelanggan.nomor_member})`
-                  : "Nonmember";
-                const totalNilai =
-                  trx.pembayaran?.jumlah_pembayaran ??
-                  trx.ringkasan?.total_bayar ??
-                  0;
-                return (
-                  <tr key={trx.id_transaksi}>
-                    <td>
-                      <strong>{trx.nomor_nota}</strong>
-                      <div className="small muted">
-                        ID #{trx.id_transaksi} ·{" "}
-                        {formatWaktu(trx.tanggal_transaksi)}
-                      </div>
-                    </td>
-                    <td>{namaPembeli}</td>
-                    <td>{(trx.baris ?? []).length} baris</td>
-                    <td>{formatRupiah(totalNilai)}</td>
-                    <td>
-                      <StatusBadge value={trx.status_transaksi} />
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="button button-outline"
-                        onClick={() =>
-                          go(`/internal/karyawan/transaksi/${trx.id_transaksi}`)
-                        }
-                      >
-                        {trx.status_transaksi === "draft"
-                          ? "Lanjutkan"
-                          : "Lihat detail"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="dashboard-mobile-cards">
-        {filtered.map((trx) => {
-          const namaPembeli = trx.pelanggan
-            ? `${trx.pelanggan.nama_pelanggan} (${trx.pelanggan.nomor_member})`
-            : "Nonmember";
-          const totalNilai =
-            trx.pembayaran?.jumlah_pembayaran ??
-            trx.ringkasan?.total_bayar ??
-            0;
-          return (
-            <article key={trx.id_transaksi}>
-              <h3>
-                {trx.nomor_nota} (ID #{trx.id_transaksi})
-              </h3>
-              <p>Pembeli: {namaPembeli}</p>
-              <p>Total: {formatRupiah(totalNilai)}</p>
-              <p>
-                <StatusBadge value={trx.status_transaksi} />
-              </p>
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={() =>
-                  go(`/internal/karyawan/transaksi/${trx.id_transaksi}`)
-                }
-              >
-                {trx.status_transaksi === "draft"
-                  ? "Lanjutkan"
-                  : "Lihat detail"}
-              </button>
-            </article>
-          );
-        })}
-      </div>
+      <NotaListSection
+        heading="Nota toko ini"
+        onOpen={(trx) => go(`/internal/karyawan/transaksi/${trx.id_transaksi}`)}
+        actionLabel={(trx) =>
+          trx.status_transaksi === "draft" ? "Lanjutkan" : "Lihat detail"
+        }
+      />
     </div>
   );
 }
@@ -1718,8 +1538,13 @@ export function EmployeeCustomersView({
   customers,
   totalCustomers,
   onMemberCreated,
+  onDeleteMember,
+  onChangeMemberStatus,
 }) {
   const [query, setQuery] = useState("");
+  // { id, jenis: "hapus" | "status" } selama permintaan berjalan.
+  const [busy, setBusy] = useState(null);
+  const [actionError, setActionError] = useState(null);
   const [apiSearchResult, setApiSearchResult] = useState(null);
   const [searchError, setSearchError] = useState("");
   const [searching, setSearching] = useState(false);
@@ -1788,6 +1613,95 @@ export function EmployeeCustomersView({
     }
   }
 
+  async function handleDelete(member) {
+    const setuju = window.confirm(
+      `Hapus member ${member.nama_pelanggan} (${member.nomor_member})? Member yang sudah punya riwayat transaksi tidak dapat dihapus.`,
+    );
+    if (!setuju) return;
+
+    setBusy({ id: member.id_pelanggan, jenis: "hapus" });
+    setActionError(null);
+    setNotice("");
+    try {
+      await onDeleteMember(member.id_pelanggan);
+      if (apiSearchResult?.id_pelanggan === member.id_pelanggan) {
+        setApiSearchResult(null);
+      }
+      setNotice(
+        `Member ${member.nama_pelanggan} (${member.nomor_member}) berhasil dihapus.`,
+      );
+    } catch (err) {
+      setActionError({
+        judul: "Tidak dapat menghapus member",
+        pesan: err.message || "Gagal menghapus member.",
+      });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleToggleStatus(member) {
+    const nonaktifkan = member.status_member === "aktif";
+    const target = nonaktifkan ? "nonaktif" : "aktif";
+    const setuju = window.confirm(
+      nonaktifkan
+        ? `Nonaktifkan member ${member.nama_pelanggan} (${member.nomor_member})? Selama nonaktif, member tidak dapat memakai atau mengumpulkan poin. Saldo ${member.saldo_poin.toLocaleString("id-ID")} poin tetap tersimpan.`
+        : `Aktifkan kembali member ${member.nama_pelanggan} (${member.nomor_member})? Saldo poin lama dapat dipakai lagi.`,
+    );
+    if (!setuju) return;
+
+    setBusy({ id: member.id_pelanggan, jenis: "status" });
+    setActionError(null);
+    setNotice("");
+    try {
+      const updated = await onChangeMemberStatus(member.id_pelanggan, target);
+      if (apiSearchResult?.id_pelanggan === updated.id_pelanggan) {
+        setApiSearchResult(updated);
+      }
+      setNotice(
+        `Member ${updated.nama_pelanggan} (${updated.nomor_member}) sekarang ${updated.status_member}.`,
+      );
+    } catch (err) {
+      setActionError({
+        judul: "Tidak dapat mengubah status member",
+        pesan: err.message || "Gagal mengubah status member.",
+      });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function memberActions(member) {
+    const sibuk = busy?.id === member.id_pelanggan;
+    const aktif = member.status_member === "aktif";
+    return (
+      <div className="owner-actions-row" style={{ margin: 0 }}>
+        <button
+          type="button"
+          className="button button-outline"
+          aria-label={`${aktif ? "Nonaktifkan" : "Aktifkan"} member ${member.nama_pelanggan}`}
+          disabled={busy !== null}
+          onClick={() => handleToggleStatus(member)}
+        >
+          {sibuk && busy.jenis === "status"
+            ? "Menyimpan..."
+            : aktif
+              ? "Nonaktifkan"
+              : "Aktifkan"}
+        </button>
+        <button
+          type="button"
+          className="button button-outline"
+          aria-label={`Hapus member ${member.nama_pelanggan}`}
+          disabled={busy !== null}
+          onClick={() => handleDelete(member)}
+        >
+          {sibuk && busy.jenis === "hapus" ? "Menghapus..." : "Hapus"}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="owner-section">
       <div className="owner-header-block">
@@ -1802,8 +1716,15 @@ export function EmployeeCustomersView({
 
       {notice && (
         <div className="owner-callout owner-callout-success" role="status">
-          <strong>Member terdaftar</strong>
+          <strong>Berhasil</strong>
           {notice}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="owner-callout staff-callout-danger" role="alert">
+          <strong>{actionError.judul}</strong>
+          {actionError.pesan}
         </div>
       )}
 
@@ -1942,12 +1863,13 @@ export function EmployeeCustomersView({
               <th>Tgl daftar</th>
               <th>Status</th>
               <th>Saldo poin</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="muted">
+                <td colSpan={7} className="muted">
                   Member tidak ditemukan. Pembelian nonmember tetap dapat
                   diproses tanpa mendaftarkan member.
                 </td>
@@ -1967,6 +1889,7 @@ export function EmployeeCustomersView({
                   <td>
                     <strong>{c.saldo_poin.toLocaleString("id-ID")}</strong>
                   </td>
+                  <td>{memberActions(c)}</td>
                 </tr>
               ))
             )}
@@ -1984,6 +1907,7 @@ export function EmployeeCustomersView({
               Status: <StatusBadge value={c.status_member} />
             </p>
             <p>Saldo poin: {c.saldo_poin.toLocaleString("id-ID")}</p>
+            {memberActions(c)}
           </article>
         ))}
       </div>

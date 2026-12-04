@@ -4,10 +4,13 @@ import { useAuth } from "../../../context/AuthContext.jsx";
 import { ambilLokasiPublik } from "../../../services/inventoryService.js";
 import {
   ambilDaftarMember,
+  ambilDaftarNota,
   ambilDaftarPromo,
   ambilMetodePembayaran,
   ambilNota,
   ambilProdukKasir,
+  hapusMember,
+  ubahStatusMember,
 } from "../../../services/transactionService.js";
 import {
   EmployeeCreateDraftView,
@@ -36,7 +39,7 @@ const NAV_TO_PATH = {
   "Stok toko lain": "/internal/karyawan/stok-toko-lain",
 };
 
-const RECENT_IDS_PREFIX = "kidz_station_recent_trx_";
+const DASHBOARD_PATH = "/internal/karyawan";
 
 function go(targetPath) {
   window.location.hash = `#${targetPath}`;
@@ -50,36 +53,29 @@ function getActiveNav(path) {
   return "Dashboard";
 }
 
-function bacaRecentIds(lokasiKey) {
-  try {
-    const raw = sessionStorage.getItem(`${RECENT_IDS_PREFIX}${lokasiKey}`);
-    const parsed = JSON.parse(raw || "[]");
-    return Array.isArray(parsed)
-      ? parsed.filter((id) => Number.isInteger(id) && id > 0)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function simpanRecentIds(lokasiKey, ids) {
-  try {
-    const unik = [...new Set(ids)].slice(0, 20);
-    sessionStorage.setItem(
-      `${RECENT_IDS_PREFIX}${lokasiKey}`,
-      JSON.stringify(unik),
-    );
-  } catch {
-    // Abaikan jika sessionStorage tidak tersedia.
-  }
+// Ringkasan nota toko untuk dashboard: 6 nota terbaru serta jumlah draft dan selesai.
+// Jumlah diambil dari field total respons daftar (batas=1), tanpa memuat semua nota.
+async function ambilRingkasNota(signal) {
+  const [terbaru, draft, selesai] = await Promise.all([
+    ambilDaftarNota({ batas: 6, signal }),
+    ambilDaftarNota({ status: "draft", batas: 1, signal }),
+    ambilDaftarNota({ status: "selesai", batas: 1, signal }),
+  ]);
+  return {
+    terbaru: terbaru?.data ?? [],
+    draft: draft?.total ?? 0,
+    selesai: selesai?.total ?? 0,
+  };
 }
 
 export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
   const { sesi, keluar } = useAuth();
   const pengguna = sesi?.pengguna;
-  const lokasiKey = String(pengguna?.id_lokasi ?? "toko");
-
+  // Cache nota lengkap yang baru dibuka/diubah di sesi ini, hanya untuk
+  // initialNota di halaman detail. Daftar nota sendiri selalu dari server.
   const [transactions, setTransactions] = useState([]);
+  const [ringkasNota, setRingkasNota] = useState(null);
+  const [ringkasError, setRingkasError] = useState("");
   const [storeProducts, setStoreProducts] = useState([]);
   const [promos, setPromos] = useState([]);
   const [paymentMethods, setPaymentMethods] = useState([]);
@@ -95,23 +91,31 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
     keluar();
   }
 
-  const upsertNota = useCallback(
-    (nota) => {
-      if (!nota?.id_transaksi) return;
-      setTransactions((prev) => {
-        const exists = prev.some((t) => t.id_transaksi === nota.id_transaksi);
-        const next = exists
-          ? prev.map((t) => (t.id_transaksi === nota.id_transaksi ? nota : t))
-          : [nota, ...prev];
-        simpanRecentIds(
-          lokasiKey,
-          next.map((t) => t.id_transaksi),
-        );
-        return next;
+  const upsertNota = useCallback((nota) => {
+    if (!nota?.id_transaksi) return;
+    setTransactions((prev) => {
+      const exists = prev.some((t) => t.id_transaksi === nota.id_transaksi);
+      return exists
+        ? prev.map((t) => (t.id_transaksi === nota.id_transaksi ? nota : t))
+        : [nota, ...prev];
+    });
+  }, []);
+
+  // Ringkasan dashboard dimuat ulang setiap kali halaman dashboard dibuka,
+  // sehingga nota buatan kasir lain di toko yang sama ikut terlihat.
+  const diDashboard = path === DASHBOARD_PATH;
+  useEffect(() => {
+    if (!diDashboard) return undefined;
+    const controller = new AbortController();
+    setRingkasError("");
+    ambilRingkasNota(controller.signal)
+      .then(setRingkasNota)
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setRingkasError(err.message || "Gagal memuat nota toko.");
       });
-    },
-    [lokasiKey],
-  );
+    return () => controller.abort();
+  }, [diDashboard]);
 
   const muatDataKasir = useCallback(
     async (signal) => {
@@ -133,14 +137,6 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
         setCustomers(memberRes?.data ?? []);
         setTotalCustomers(memberRes?.total ?? 0);
         setLocations(lokasiList);
-
-        const recentIds = bacaRecentIds(lokasiKey);
-        if (recentIds.length > 0) {
-          const loaded = await Promise.all(
-            recentIds.map((id) => ambilNota(id, { signal }).catch(() => null)),
-          );
-          setTransactions(loaded.filter(Boolean));
-        }
       } catch (err) {
         if (err.name === "AbortError") return;
         setLoadError(err.message || "Gagal memuat data kasir dari server.");
@@ -148,7 +144,7 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [lokasiKey],
+    [],
   );
 
   useEffect(() => {
@@ -210,12 +206,21 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
     setTotalCustomers((prev) => prev + 1);
   }
 
-  const draftCount = transactions.filter(
-    (t) => t.status_transaksi === "draft",
-  ).length;
-  const doneCount = transactions.filter(
-    (t) => t.status_transaksi === "selesai",
-  ).length;
+  async function handleChangeMemberStatus(idPelanggan, statusMember) {
+    const updated = await ubahStatusMember(idPelanggan, statusMember);
+    setCustomers((prev) =>
+      prev.map((c) => (c.id_pelanggan === updated.id_pelanggan ? updated : c)),
+    );
+    return updated;
+  }
+
+  async function handleDeleteMember(idPelanggan) {
+    await hapusMember(idPelanggan);
+    setCustomers((prev) => prev.filter((c) => c.id_pelanggan !== idPelanggan));
+    setTotalCustomers((prev) => Math.max(prev - 1, 0));
+  }
+
+  const notaTerbaru = ringkasNota?.terbaru ?? [];
 
   const activeNav = getActiveNav(path);
   let content;
@@ -251,7 +256,6 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
   } else if (path === "/internal/karyawan/transaksi") {
     content = (
       <EmployeeTransactionsView
-        transactions={transactions}
         locationLabel={locationLabel}
         onOpenById={handleOpenById}
         go={go}
@@ -306,6 +310,8 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
         customers={customers}
         totalCustomers={totalCustomers}
         onMemberCreated={handleMemberCreated}
+        onDeleteMember={handleDeleteMember}
+        onChangeMemberStatus={handleChangeMemberStatus}
       />
     );
   } else if (path === "/internal/karyawan/stok-toko-lain") {
@@ -334,11 +340,13 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
             <p className="small">Dapat dicari lewat nomor member / telepon</p>
           </section>
           <section className="metric">
-            <p>Nota sesi ini</p>
+            <p>Nota toko ini</p>
             <h2>
-              {draftCount} draft · {doneCount} selesai
+              {ringkasNota
+                ? `${ringkasNota.draft} draft · ${ringkasNota.selesai} selesai`
+                : "—"}
             </h2>
-            <p className="small">Terhubung langsung ke database</p>
+            <p className="small">Draft dapat dilanjutkan oleh kasir mana pun</p>
           </section>
         </div>
 
@@ -379,41 +387,52 @@ export default function EmployeeDashboardPage({ path = "/internal/karyawan" }) {
           </section>
         </div>
 
-        <h2 className="workspace-heading">Nota terbaru sesi ini</h2>
+        <h2 className="workspace-heading">Nota terbaru di toko ini</h2>
+        {ringkasError && (
+          <div className="owner-callout staff-callout-danger" role="alert">
+            <strong>Gagal memuat nota toko</strong>
+            {ringkasError}
+          </div>
+        )}
         <div className="dashboard-table">
           <table>
             <thead>
               <tr>
                 <th>Nomor nota</th>
                 <th>Pembeli</th>
+                <th>Dibuat oleh</th>
                 <th>Status</th>
                 <th>Total bayar</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {transactions.length === 0 ? (
+              {!ringkasNota && !ringkasError ? (
                 <tr>
-                  <td colSpan={5} className="muted">
-                    Belum ada nota dibuka pada sesi ini. Buat nota baru atau
-                    buka nota di menu Daftar nota.
+                  <td colSpan={6} className="muted">
+                    Memuat nota toko...
+                  </td>
+                </tr>
+              ) : notaTerbaru.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="muted">
+                    Belum ada nota di toko ini. Klik &ldquo;+ Buat nota&rdquo;
+                    untuk mencatat pembelian pertama.
                   </td>
                 </tr>
               ) : (
-                transactions.slice(0, 6).map((trx) => {
+                notaTerbaru.map((trx) => {
                   const namaPembeli = trx.pelanggan
                     ? `${trx.pelanggan.nama_pelanggan} (${trx.pelanggan.nomor_member})`
                     : "Nonmember";
-                  const total =
-                    trx.pembayaran?.jumlah_pembayaran ??
-                    trx.ringkasan?.total_bayar ??
-                    0;
+                  const total = trx.total_bayar;
                   return (
                     <tr key={trx.id_transaksi}>
                       <td>
                         <strong>{trx.nomor_nota}</strong>
                       </td>
                       <td>{namaPembeli}</td>
+                      <td>{trx.nama_pembuat}</td>
                       <td>
                         <StatusBadge value={trx.status_transaksi} />
                       </td>

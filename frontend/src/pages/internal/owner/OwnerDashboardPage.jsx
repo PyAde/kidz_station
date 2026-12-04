@@ -246,7 +246,9 @@ export default function OwnerDashboardPage({ path = "/internal/owner" }) {
       <OwnerSummaryView laporan={laporan} locations={locations} go={go} />
     );
   } else if (path === "/internal/owner/transaksi") {
-    content = <OwnerTransactionsView laporan={laporan} go={go} />;
+    content = (
+      <OwnerTransactionsView laporan={laporan} locations={locations} go={go} />
+    );
   } else if (path.startsWith("/internal/owner/transaksi/")) {
     const idTransaksi = path.slice("/internal/owner/transaksi/".length);
     content = (
@@ -298,8 +300,9 @@ export default function OwnerDashboardPage({ path = "/internal/owner" }) {
     const idRaw = path.startsWith("/internal/owner/produk/ubah/")
       ? path.slice("/internal/owner/produk/ubah/".length)
       : "";
-    const targetProduct =
-      products.find((p) => String(p.id_produk) === idRaw) || products[0];
+    // Tanpa fallback ke produk lain: ID yang tidak ada harus menampilkan
+    // "Produk tidak ditemukan", bukan membuka (dan menyimpan) produk yang salah.
+    const targetProduct = products.find((p) => String(p.id_produk) === idRaw);
     content = (
       <OwnerProductFormView
         key={targetProduct?.id_produk ?? "edit-missing"}

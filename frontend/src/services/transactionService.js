@@ -45,6 +45,21 @@ export async function tambahMember({
   });
 }
 
+// statusMember: "aktif" atau "nonaktif". Mengembalikan objek Member terbaru.
+export async function ubahStatusMember(idPelanggan, statusMember) {
+  return ambilJson(`/api/internal/member/${idPelanggan}/status`, {
+    method: "PATCH",
+    json: { status_member: statusMember },
+  });
+}
+
+// 204 tanpa isi; 409 jika member sudah punya riwayat transaksi.
+export async function hapusMember(idPelanggan) {
+  return ambilJson(`/api/internal/member/${idPelanggan}`, {
+    method: "DELETE",
+  });
+}
+
 /* ==================== DATA PENDUKUNG KASIR ==================== */
 
 export async function ambilProdukKasir({ cari, id_lokasi, signal } = {}) {
@@ -69,6 +84,26 @@ export async function buatNotaDraft({ id_pelanggan = null } = {}) {
       id_pelanggan: id_pelanggan === null ? null : Number(id_pelanggan),
     },
   });
+}
+
+// Daftar nota ringkas dari server: { data: [NotaRingkas], total }.
+// Karyawan otomatis dibatasi ke tokonya; id_lokasi hanya berlaku untuk owner.
+export async function ambilDaftarNota({
+  status,
+  cari,
+  id_lokasi,
+  batas = 20,
+  offset = 0,
+  signal,
+} = {}) {
+  const params = new URLSearchParams({
+    batas: String(batas),
+    offset: String(offset),
+  });
+  if (status) params.set("status", status);
+  if (cari && cari.trim()) params.set("cari", cari.trim());
+  if (id_lokasi) params.set("id_lokasi", String(id_lokasi));
+  return ambilJson(`/api/internal/transaksi?${params}`, { signal });
 }
 
 export async function ambilNota(idTransaksi, { signal } = {}) {

@@ -34,24 +34,50 @@ export default function StaffProductsView({
   products,
   ageRanges,
   onSave,
+  onDelete,
   loading,
 }) {
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [saving, setSaving] = useState(false);
 
+  async function handleDelete(product) {
+    const setuju = window.confirm(
+      `Hapus permanen produk ${product.nama_produk} (${product.sku})? Produk yang sudah memiliki stok atau transaksi tidak dapat dihapus; ubah statusnya menjadi "Tidak Dijual" saja.`,
+    );
+    if (!setuju) return;
+
+    setDeletingId(product.id_produk);
+    setDeleteError("");
+    setNotice("");
+    try {
+      await onDelete(product.id_produk);
+      setNotice(
+        `Produk ${product.nama_produk} (${product.sku}) berhasil dihapus.`,
+      );
+    } catch (err) {
+      setDeleteError(err.message || "Gagal menghapus produk.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   function openCreate() {
     setError("");
     setNotice("");
+    setDeleteError("");
     setDraft({ ...EMPTY_PRODUCT });
   }
 
   function openEdit(product) {
     setError("");
     setNotice("");
+    setDeleteError("");
     setDraft({
       id_produk: product.id_produk,
       sku: product.sku,
@@ -303,16 +329,29 @@ export default function StaffProductsView({
       .includes(keyword);
   });
 
-  function editButton(product) {
+  function actionButtons(product) {
+    const deleting = deletingId === product.id_produk;
     return (
-      <button
-        className="button button-outline"
-        type="button"
-        aria-label={`Ubah ${product.nama_produk}`}
-        onClick={() => openEdit(product)}
-      >
-        Ubah
-      </button>
+      <div className="owner-actions-row" style={{ margin: 0 }}>
+        <button
+          className="button button-outline"
+          type="button"
+          aria-label={`Ubah ${product.nama_produk}`}
+          disabled={deleting}
+          onClick={() => openEdit(product)}
+        >
+          Ubah
+        </button>
+        <button
+          className="button button-outline"
+          type="button"
+          aria-label={`Hapus ${product.nama_produk}`}
+          disabled={deletingId !== null}
+          onClick={() => handleDelete(product)}
+        >
+          {deleting ? "Menghapus..." : "Hapus"}
+        </button>
+      </div>
     );
   }
 
@@ -364,6 +403,13 @@ export default function StaffProductsView({
         </div>
       )}
 
+      {deleteError && (
+        <div className="owner-callout staff-callout-danger" role="alert">
+          <strong>Tidak dapat menghapus produk</strong>
+          {deleteError}
+        </div>
+      )}
+
       {loading && products.length === 0 ? (
         <p className="muted">Memuat daftar produk...</p>
       ) : rows.length === 0 ? (
@@ -407,7 +453,7 @@ export default function StaffProductsView({
                         {product.status_produk}
                       </span>
                     </td>
-                    <td>{editButton(product)}</td>
+                    <td>{actionButtons(product)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -446,7 +492,7 @@ export default function StaffProductsView({
                     </span>
                   </div>
                 </div>
-                {editButton(product)}
+                {actionButtons(product)}
               </article>
             ))}
           </div>

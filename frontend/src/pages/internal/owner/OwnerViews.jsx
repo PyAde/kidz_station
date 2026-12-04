@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import OwnerAnalytics from "./OwnerAnalytics.jsx";
+import NotaListSection from "../../../components/internal/NotaListSection.jsx";
 import {
   formatAngkaSumbu,
   hitungSkalaSumbu,
@@ -276,7 +277,7 @@ export function OwnerSummaryView({ laporan, locations, go }) {
 }
 
 /* 2. PENELUSURAN TRANSAKSI (BACA NOTA BERDASARKAN ID) */
-export function OwnerTransactionsView({ laporan, go }) {
+export function OwnerTransactionsView({ laporan, locations = [], go }) {
   const [notaId, setNotaId] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -337,12 +338,15 @@ export function OwnerTransactionsView({ laporan, go }) {
             {errorMsg}
           </p>
         )}
-        <p className="small muted" style={{ marginTop: "12px" }}>
-          Catatan API: Backend menyediakan endpoint baca per nota (
-          <code>GET /api/internal/transaksi/&#123;id&#125;</code>) dan ringkasan
-          agregasi penjualan per hari/pegawai di bawah.
-        </p>
       </form>
+
+      <NotaListSection
+        heading="Semua nota"
+        locations={locations}
+        showLocation
+        onOpen={(trx) => go(`/internal/owner/transaksi/${trx.id_transaksi}`)}
+        actionLabel={() => "Lihat detail"}
+      />
 
       <h2 className="workspace-heading">
         Ringkasan transaksi selesai per hari
@@ -1816,9 +1820,9 @@ export function OwnerProductFormView({
 /* 8. PENGGUNA INTERNAL & MATRIKS AKSES SESUAI KONTRAK_API.MD */
 const ACCESS_MATRIX = [
   ["Katalog & cek stok toko", "Ya", "Ya", "Ya", "Ya"],
-  ["Cari & daftarkan member", "—", "Ya", "—", "Ya"],
+  ["Kelola member (daftar, nonaktifkan, hapus)", "—", "Ya", "—", "Ya"],
   ["Buat, ubah & selesaikan nota", "—", "Toko sendiri", "—", "Baca saja"],
-  ["Tambah & ubah produk", "—", "—", "Ya", "Ya (+ Hapus)"],
+  ["Tambah, ubah & hapus produk", "—", "—", "Ya", "Ya"],
   ["Perbarui persediaan", "—", "—", "Lokasi sendiri", "Semua lokasi"],
   ["Lima laporan analitis usaha", "—", "—", "—", "Ya"],
 ];

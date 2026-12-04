@@ -6,6 +6,7 @@ import {
   ambilDaftarProduk,
   ambilLokasiPublik,
   ambilRentangUsia,
+  hapusProduk,
   tambahPersediaan,
   tambahProduk,
   ubahPersediaan,
@@ -184,6 +185,13 @@ export default function InventoryDashboardPage({ path = "/internal/staff" }) {
     return saved;
   }
 
+  async function handleDeleteProduct(idProduk) {
+    await hapusProduk(idProduk);
+    setProducts((current) =>
+      current.filter((entry) => entry.id_produk !== idProduk),
+    );
+  }
+
   async function handleCreateStock(payload) {
     const created = await tambahPersediaan(payload);
     setItems((current) => [...current, created]);
@@ -239,6 +247,7 @@ export default function InventoryDashboardPage({ path = "/internal/staff" }) {
         products={products}
         ageRanges={ageRanges}
         onSave={handleSaveProduct}
+        onDelete={handleDeleteProduct}
         loading={loading}
       />
     );
