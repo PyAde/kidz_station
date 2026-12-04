@@ -1,7 +1,8 @@
-from sqlalchemy import func, select 
+from sqlalchemy import delete, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.models.pelanggan import Pelanggan
+from app.models.transaksi import Transaksi
 
 def ambil_pelanggan(session: Session, id_pelanggan:int) -> Pelanggan | None:
     return session.get(Pelanggan, id_pelanggan)
@@ -41,6 +42,29 @@ def daftar_pelanggan(session: Session, batas: int = 50, offset: int = 0) -> list
 
 def hitung_pelanggan(session: Session) -> int:
     return session.scalar(select(func.count()).select_from(Pelanggan)) or 0
+
+
+def ubah_status_pelanggan(session: Session, pelanggan: Pelanggan, status_member: str) -> None:
+    pelanggan.status_member = status_member
+    session.flush()
+
+
+def pelanggan_punya_transaksi(session: Session, id_pelanggan: int) -> bool:
+    # Termasuk nota draft, dibatalkan, dan terhapus logis: FK tetap merujuk member.
+    query = select(exists().where(Transaksi.id_pelanggan == id_pelanggan))
+    return bool(session.scalar(query))
+
+
+def hapus_pelanggan(session: Session, id_pelanggan: int) -> int:
+    # DELETE langsung, bukan session.delete(): relasi daftar_transaksi bisa membuat ORM
+    # mengosongkan transaksi.id_pelanggan (nullable) secara diam-diam. Dengan cara ini,
+    # member yang masih dirujuk nota ditolak FK database (error 1451).
+    hasil = session.execute(
+        delete(Pelanggan)
+        .where(Pelanggan.id_pelanggan == id_pelanggan)
+        .execution_options(synchronize_session=False)
+    )
+    return hasil.rowcount
 
 
 def nomor_member_terakhir(session: Session) -> str | None:
