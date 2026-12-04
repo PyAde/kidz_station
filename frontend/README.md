@@ -62,9 +62,8 @@ Modul di `src/services/` menghubungkan halaman React ke FastAPI. Saat pengembang
 ## Pemeriksaan dan dokumentasi
 
 - [Inventaris aset](../docs/ASSETS_MANIFEST.json)
-- [Panduan sumber, lisensi dan deployment](../docs/ASSETS_GUIDE.md)
-- [Arsip source Code Layer dan adaptasinya](../docs/figma-code-layer/README.md)
-- [Hasil build, render/interaksi dan screenshot](../docs/FRONTEND_VERIFICATION.md)
+- [Arsip source Code Layer](../docs/figma-code-layer/original/)
+- [Screenshot hasil render](../docs/frontend-preview/)
 - [Instruksi proyek](../AGENTS.md)
 
 Base Vite relatif dan rute hash mendukung hosting statis pada subfolder. Tidak ada kredensial atau konfigurasi database pada bundle frontend. Publikasi, commit dan push belum dilakukan.

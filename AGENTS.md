@@ -37,7 +37,7 @@ class Base(DeclarativeBase):
 
 Tidak perlu menambah kolom ID atau audit umum ke `Base`. Tabel proyek mempunyai nama kunci dan kebutuhan audit berbeda, termasuk primary key gabungan.
 
-Backend FastAPI mendaftarkan katalog, auth, member, produk, persediaan, laporan owner, dan kasir. Session request memakai `get_db` di `app/models/session.py`. Aturan transaksi mengikuti [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md). Rute dan bentuk data ada di [Kontrak API](docs/KONTRAK_API.md). Cek laporan membandingkan hasil service dengan SQL mentah, sedangkan cek service kasir memverifikasi perubahan dan rollback di MariaDB. Panduan setup dan skrip uji ada di [README](README.md#menjalankan-proyek-secara-lokal).
+Backend FastAPI mendaftarkan katalog, auth, member, produk, persediaan, laporan owner, dan kasir. Session request memakai `get_db` di `app/models/session.py`. Aturan transaksi mengikuti [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md). Rute dan bentuk data ada di [Kontrak API](docs/KONTRAK_API.md). Cek laporan membandingkan hasil service dengan SQL mentah, sedangkan cek service kasir memverifikasi perubahan dan rollback di MariaDB. Panduan setup dan skrip uji ada di [README](README.md#instalasi).
 
 Riwayat layanan database:
 
@@ -62,7 +62,7 @@ Keputusan yang harus dipertahankan:
 - Frontend yang dituju menggunakan React dengan JavaScript (`.js`/`.jsx`) dan Vite. Periksa manifest serta implementasi aktual; jangan mengalihkannya ke TypeScript atau Next.js tanpa kebutuhan yang disepakati.
 - Backend menggunakan Python, SQLAlchemy 2 sinkron, PyMySQL, serta Pydantic dan Pydantic Settings. Cocokkan versi terpasang dan framework HTTP dengan manifest; jangan menganggap saran sebagai dependency yang sudah terpasang.
 - Database target adalah MySQL lokal, bernama `kidz_station`. Koneksi backend sudah berhasil. Server lokal pengguna saat ini adalah MariaDB `13.0.2` (Arch Linux), yang kompatibel dengan MySQL; perhatikan perbedaan kecil seperti pesan error dan tampilan tipe `int(11)`.
-- Skema acuan berisi 11 tabel dalam `kidz_station.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Nama tabel pengguna operasional adalah `pengguna_internal`.
+- Skema acuan berisi 11 tabel dalam `database/kidz_station.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Nama tabel pengguna operasional adalah `pengguna_internal`.
 - Data member tetap diperlukan untuk transaksi di toko meskipun pelanggan tidak memiliki akun web.
 - Pertahankan identitas visual Kidz Station dan jadikan frame Figma yang disepakati sebagai referensi frontend.
 - Periksa kondisi repo sebelum bekerja. Jangan menganggap prototipe, saran, atau kode dalam percakapan sudah menjadi implementasi.
@@ -124,7 +124,7 @@ Struktur backend yang pernah diperlihatkan:
 - `backend/app/services/`
 - `backend/app/main.py`
 - `backend/tests/`
-- `backend/scripts/`
+- `backend/scripts/` (folder kosong, dihapus pada 4 Desember 2026; skrip utilitas berada di `backend/app/scripts/`)
 - `backend/requirements.in`
 - `backend/requirements.txt`
 
@@ -183,7 +183,7 @@ Gunakan satu alur login internal. Peran diambil dari akun yang terautentikasi, b
 
 ## 7. Skema acuan dan penamaan
 
-File acuan terbaru yang telah ditinjau: `kidz_station.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Revisi 22 November hanya mengubah `pelanggan.no_telepon` menjadi wajib dan unik (lihat bagian 7.1 dan 10). Nama database pada file tersebut adalah `kidz_station`. Jangan kembali memakai `kidz_station_revisi_11_tabel.sql` atau skema 8 tabel sebagai acuan utama tanpa memeriksa isinya.
+File acuan terbaru yang telah ditinjau: `database/kidz_station.sql`, revisi 22 November 2026 (sebelumnya 15 November 2026). Revisi 22 November hanya mengubah `pelanggan.no_telepon` menjadi wajib dan unik (lihat bagian 7.1 dan 10). Nama database pada file tersebut adalah `kidz_station`. Jangan kembali memakai `kidz_station_revisi_11_tabel.sql` atau skema 8 tabel sebagai acuan utama tanpa memeriksa isinya.
 
 File revisi berisi 11 tabel, 87 kolom, 15 foreign key, 34 CHECK, dan 9 UNIQUE (di luar PK). Seluruh tabel memakai InnoDB; charset/collation mengikuti bawaan database. Ini skrip pembuatan struktur pada database yang belum memiliki tabel tersebut, bukan migrasi atau backup data. Jangan menjalankannya ulang pada database terisi. Jumlah 11 tabel saja belum membuktikan seluruh kolom dan constraint sudah sama.
 
@@ -519,7 +519,7 @@ Saat memperbaiki desain:
 
 Pengguna ingin aset yang ada di Figma dapat diterapkan pada website hasil deploy, terutama kepala RX-78 yang interaktif dan peta Bali. Kesamaan visual dan perilaku menjadi bagian kebutuhan, bukan sekadar screenshot dekoratif.
 
-- Inventarisasi aset dan kode yang benar-benar tersedia sebelum membuat ulang. Periksa folder aset, source Code Layer, serta dokumentasi seperti `ASSETS_GUIDE.md` dan manifest jika ada.
+- Inventarisasi aset dan kode yang benar-benar tersedia sebelum membuat ulang. Periksa folder aset, source Code Layer, serta `docs/ASSETS_MANIFEST.json` dan `docs/assets-figma/manifest.json`. (`docs/ASSETS_GUIDE.md` dan Markdown lain di `docs/` selain `ATURAN_BISNIS_KASIR.md` dan `KONTRAK_API.md` dihapus pada 4 Desember 2026; isinya masih ada di riwayat Git.)
 - Code Layer pernah memperlihatkan berkas seperti `geometry.js`, `motion.js`, `renderer.js`, `stores.js`, dan `webgl.js`. Ini petunjuk historis; periksa keberadaan dan dependensinya di repo, jangan menganggap semua sudah diunduh.
 - Model bisa dibuat secara prosedural melalui geometri/WebGL dan tidak harus berasal dari GLB. Jangan menjanjikan file GLB jika sumber aslinya tidak memiliki model tersebut.
 - PNG/SVG ekspor Figma tidak otomatis menjadi objek 3D interaktif. Jika hanya gambar yang tersedia, jelaskan keterbatasan sumber dan rencanakan implementasi yang sesuai.
@@ -620,7 +620,7 @@ Nama database `kidz_station`, kolom `batas_akhir_umur`, dan kolom `batas_stok_mi
 - [Laporan I — perancangan basis data](https://docs.google.com/document/d/1UfKu-___f-DUgFv_8upYmPTu3zaeyuwfB55fiYlerlE/edit).
 - [Laporan II — implementasi](https://docs.google.com/document/d/18XBrsM4GVx_4sIOpWpOaEndj5WR1e3piL7yGGP3Empo/edit), dibuat 23 November 2026 di Drive pengguna: cover, kata pengantar, dan kerangka Bab I–V dengan placeholder bertanda kurung siku. Kerangka disusun dari checklist Notion, bukan dari lembar tugas dosen. Placeholder bukan bukti hasil implementasi. Tautan template lama (`1wsGaATQ…`) tidak ditemukan saat diperiksa 23 November 2026.
 - [Checklist proyek di Notion](https://app.notion.com/p/Checklist-Proyek-Basis-Data-Kidz-Station-3fba4cadaf1d8154b2a4dfdaaee61de7). Bagian "Sintaks Sql" sudah disamakan dengan SQL acuan revisi 22 November 2026; daftar checklist lama di atasnya dapat berbeda.
-- SQL acuan: `kidz_station.sql`, revisi 22 November 2026.
+- SQL acuan: `database/kidz_station.sql`, revisi 22 November 2026.
 - Diagram fisik untuk dbdiagram.io: `kidz_station_dbdiagram.dbml`, mengikuti SQL acuan revisi 22 November 2026 dan menjadi sumber Gambar 3.2 Laporan I.
 - Riwayat penjelasan: README rangkuman percakapan, jika disertakan di repo.
 
@@ -714,7 +714,7 @@ File dan skrip yang ditambahkan atau diperbarui:
 - `app/core/telepon.py`: `normalisasi_telepon()` merapikan masukan seperti `0812-3456-7890` atau `+62 812 3456 7890` menjadi `081234567890` dan menolak format lain dengan `ValueError`. Jalankan `python -m app.core.telepon` untuk melihat contohnya.
 - `app/checks/models/check_pelanggan.py` (dahulu `app/core/check_pelanggan.py`): membaca member lewat ORM dan menandai nomor telepon yang `OK`, `PERLU DIRAPIKAN`, atau `FORMAT SALAH`. Hanya membaca.
 - `app/checks/models/check_promo.py` (opsional; dahulu `app/core/check_promo.py`): menampilkan isi tabel promo. Aturan promo sudah dijaga CHECK database, sehingga `check_models` sudah cukup untuk struktur.
-- `kidz_station_data_dummy.sql`: 5 baris per tabel dengan nama orang fiktif (member Agus Santoso sampai Eko Prasetyo; pegawai Fajar Nugroho sampai Joko Susilo, login `fajar.owner`, `gita.tk01`, `hadi.tk01`, `indah.tk02`, `joko.gd01`). Nomor telepon member `081200000001` sampai `081200000005`. Semua data fiktif dan `password_hash` hanya penanda.
+- `kidz_station_data_dummy.sql` (sejak 4 Desember 2026 di `database/`): 5 baris per tabel dengan nama orang fiktif (member Agus Santoso sampai Eko Prasetyo; pegawai Fajar Nugroho sampai Joko Susilo, login `fajar.owner`, `gita.tk01`, `hadi.tk01`, `indah.tk02`, `joko.gd01`). Nomor telepon member `081200000001` sampai `081200000005`. Semua data fiktif dan `password_hash` hanya penanda.
 - `kidz_station_hapus_data_dummy.sql`: menghapus hanya baris data dummy di atas.
 - `kidz_station_kosongkan_semua_data.sql`: menghapus semua baris di 11 tabel tanpa mengubah struktur, dalam satu transaksi, lalu opsional mengembalikan `AUTO_INCREMENT` ke 1. Hanya dijalankan atas permintaan eksplisit pengguna. Di MySQL Workbench, safe update mode (Error 1175) dimatikan sementara untuk sesi itu dengan `SET SQL_SAFE_UPDATES = 0;`, lalu dinyalakan lagi.
 
