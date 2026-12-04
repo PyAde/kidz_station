@@ -218,7 +218,7 @@ CREATE TABLE transaksi (
     dikonfirmasi_pada DATETIME DEFAULT NULL,
     saldo_poin_sebelum INT DEFAULT NULL,
     poin_digunakan INT NOT NULL DEFAULT 0,
-    poin_diperoleh INT NOT NULL DEFAULT 0,
+    poin_diperoleh INT NOT NULL DEFAULT 0, 
     saldo_poin_sesudah INT DEFAULT NULL,
     potongan_poin DECIMAL(12,2) NOT NULL DEFAULT 0.00,
 
