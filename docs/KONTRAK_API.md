@@ -20,9 +20,9 @@ Aturan untuk `apiClient.js`: kirim header `Authorization: Bearer <token>` untuk 
 
 | Peran | Boleh mengakses | Batas lokasi |
 |---|---|---|
-| `owner` | Member, produk, persediaan, laporan, data pendukung kasir, dan baca nota. Penghapusan produk khusus owner. | Persediaan, laporan, dan nota lintas lokasi. Pencarian produk kasir memerlukan pilihan toko aktif. |
-| `staff` | Daftar, tambah, dan ubah produk serta persediaan. | Produk bersifat global. Persediaan terbatas pada lokasi penempatan akun yang diautentikasi. |
-| `karyawan` | Cari, daftar, dan tambah member. Baca data pendukung kasir serta buat, baca, dan ubah nota. | Data member lintas lokasi. Nota dan pencarian barang kasir terbatas pada lokasi penempatan. |
+| `owner` | Member, produk, persediaan, laporan, data pendukung kasir, dan baca nota. | Persediaan, laporan, dan nota lintas lokasi. Pencarian produk kasir memerlukan pilihan toko aktif. |
+| `staff` | Daftar, tambah, dan ubah produk serta persediaan. Hapus produk yang belum punya persediaan. | Produk bersifat global. Persediaan terbatas pada lokasi penempatan akun yang diautentikasi. |
+| `karyawan` | Cari, daftar, tambah, nonaktifkan/aktifkan, dan hapus member (yang belum bertransaksi). Baca data pendukung kasir serta buat, baca, dan ubah nota. | Data member lintas lokasi. Nota dan pencarian barang kasir terbatas pada lokasi penempatan. |
 
 ### Format data
 
@@ -40,7 +40,7 @@ Error dari endpoint memiliki field `detail`. Untuk 422, validasi FastAPI dan val
 |---|---|---|
 | 200 | Berhasil | Ambil atau ubah data |
 | 201 | Data baru dibuat | Tambah produk, daftar member, buat nota |
-| 204 | Berhasil, tanpa isi | Hapus produk |
+| 204 | Berhasil, tanpa isi | Hapus produk, hapus member |
 | 401 | Belum login atau token tidak sah/kedaluwarsa | Frontend: logout dan kembali ke halaman login |
 | 403 | Login, tetapi peran/lokasi tidak berhak | Karyawan membuka laporan owner |
 | 404 | Data tidak ditemukan | Member dengan nomor itu tidak ada |
@@ -135,6 +135,32 @@ Daftar member untuk halaman member, urut terbaru. `batas` opsional (1–100, def
 - 409: `"Nomor telepon sudah terdaftar"`
 - 422: nama kosong, tanggal lahir di masa depan, atau nomor telepon setelah normalisasi tidak terdiri dari 10–13 digit yang diawali `08`
 
+### `PATCH /api/internal/member/{id_pelanggan}/status`
+
+```json
+// request
+{ "status_member": "nonaktif" }
+```
+
+Menonaktifkan atau mengaktifkan kembali member. Hanya `status_member` yang diterima (`"aktif"` atau `"nonaktif"`); field lain ditolak. Saldo poin tidak diubah, sehingga member yang diaktifkan lagi memakai saldo lamanya. Mengirim status yang sama dengan status sekarang tetap 200 tanpa perubahan.
+
+Selama nonaktif, member tetap dapat dipasang pada nota dan tercatat di riwayat, tetapi diperlakukan seperti nonmember untuk poin (lihat [Aturan Bisnis Kasir](ATURAN_BISNIS_KASIR.md)). Jika member dinonaktifkan saat terpasang di draft, status dibaca ulang saat finalisasi sehingga nota diselesaikan tanpa poin.
+
+- 200: objek Member dengan status terbaru
+- 403: peran selain karyawan dan owner
+- 404: `"Member tidak ditemukan"`
+- 422: status di luar `aktif`/`nonaktif`, field lain dikirim, atau `id_pelanggan` bukan bilangan bulat positif
+
+### `DELETE /api/internal/member/{id_pelanggan}`
+
+Menghapus permanen member yang belum dirujuk nota apa pun, termasuk nota draft, dibatalkan, atau terhapus logis. Member yang sudah bertransaksi tidak dapat dihapus agar riwayat nota tidak berubah menjadi nonmember; nonaktifkan saja.
+
+- 204: terhapus
+- 403: peran selain karyawan dan owner
+- 404: `"Member tidak ditemukan"`
+- 409: `"Member sudah punya riwayat transaksi sehingga tidak dapat dihapus; nonaktifkan saja"`
+- 422: `id_pelanggan` bukan bilangan bulat positif
+
 ---
 
 ## 3. Produk dan persediaan (No. 7) — peran: `staff`, `owner`
@@ -196,12 +222,12 @@ Kirim hanya field yang berubah. **SKU tidak bisa diubah** karena terikat dengan 
 
 Menonaktifkan produk = `PATCH` dengan `"status_produk": "Tidak Dijual"`. Produk tidak lagi muncul di katalog, tetapi riwayat transaksinya tetap utuh.
 
-### `DELETE /api/internal/produk/{id_produk}` — hanya `owner`
+### `DELETE /api/internal/produk/{id_produk}` — `staff`, `owner`
 
 Menghapus permanen produk yang tidak memiliki baris persediaan. Riwayat transaksi merujuk ke produk melalui persediaan.
 
 - 204: terhapus
-- 403: peran selain owner
+- 403: peran selain staff dan owner
 - 404: produk tidak ditemukan
 - 409: `"Produk sudah punya stok atau transaksi; nonaktifkan saja"`
 
@@ -383,6 +409,7 @@ Karyawan dapat membuat dan mengubah nota pada toko aktif penempatannya. Karyawan
 
 | Endpoint | Request | Kegunaan |
 |---|---|---|
+| `GET /api/internal/transaksi?status=draft&cari=TK01&id_lokasi=1&batas=20&offset=0` | — | Daftar nota ringkas, lihat penjelasan di bawah tabel. 200 |
 | `POST /api/internal/transaksi` | `{ "id_pelanggan": null }` | Buat nota draft. 201 |
 | `GET /api/internal/transaksi/{id}` | – | Lihat nota |
 | `PATCH /api/internal/transaksi/{id}` | `{ "id_pelanggan": 1 }` | Pasang/lepas member (`null` = nonmember) |
@@ -393,6 +420,30 @@ Karyawan dapat membuat dan mengubah nota pada toko aktif penempatannya. Karyawan
 | `DELETE /api/internal/transaksi/{id}/promo/{id_promo}` | – | Lepas promo |
 | `POST /api/internal/transaksi/{id}/selesaikan` | lihat di bawah | Bayar dan selesaikan |
 | `POST /api/internal/transaksi/{id}/batalkan` | – | Batalkan draft |
+
+Daftar nota (`GET /api/internal/transaksi`):
+
+- Karyawan selalu mendapat nota toko penempatannya, termasuk draft buatan kasir lain; `id_lokasi` dari request diabaikan. Owner mendapat semua lokasi, atau satu lokasi bila `id_lokasi` diisi. Staff 403.
+- Semua parameter opsional. `status`: `draft`, `selesai`, atau `dibatalkan`. `cari`: potongan nomor nota (maksimal 30 karakter, `%` dan `_` dibaca sebagai huruf biasa). `batas`: 1–100, default 20. `offset`: minimal 0. Nota terhapus logis tidak ikut. Urutan terbaru dulu.
+- Respons `{ "data": [NotaRingkas, ...], "total": 5 }`, dengan `total` berupa jumlah seluruh nota yang cocok dengan filter, bukan hanya halaman ini.
+
+```json
+{
+  "id_transaksi": 4,
+  "nomor_nota": "TK01-20261117-0001",
+  "status_transaksi": "draft",
+  "tanggal_transaksi": "2026-11-17T10:12:00",
+  "id_lokasi": 1,
+  "kode_lokasi": "TK01",
+  "nama_lokasi": "Kidz Station Singaraja",
+  "pelanggan": null,
+  "nama_pembuat": "Gita Permata",
+  "jumlah_baris": 2,
+  "total_bayar": "450000.00"
+}
+```
+
+`pelanggan` berbentuk objek Member atau `null`. `total_bayar` pada nota selesai adalah `jumlah_pembayaran` yang tersimpan. Pada draft dan nota dibatalkan, nilainya adalah sisa tagihan (subtotal − potongan barang − potongan promo) sebelum potongan poin, sama dengan `ringkasan.sisa_tagihan` pada detail nota. Rincian barang, promo, dan pembayaran tetap diambil lewat `GET /api/internal/transaksi/{id}`.
 
 Request `selesaikan`:
 
