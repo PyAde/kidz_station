@@ -144,59 +144,59 @@ Cek API memakai akun `hadi.tk01`, `gita.tk01`, `fajar.owner`, `joko.gd01`, dan `
 
 ```text
 kidz_station/
-├── backend/                    # API FastAPI
+├── backend/
 │   ├── app/
-│   │   ├── main.py             # Titik masuk aplikasi (uvicorn app.main:app)
-│   │   ├── core/               # Konfigurasi, koneksi database, keamanan, token, normalisasi telepon
-│   │   ├── models/             # Model ORM untuk 11 tabel dan session database
-│   │   ├── dao/                # Query akses data
-│   │   ├── schemas/            # Validasi request dan respons (Pydantic)
-│   │   ├── services/           # Aturan bisnis dan batas transaksi database
-│   │   ├── api/                # Endpoint dan pengecekan login/peran
-│   │   ├── scripts/            # Skrip utilitas, misalnya atur_password
-│   │   └── checks/             # Skrip cek
+│   │   ├── main.py
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── dao/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── api/
+│   │   ├── scripts/
+│   │   └── checks/
 │   │       ├── core/
 │   │       ├── models/
 │   │       ├── dao/
 │   │       ├── schemas/
 │   │       ├── services/
 │   │       └── api/
-│   ├── requirements.in         # Daftar dependensi langsung
-│   ├── requirements.txt        # Dependensi Python dengan versi terkunci
-│   └── .env.example            # Template konfigurasi backend
-├── frontend/                   # React + Vite
+│   ├── requirements.in
+│   ├── requirements.txt
+│   └── .env.example
+├── frontend/
 │   ├── src/
-│   │   ├── main.jsx            # Titik masuk React
-│   │   ├── routes/             # Hash routing (AppRouter.jsx)
-│   │   ├── pages/              # Halaman publik dan portal internal
-│   │   ├── layouts/            # Kerangka halaman
-│   │   ├── components/         # Komponen yang dipakai ulang
-│   │   ├── services/           # Pemanggilan API backend
-│   │   ├── context/            # State login
-│   │   ├── visuals/            # Kepala RX-78 interaktif dan peta Bali
-│   │   ├── assets/             # Gambar dan aset visual
-│   │   ├── data/               # Data contoh, foto produk, koordinat toko
-│   │   └── styles/             # CSS dan Tailwind
-│   ├── public/                 # File statis dan lisensi pihak ketiga
-│   ├── scripts/                # Skrip verifikasi aset dan halaman
-│   ├── vite.config.js          # Konfigurasi Vite dan proxy /api
+│   │   ├── main.jsx
+│   │   ├── routes/
+│   │   ├── pages/
+│   │   ├── layouts/
+│   │   ├── components/
+│   │   ├── services/
+│   │   ├── context/
+│   │   ├── visuals/
+│   │   ├── assets/
+│   │   ├── data/
+│   │   └── styles/
+│   ├── public/
+│   ├── scripts/
+│   ├── vite.config.js
 │   ├── package.json
-│   └── .nvmrc                  # Versi Node.js untuk nvm
+│   └── .nvmrc
 ├── database/
-│   ├── kidz_station.sql        # Struktur database (11 tabel)
-│   ├── kidz_station_data_dummy.sql  # Data contoh fiktif
-│   ├── query_laporan_owner.sql # Query laporan owner
-│   └── README.md               # Urutan menjalankan file SQL
+│   ├── kidz_station.sql
+│   ├── kidz_station_data_dummy.sql
+│   ├── query_laporan_owner.sql
+│   └── README.md
 ├── docs/
-│   ├── ATURAN_BISNIS_KASIR.md  # Aturan poin, promo, stok, dan pembayaran
-│   ├── KONTRAK_API.md          # Bentuk request dan respons API
-│   ├── gambar/                 # ERD Chen, diagram logis, diagram fisik
-│   ├── assets-figma/           # Daftar dan manifest aset dari Figma
-│   ├── figma-code-layer/       # Source asli Code Layer Figma
-│   ├── frontend-preview/       # Screenshot halaman frontend
-│   ├── interactive-preview/    # Screenshot kepala RX-78 dan peta
-│   └── ASSETS_MANIFEST.json    # Inventaris aset
-└── AGENTS.md                   # Konteks proyek untuk asisten AI
+│   ├── ATURAN_BISNIS_KASIR.md
+│   ├── KONTRAK_API.md
+│   ├── gambar/
+│   ├── assets-figma/
+│   ├── figma-code-layer/
+│   ├── frontend-preview/
+│   ├── interactive-preview/
+│   └── ASSETS_MANIFEST.json
+└── AGENTS.md
 ```
 
 Dokumentasi lain: [Kontrak API](docs/KONTRAK_API.md), [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md), [`database/README.md`](database/README.md), dan [`frontend/README.md`](frontend/README.md).
