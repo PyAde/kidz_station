@@ -9,14 +9,21 @@ INSERT INTO rentang_usia (id_rentang_usia, usia_awal, usia_akhir) VALUES
     (4, 9, 12),
     (5, 13, NULL);
 
+-- id 1, 2, 3, 5: gerai Kidz Station asli (alamat dari Google Maps, 24 November 2026).
+-- id 4, 6, 7, 8: lokasi contoh dengan alamat dummy.
+-- Nama toko harus sama persis dengan frontend/src/data/koordinatToko.js agar
+-- penanda peta muncul.
 INSERT INTO lokasi
     (id_lokasi, kode_lokasi, nama_lokasi, jenis_lokasi, alamat_lokasi, no_telepon, aktif)
 VALUES
-    (1, 'TK01', 'Kidz Station Singaraja', 'Toko',   'Jl. Contoh Dummy No. 1, Singaraja', '0362-000001', 1),
-    (2, 'TK02', 'Kidz Station Denpasar',  'Toko',   'Jl. Contoh Dummy No. 2, Denpasar',  '0361-000002', 1),
-    (3, 'TK03', 'Kidz Station Gianyar',   'Toko',   'Jl. Contoh Dummy No. 3, Gianyar',   NULL,          0),
-    (4, 'GD01', 'Gudang Pusat Denpasar',  'Gudang', 'Jl. Contoh Dummy No. 4, Denpasar',  '0361-000004', 1),
-    (5, 'TK04', 'Kidz Station Tabanan',   'Toko',   'Jl. Contoh Dummy No. 5, Tabanan',   '0361-000005', 1);
+    (1, 'TK01', 'Kidz Station Level 21 Mall',    'Toko',   'Level 21 Mall GF, Jl. Teuku Umar No. 1, Dauh Puri Klod, Denpasar Barat, Kota Denpasar, Bali', '0361-3352099', 1),
+    (2, 'TK02', 'Kidz Station Mal Bali Galeria', 'Toko',   'Mal Bali Galeria Blok B Lt. 2 Unit 3, Jl. By Pass Ngurah Rai, Kuta, Kabupaten Badung, Bali',  '0361-767003',  1),
+    (3, 'TK03', 'Kidz Station Sanur',            'Toko',   'Jl. Danau Tamblingan No. 27, Sanur, Denpasar Selatan, Kota Denpasar, Bali',                   NULL,           0),
+    (4, 'GD01', 'Gudang Pusat Denpasar',         'Gudang', 'Jl. Contoh Dummy No. 4, Denpasar',                                                           '0361-000004',  1),
+    (5, 'TK04', 'Kidz Station Beachwalk',        'Toko',   'Beachwalk Shopping Center Lt. 3, Jl. Pantai Kuta, Kuta, Kabupaten Badung, Bali',             '0361-8464968', 1),
+    (6, 'TK05', 'Kidz Station Singaraja',        'Toko',   'Jl. Contoh Dummy No. 1, Singaraja',                                                          '0362-000001',  1),
+    (7, 'TK06', 'Kidz Station Tabanan',          'Toko',   'Jl. Contoh Dummy No. 5, Tabanan',                                                            '0361-000005',  1),
+    (8, 'TK07', 'Kidz Station Gianyar',          'Toko',   'Jl. Contoh Dummy No. 3, Gianyar',                                                            NULL,           0);
 
 INSERT INTO metode_pembayaran (id_metode_pembayaran, nama_metode) VALUES
     (1, 'Tunai'),

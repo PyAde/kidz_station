@@ -23,7 +23,9 @@ function tandaiPenanda(element, terpilih) {
 
 // Daftar toko dari GET /api/publik/lokasi. initialStore berisi kode_lokasi
 // (misalnya "TK01") dari #/lokasi?toko=TK01; toko itu dipilih dan peta
-// berpusat ke sana jika koordinatnya sudah diisi di data/koordinatToko.js.
+// berpusat ke sana jika namanya terdaftar di data/koordinatToko.js.
+// kode_lokasi hanya dipakai sebagai penanda pilihan di UI; koordinat dicari
+// dari objek toko (nama_lokasi), bukan dari kode.
 export default function BaliMap({ initialStore = null }) {
   const kodeAwal = initialStore ? initialStore.toUpperCase() : null;
   const kodeAwalRef = useRef(kodeAwal);
@@ -55,15 +57,16 @@ export default function BaliMap({ initialStore = null }) {
     return () => controller.abort();
   }, [ulang]);
 
-  const terbangKe = useCallback((kode) => {
-    const k = koordinatToko(kode);
+  const terbangKe = useCallback((t) => {
+    const k = koordinatToko(t);
     if (!k || !ready.current) return;
     map.current.flyTo({ center: [k.lng, k.lat], zoom: ZOOM_TOKO, pitch: terrainRef.current ? 48 : 0, bearing: terrainRef.current ? -12 : 0, duration: reduced.current ? 0 : 1600, essential: false });
   }, []);
-  const selectStore = useCallback((kode) => {
+  const selectStore = useCallback((t) => {
+    const kode = t.kode_lokasi;
     setSelected(kode); selectedRef.current = kode;
     markers.current.forEach((marker) => tandaiPenanda(marker.element, marker.kode === kode));
-    terbangKe(kode);
+    terbangKe(t);
   }, [terbangKe]);
   const overview = useCallback(() => {
     if (ready.current) map.current.fitBounds(BALI_BOUNDS, { padding: innerWidth < 560 ? 25 : 38, pitch: terrainRef.current ? 46 : 0, bearing: terrainRef.current ? -12 : 0, duration: reduced.current ? 0 : 1200 });
@@ -146,7 +149,7 @@ export default function BaliMap({ initialStore = null }) {
     const library = globalThis.maplibregl, instance = map.current;
     const dibuat = [];
     for (const t of daftar) {
-      const k = koordinatToko(t.kode_lokasi);
+      const k = koordinatToko(t);
       if (!k) continue;
       const element = document.createElement('button');
       element.type = 'button'; element.className = 'map-marker';
@@ -154,14 +157,15 @@ export default function BaliMap({ initialStore = null }) {
       tandaiPenanda(element, t.kode_lokasi === selectedRef.current);
       const icon = document.createElement('img'); icon.src = pin; icon.alt = '';
       element.append(icon, document.createTextNode(namaPendek(t.nama_lokasi)));
-      const click = () => selectStore(t.kode_lokasi);
+      const click = () => selectStore(t);
       element.addEventListener('click', click);
       const marker = new library.Marker({ element, anchor: 'bottom' }).setLngLat([k.lng, k.lat]).addTo(instance);
       dibuat.push({ kode: t.kode_lokasi, element, marker, click });
     }
     markers.current = dibuat;
     const awal = kodeAwalRef.current;
-    if (awal && awal === selectedRef.current && koordinatToko(awal)) terbangKe(awal);
+    const tokoAwal = awal && awal === selectedRef.current ? daftar.find((t) => t.kode_lokasi === awal) : null;
+    if (koordinatToko(tokoAwal)) terbangKe(tokoAwal);
     else if (dibuat.length > 0) {
       const batas = new library.LngLatBounds();
       for (const { marker } of dibuat) batas.extend(marker.getLngLat());
@@ -175,7 +179,7 @@ export default function BaliMap({ initialStore = null }) {
 
   const fallback = mapState === 'fallback';
   const peta = aktif ? tautanPetaToko(aktif) : null;
-  const adaKoordinat = aktif ? Boolean(koordinatToko(aktif.kode_lokasi)) : false;
+  const adaKoordinat = Boolean(koordinatToko(aktif));
 
   let panelToko;
   if (toko.status === 'loading' && daftar.length === 0)
@@ -193,7 +197,7 @@ export default function BaliMap({ initialStore = null }) {
       <ul className="store-options">{daftar.map((t) => {
         const tautan = tautanPetaToko(t);
         return <li key={t.kode_lokasi} className="store-option-item">
-          <button type="button" aria-pressed={t.kode_lokasi === kodeAktif} onClick={() => selectStore(t.kode_lokasi)}>
+          <button type="button" aria-pressed={t.kode_lokasi === kodeAktif} onClick={() => selectStore(t)}>
             <img src={pin} alt="" /><span><b>{t.nama_lokasi}</b><small>{t.alamat_lokasi}</small></span>
           </button>
           <a className="store-option-maps" href={tautan.peta} target="_blank" rel="noopener noreferrer" aria-label={`Buka ${t.nama_lokasi} di Google Maps (tab baru)`}><span aria-hidden="true">↗</span></a>
