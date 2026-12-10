@@ -144,15 +144,15 @@ Cek API memakai akun `hadi.tk01`, `gita.tk01`, `fajar.owner`, `joko.gd01`, dan `
 kidz_station/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── core/
-│   │   ├── models/
-│   │   ├── dao/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── api/
-│   │   ├── scripts/
-│   │   └── checks/
+│   │   ├── main.py                  # entry point FastAPI
+│   │   ├── core/                    # konfigurasi, engine database, keamanan, token
+│   │   ├── models/                  # Base, Session, dan model ORM 11 tabel
+│   │   ├── dao/                     # query dan akses data per tabel
+│   │   ├── schemas/                 # validasi input dan bentuk respons
+│   │   ├── services/                # aturan bisnis (auth, kasir, member, persediaan, ...)
+│   │   ├── api/                     # endpoint HTTP
+│   │   ├── scripts/                 # skrip bantu, misalnya atur_password
+│   │   └── checks/                  # skrip cek per lapisan
 │   │       ├── core/
 │   │       ├── models/
 │   │       ├── dao/
@@ -165,36 +165,41 @@ kidz_station/
 ├── frontend/
 │   ├── src/
 │   │   ├── main.jsx
-│   │   ├── routes/
+│   │   ├── App.jsx
+│   │   ├── routes/                  # router dan pelindung rute internal
 │   │   ├── pages/
+│   │   │   ├── public/              # beranda, katalog, detail produk, lokasi
+│   │   │   └── internal/            # login, owner, karyawan, staff, transaksi
 │   │   ├── layouts/
 │   │   ├── components/
-│   │   ├── services/
-│   │   ├── context/
-│   │   ├── visuals/
+│   │   ├── services/                # pemanggil API backend
+│   │   ├── context/                 # AuthContext
+│   │   ├── visuals/                 # RX-78 dan peta Bali
 │   │   ├── assets/
 │   │   ├── data/
 │   │   └── styles/
 │   ├── public/
-│   ├── scripts/
+│   ├── scripts/                     # verifikasi aset, landing, dan browser
+│   ├── index.html
 │   ├── vite.config.js
 │   ├── package.json
-│   └── .nvmrc
+│   ├── package-lock.json
+│   ├── .nvmrc
+│   └── README.md
 ├── database/
-│   ├── kidz_station.sql
-│   ├── kidz_station_data_dummy.sql
+│   ├── kidz_station.sql             # DDL 11 tabel
+│   ├── kidz_station_data_dummy.sql  # data contoh fiktif
 │   ├── query_laporan_owner.sql
 │   └── README.md
 ├── docs/
 │   ├── ATURAN_BISNIS_KASIR.md
-│   ├── KONTRAK_API.md
-│   ├── gambar/
+│   ├── gambar/                      # ERD Chen, diagram logis, diagram fisik
 │   ├── assets-figma/
 │   ├── figma-code-layer/
-│   ├── frontend-preview/
-│   ├── interactive-preview/
-│   └── ASSETS_MANIFEST.json
-
+│   ├── frontend-preview/            # screenshot halaman desktop dan ponsel
+│   └── interactive-preview/         # screenshot RX-78 dan peta
+├── .gitignore
+└── README.md
 ```
 
-Dokumentasi lain: [Kontrak API](docs/KONTRAK_API.md), [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md), [`database/README.md`](database/README.md), dan [`frontend/README.md`](frontend/README.md).
+Dokumentasi lain: [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md), [`database/README.md`](database/README.md), dan [`frontend/README.md`](frontend/README.md).
