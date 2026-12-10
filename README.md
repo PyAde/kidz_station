@@ -194,7 +194,7 @@ kidz_station/
 │   ├── frontend-preview/
 │   ├── interactive-preview/
 │   └── ASSETS_MANIFEST.json
-└── AGENTS.md
+
 ```
 
 Dokumentasi lain: [Kontrak API](docs/KONTRAK_API.md), [Aturan Bisnis Kasir](docs/ATURAN_BISNIS_KASIR.md), [`database/README.md`](database/README.md), dan [`frontend/README.md`](frontend/README.md).
